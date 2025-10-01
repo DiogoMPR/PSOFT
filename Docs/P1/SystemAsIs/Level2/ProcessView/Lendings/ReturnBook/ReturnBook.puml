@@ -1,0 +1,26 @@
+@startuml
+autonumber
+
+title "To Return a Book"
+
+actor "Reader" as L
+participant "<<System>>\n Library Management System" as SYSTEM
+
+activate L
+
+    L -> SYSTEM: Wants to return a book
+    activate SYSTEM
+
+        SYSTEM --> L : Requests the lending number
+
+    deactivate SYSTEM
+
+    L -> SYSTEM : Provides the lending number
+
+    activate SYSTEM
+
+        SYSTEM --> L : Success: book returned
+   deactivate SYSTEM
+
+deactivate L
+@enduml

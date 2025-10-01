@@ -1,0 +1,19 @@
+@startuml
+autonumber
+
+title "To Get the Top 5 Readers Per Genre"
+
+actor "Librarian" as L
+participant "<<System>>\n Library Management System" as SYSTEM
+
+activate L
+
+    L -> SYSTEM: Wants to get the top 5 readers per genre
+    activate SYSTEM
+
+
+        SYSTEM --> L : Success: Readers list per genre
+   deactivate SYSTEM
+
+deactivate L
+@enduml

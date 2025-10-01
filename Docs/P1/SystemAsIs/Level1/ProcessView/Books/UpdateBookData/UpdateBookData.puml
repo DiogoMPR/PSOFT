@@ -1,0 +1,24 @@
+@startuml
+autonumber
+
+title "To Update a Book's Data"
+
+actor "Librarian" as L
+participant "<<System>>\n Library Management System" as SYSTEM
+
+activate L
+
+    L -> SYSTEM: Wants to update a book's data
+    activate SYSTEM
+
+        SYSTEM --> L : Requests the new data
+    deactivate SYSTEM
+
+    L -> SYSTEM : Provides the new data
+    activate SYSTEM
+
+        SYSTEM --> L : Success: book's new details
+   deactivate SYSTEM
+
+deactivate L
+@enduml

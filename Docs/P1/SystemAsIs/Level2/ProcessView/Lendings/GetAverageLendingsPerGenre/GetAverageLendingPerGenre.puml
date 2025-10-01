@@ -1,0 +1,18 @@
+@startuml
+autonumber
+
+title "To Get Average Lendings per Genre"
+
+actor "Librarian" as L
+participant "<<System>>\n Library Management System" as SYSTEM
+
+activate L
+
+    L -> SYSTEM: Wants to get the average lendings per genre
+    activate SYSTEM
+
+        SYSTEM --> L : Success: List of genre \nwith their lending averages
+   deactivate SYSTEM
+
+deactivate L
+@enduml

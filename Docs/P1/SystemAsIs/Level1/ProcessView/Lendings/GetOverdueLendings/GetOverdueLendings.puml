@@ -1,0 +1,18 @@
+@startuml
+autonumber
+
+title "To Get the Overdue Lendings"
+
+actor "Librarian" as L
+participant "<<System>>\n Library Management System" as SYSTEM
+
+activate L
+
+    L -> SYSTEM: Wants to get the overdue lendings
+    activate SYSTEM
+
+        SYSTEM --> L : Success: list of the overdue lendings
+   deactivate SYSTEM
+
+deactivate L
+@enduml

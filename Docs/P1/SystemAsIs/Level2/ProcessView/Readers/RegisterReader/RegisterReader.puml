@@ -1,0 +1,26 @@
+@startuml
+autonumber
+
+title "To Register a New Reader"
+
+actor "Anonymous" as L
+participant "<<System>>\n Library Management System" as SYSTEM
+
+activate L
+
+    L -> SYSTEM: Wants to register a new reader
+    activate SYSTEM
+
+        SYSTEM --> L : Requests file with the given data
+
+    deactivate SYSTEM
+
+    L -> SYSTEM : Provides the requested file
+
+    activate SYSTEM
+
+        SYSTEM --> L : Success: registered reader
+   deactivate SYSTEM
+
+deactivate L
+@enduml

@@ -1,0 +1,36 @@
+@startuml
+autonumber
+
+title "To Search Authors by Name"
+
+actor "Librarian" as L
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
+
+activate L
+
+    L -> SYSTEM: GET /authors/{name}
+    activate SYSTEM
+
+        SYSTEM -> BE : findByName(name)
+
+        activate BE
+
+            BE -> DB : searchByName(name)
+
+            activate DB
+
+                DB --> BE : Author
+
+            deactivate DB
+
+            BE --> SYSTEM : Author
+
+        deactivate BE
+
+        SYSTEM --> L : Success: author's information
+    deactivate SYSTEM
+
+deactivate L
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+autonumber
+
+title "To Lend a Book"
+
+actor "Librarian" as L
+participant "<<System>>\n Library Management System" as SYSTEM
+
+activate L
+
+    L -> SYSTEM: Wants to register a new Lending
+    activate SYSTEM
+
+        SYSTEM --> L : Requests data (readerNumber, isbn)
+
+    deactivate SYSTEM
+
+    L -> SYSTEM : Provides the requested data (readerNumber, isbn)
+
+    activate SYSTEM
+
+        SYSTEM --> L : Success: registered lending details
+   deactivate SYSTEM
+
+deactivate L
+@enduml
