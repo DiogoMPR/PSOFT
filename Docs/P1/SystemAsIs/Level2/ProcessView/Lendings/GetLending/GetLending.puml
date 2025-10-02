@@ -4,20 +4,26 @@ autonumber
 title "To Get a Lending"
 
 actor "User" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to see the details of a lending
+    L -> SYSTEM: GET /lendings/{year}/{lendingNumber}
     activate SYSTEM
 
-        SYSTEM --> L : Requests the lending number
+        SYSTEM -> BE : findByLendingNumber(year, lendingNumber)
+        activate BE
 
-    deactivate SYSTEM
+            BE -> DB : findByLendingNumber(lendingNumber)
+            activate DB
 
-    L -> SYSTEM : Provides the lending number
+                DB --> BE : Lending
+            deactivate DB
 
-    activate SYSTEM
+            BE --> SYSTEM : Lending
+        deactivate BE
 
         SYSTEM --> L : Success: lending details
    deactivate SYSTEM

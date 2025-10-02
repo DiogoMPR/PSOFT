@@ -1,0 +1,32 @@
+@startuml
+title "To Get Top 5 Authors"
+
+participant "<<Controller>>\nAuthorController" as AuthorController
+participant "<<Service>>\nAuthorService" as AuthorService
+participant "<<Repository>>\nAuthorRepository" as AuthorRepository
+participant "<<Mapper>>\nAuthorViewMapper" as AuthorViewMapper
+
+ -> AuthorController : GET /top5
+
+activate AuthorController
+AuthorController -> AuthorService : findTopAuthorByLendings()
+
+activate AuthorService
+AuthorService -> AuthorRepository : findTop5()
+
+activate AuthorRepository
+AuthorRepository --> AuthorService : List<AuthorCountDTO>
+deactivate AuthorRepository
+
+AuthorService --> AuthorController : List<AuthorCountDTO>
+deactivate AuthorService
+
+AuthorController -> AuthorViewMapper : toAuthorViewList(List<AuthorCountDTO>)
+activate AuthorViewMapper
+AuthorViewMapper --> AuthorController : List<AuthorCountView>
+deactivate AuthorViewMapper
+
+ <-- AuthorController: 200 OK ListResponse<AuthorCountView>
+deactivate AuthorController
+
+@enduml

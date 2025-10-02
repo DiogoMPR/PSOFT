@@ -4,14 +4,28 @@ autonumber
 title "To Get the Top 5 Readers"
 
 actor "Librarian" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to get the top 5 readers
+    L -> SYSTEM: GET /readers/top5
     activate SYSTEM
 
-        SYSTEM --> L : Success: readers list
+        SYSTEM -> BE : getTop()
+        activate BE
+
+            BE -> DB : findTopReaders()
+            activate DB
+
+                DB --> BE : List<Reader>
+            deactivate DB
+
+            BE --> SYSTEM : List<Reader>
+        deactivate BE
+
+        SYSTEM -> L : Success: readers list
    deactivate SYSTEM
 
 deactivate L

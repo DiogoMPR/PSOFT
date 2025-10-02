@@ -4,14 +4,28 @@ autonumber
 title "To Get Book Suggestions"
 
 actor "Reader" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants book suggestions
+    L -> SYSTEM: GET /books/suggestions/{readerNumber}
     activate SYSTEM
 
-        SYSTEM --> L : Success: books list
+        SYSTEM -> BE : getBooksSuggestions(readerNumber)
+        activate BE
+
+            BE -> DB : getInterestList(readerNumber)
+            activate DB
+
+                DB --> BE : List<Book>
+            deactivate DB
+
+            BE --> SYSTEM : List<Book>
+        deactivate BE
+
+        SYSTEM --> L : Success : books list
    deactivate SYSTEM
 
 deactivate L

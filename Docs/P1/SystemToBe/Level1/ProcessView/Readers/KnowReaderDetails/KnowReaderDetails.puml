@@ -1,0 +1,26 @@
+@startuml
+autonumber
+
+title "To Know a Reader's Details"
+
+actor "Librarian" as L
+participant "<<System>>\n Library Management System" as SYSTEM
+
+activate L
+
+    L -> SYSTEM: Wants to know a reader's details
+    activate SYSTEM
+
+        SYSTEM --> L : Requests the reader's number
+
+    deactivate SYSTEM
+
+    L -> SYSTEM : Provides the reader's number
+
+    activate SYSTEM
+
+        SYSTEM --> L : Success: reader's data
+   deactivate SYSTEM
+
+deactivate L
+@enduml

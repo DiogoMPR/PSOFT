@@ -4,12 +4,26 @@ autonumber
 title "To Get the Overdue Lendings"
 
 actor "Librarian" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to get the overdue lendings
+    L -> SYSTEM: GET /lendings/overdue
     activate SYSTEM
+
+        SYSTEM -> BE : getOverdueLendings()
+        activate BE
+
+            BE -> DB : getOverdue()
+            activate DB
+
+                DB --> BE : List<Lending>
+            deactivate DB
+
+            BE --> SYSTEM : List<Lending>
+        deactivate BE
 
         SYSTEM --> L : Success: list of the overdue lendings
    deactivate SYSTEM

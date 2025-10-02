@@ -1,0 +1,43 @@
+@startuml
+title "To Know Books Per Author"
+
+participant "<<Controller>>\nAuthorController" as Controller
+participant "<<Service>>\nAuthorService" as AuthorService
+participant "<<Repository>>\nAuthorRepository" as AuthorRepository
+participant "<<Repository>>\nBookRepository" as BookRepository
+participant "<<Mapper>>\nBookViewMapper" as BookViewMapper
+
+-> Controller : GET /{authorNumber}/books
+activate Controller
+
+Controller -> AuthorService : findByAuthorNumber(authorNumber)
+activate AuthorService
+
+AuthorService -> AuthorRepository : findByAuthorNumber(authorNumber)
+activate AuthorRepository
+AuthorRepository --> AuthorService : Author
+deactivate AuthorRepository
+
+AuthorService --> Controller : Author
+deactivate AuthorService
+
+Controller -> AuthorService : findBooksByAuthorNumber(authorNumber)
+activate AuthorService
+
+AuthorService -> BookRepository : findBooksByAuthorNumber(authorNumber)
+activate BookRepository
+BookRepository --> AuthorService : List<Book>
+deactivate BookRepository
+
+AuthorService --> Controller : List<Book>
+deactivate AuthorService
+
+Controller -> BookViewMapper : toBookView(List<Book>)
+activate BookViewMapper
+BookViewMapper --> Controller : List<BookView>
+deactivate BookViewMapper
+
+ <-- Controller: 200 OK ListResponse<BookView>
+deactivate Controller
+
+@enduml

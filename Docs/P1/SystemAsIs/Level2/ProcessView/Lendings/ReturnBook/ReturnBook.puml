@@ -4,20 +4,26 @@ autonumber
 title "To Return a Book"
 
 actor "Reader" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to return a book
+    L -> SYSTEM: DELETE /lendings/{year}/{lendingNumber}
     activate SYSTEM
 
-        SYSTEM --> L : Requests the lending number
+        SYSTEM -> BE : setLendingReturned(year, lendingNumber)
+        activate BE
 
-    deactivate SYSTEM
+            BE -> DB : save(lending)
+            activate DB
 
-    L -> SYSTEM : Provides the lending number
+                DB --> BE : Lending
+            deactivate DB
 
-    activate SYSTEM
+            BE --> SYSTEM : Lending
+        deactivate BE
 
         SYSTEM --> L : Success: book returned
    deactivate SYSTEM

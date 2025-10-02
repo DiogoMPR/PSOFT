@@ -3,24 +3,35 @@ autonumber
 
 title "To Search for a Reader"
 
-actor "Librarian" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+
+participant "Librarian" as L
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to search for a reader
+    L -> SYSTEM: GET /readers/search/{readerName}
     activate SYSTEM
 
-        SYSTEM --> L : Requests the reader's name
+        SYSTEM -> BE : findByReaderName(readerName)
 
+        activate BE
+
+            BE -> DB : findByReaderName(readerName)
+
+            activate DB
+
+                DB --> BE : Reader
+
+            deactivate DB
+
+        BE --> SYSTEM : Reader
+
+        deactivate BE
+
+        SYSTEM --> L : Success: reader's details
     deactivate SYSTEM
-
-    L -> SYSTEM : Provides the reader's name
-
-    activate SYSTEM
-
-        SYSTEM --> L : Success: reader's information
-   deactivate SYSTEM
 
 deactivate L
 @enduml

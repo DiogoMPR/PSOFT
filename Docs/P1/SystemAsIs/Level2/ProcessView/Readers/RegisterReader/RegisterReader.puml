@@ -4,23 +4,33 @@ autonumber
 title "To Register a New Reader"
 
 actor "Anonymous" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to register a new reader
+    L -> SYSTEM: POST /readers [data]
     activate SYSTEM
 
-        SYSTEM --> L : Requests file with the given data
+        SYSTEM -> BE : createReader(data)
 
+        activate BE
+
+            BE -> DB : save(data)
+
+            activate DB
+
+                DB --> BE : Reader
+
+            deactivate DB
+
+        BE --> SYSTEM : Reader
+
+        deactivate BE
+
+        SYSTEM --> L : Success: reader's details
     deactivate SYSTEM
-
-    L -> SYSTEM : Provides the requested file
-
-    activate SYSTEM
-
-        SYSTEM --> L : Success: registered reader
-   deactivate SYSTEM
 
 deactivate L
 @enduml

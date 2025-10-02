@@ -4,18 +4,26 @@ autonumber
 title "To Get Book's Details"
 
 actor "Librarian" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to know a book's details
+    L -> SYSTEM: GET /books/{isbn}
     activate SYSTEM
 
-        SYSTEM --> L : Requests the book's isbn
-    deactivate SYSTEM
+        SYSTEM -> BE : findByIsbn(isbn)
+        activate BE
 
-    L -> SYSTEM : Provides the book's isbn
-    activate SYSTEM
+            BE -> DB : findByIsbn(isbn)
+            activate DB
+
+                DB --> BE : Book
+            deactivate DB
+
+            BE --> SYSTEM : Book
+        deactivate BE
 
         SYSTEM --> L : Success: book's details
    deactivate SYSTEM

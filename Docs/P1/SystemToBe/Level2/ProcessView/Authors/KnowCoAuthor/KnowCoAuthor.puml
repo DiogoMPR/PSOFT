@@ -1,0 +1,32 @@
+@startuml
+autonumber
+
+title "To Know an Author's Co-Authors"
+
+actor "Reader" as L
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
+
+activate L
+
+    L -> SYSTEM: GET /authors/{authorNumber}/coauthors
+    activate SYSTEM
+
+        SYSTEM -> BE : getAuthorWithCoAuthors(authorNumber)
+        activate BE
+
+            BE -> DB : findCoAuthorsByAuthorNumber(authorNumber)
+                activate DB
+
+                    DB --> BE : List<Author>
+                deactivate DB
+
+            BE --> SYSTEM : List<Author>
+        deactivate BE
+
+        SYSTEM --> L : Success: co-authors list
+   deactivate SYSTEM
+
+deactivate L
+@enduml

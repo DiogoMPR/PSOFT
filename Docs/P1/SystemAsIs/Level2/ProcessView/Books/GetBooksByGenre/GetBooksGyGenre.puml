@@ -4,18 +4,27 @@ autonumber
 title "To Get Books By Genre"
 
 actor "Librarian" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to get the books by genre
+    L -> SYSTEM: GET /books/{genre}
     activate SYSTEM
 
-        SYSTEM --> L : Requests the genre
-    deactivate SYSTEM
+        SYSTEM -> BE : findBooks(genre)
+        activate BE
 
-    L -> SYSTEM : Provides the genre
-    activate SYSTEM
+            BE -> DB : findByGenre(genre)
+            activate DB
+
+                DB --> BE : List<Books>
+            deactivate DB
+
+            BE --> SYSTEM : List<Books>
+        deactivate BE
 
         SYSTEM --> L : Success: books list
    deactivate SYSTEM

@@ -1,0 +1,26 @@
+@startuml
+autonumber
+
+title "To Search for a Reader"
+
+actor "Librarian" as L
+participant "<<System>>\n Library Management System" as SYSTEM
+
+activate L
+
+    L -> SYSTEM: Wants to search for a reader
+    activate SYSTEM
+
+        SYSTEM --> L : Requests the reader's name
+
+    deactivate SYSTEM
+
+    L -> SYSTEM : Provides the reader's name
+
+    activate SYSTEM
+
+        SYSTEM --> L : Success: reader's information
+   deactivate SYSTEM
+
+deactivate L
+@enduml

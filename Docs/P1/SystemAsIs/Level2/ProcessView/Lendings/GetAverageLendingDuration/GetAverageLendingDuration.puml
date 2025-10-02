@@ -4,12 +4,27 @@ autonumber
 title "To Get the Average Lending Duration"
 
 actor "Librarian" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to get the average lending duration
+    L -> SYSTEM: GET /lendings/avgDuration
     activate SYSTEM
+
+        SYSTEM -> BE : getAvgDuration()
+        activate BE
+
+            BE -> DB : getAverageDuration()
+
+            activate DB
+
+                DB --> BE : Duration
+            deactivate DB
+
+            BE --> SYSTEM : Duration
+        deactivate BE
 
         SYSTEM --> L : Success: average lending duration
    deactivate SYSTEM

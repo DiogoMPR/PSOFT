@@ -1,0 +1,24 @@
+@startuml
+autonumber
+
+title "To Get Book's Details"
+
+actor "Librarian" as L
+participant "<<System>>\n Library Management System" as SYSTEM
+
+activate L
+
+    L -> SYSTEM: Wants to know a book's details
+    activate SYSTEM
+
+        SYSTEM --> L : Requests the book's isbn
+    deactivate SYSTEM
+
+    L -> SYSTEM : Provides the book's isbn
+    activate SYSTEM
+
+        SYSTEM --> L : Success: book's details
+   deactivate SYSTEM
+
+deactivate L
+@enduml

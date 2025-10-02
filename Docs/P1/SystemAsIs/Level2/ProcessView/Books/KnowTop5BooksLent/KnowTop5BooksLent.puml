@@ -4,12 +4,26 @@ autonumber
 title "To Know Top 5 Books Lent"
 
 actor "Librarian" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to know the Top 5 books lent
+    L -> SYSTEM: GET /books/top5
     activate SYSTEM
+
+        SYSTEM -> BE : getTop5BooksLent()
+        activate BE
+
+            BE -> DB : findTop5BooksLent()
+            activate DB
+
+                DB --> BE : List<Book>
+            deactivate DB
+
+            BE --> SYSTEM : List<Book>
+        deactivate BE
 
         SYSTEM --> L : Success: books list
    deactivate SYSTEM

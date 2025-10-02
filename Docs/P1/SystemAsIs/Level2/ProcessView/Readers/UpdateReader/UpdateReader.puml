@@ -3,24 +3,34 @@ autonumber
 
 title "To Update the Reader's Data"
 
-actor "Reader" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+participant "Reader" as L
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to update a reader's data
+    L -> SYSTEM: PUT /readers/{readerNumber} [data]
     activate SYSTEM
 
-        SYSTEM --> L : Requests data
+        SYSTEM -> BE : updateReader(readerNumber, data)
 
+        activate BE
+
+            BE -> DB : save(Reader)
+
+            activate DB
+
+                DB --> BE : Reader
+
+            deactivate DB
+
+        BE --> SYSTEM : Reader
+
+        deactivate BE
+
+        SYSTEM --> L : Success: reader's details
     deactivate SYSTEM
-
-    L -> SYSTEM : Provides the requested data
-
-    activate SYSTEM
-
-        SYSTEM --> L : Success: reader with the updated information
-   deactivate SYSTEM
 
 deactivate L
 @enduml

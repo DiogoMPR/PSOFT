@@ -1,0 +1,26 @@
+@startuml
+title "To Search Authors by Name"
+
+participant "<<Controller>>\nAuthorController" as Ctrl
+participant "<<Service>>\nAuthorService" as Service
+participant "<<Repository>>\nAuthorRepository" as Repo
+
+-> Ctrl : GET /{authorName}
+
+activate Ctrl
+Ctrl -> Service : findByName(authorName)
+
+activate Service
+Service -> Repo : findByName(authorName)
+
+activate Repo
+Repo --> Service : Author(s)
+deactivate Repo
+
+Service --> Ctrl : Author(s)
+deactivate Service
+
+ <-- Ctrl: 200 AuthorView
+deactivate Ctrl
+
+@enduml

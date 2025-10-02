@@ -1,0 +1,43 @@
+@startuml
+title "To Know an Author's Co-Authors"
+
+participant "<<Controller>>\nAuthorController" as Controller
+participant "<<Service>>\nAuthorService" as AuthorService
+participant "<<Repository>>\nAuthorRepository" as AuthorRepository
+participant "<<Mapper>>\nAuthorViewMapper" as AuthorViewMapper
+
+ -> Controller : GET /{authorNumber}/coauthors
+
+activate Controller
+Controller -> AuthorService : findByAuthorNumber(authorNumber)
+
+activate AuthorService
+AuthorService -> AuthorRepository : findByAuthorNumber(authorNumber)
+
+activate AuthorRepository
+AuthorRepository --> AuthorService : Author
+deactivate AuthorRepository
+
+AuthorService --> Controller : Author
+deactivate AuthorService
+
+Controller -> AuthorService : findCoAuthorsByAuthorNumber(authorNumber)
+activate AuthorService
+
+AuthorService -> AuthorRepository : findCoAuthorsByAuthorNumber(authorNumber)
+activate AuthorRepository
+AuthorRepository --> AuthorService : List<Author>
+deactivate AuthorRepository
+
+AuthorService --> Controller : List<Author>
+deactivate AuthorService
+
+Controller -> AuthorViewMapper : toAuthorCoAuthorBooksView(author, coAuthorViews)
+activate AuthorViewMapper
+AuthorViewMapper --> Controller : AuthorCoAuthorBooksView
+deactivate AuthorViewMapper
+
+ <-- Controller: 200 OK AuthorCoAuthorBooksView
+deactivate Controller
+
+@enduml

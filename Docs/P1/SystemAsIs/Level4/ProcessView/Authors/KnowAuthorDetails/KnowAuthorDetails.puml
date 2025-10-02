@@ -1,0 +1,25 @@
+@startuml
+title "To Know an Author Details"
+
+participant "<<Controller>>\nAuthorController" as Ctrl
+participant "<<Service>>\nAuthorService" as Service
+participant "<<Repository>>\nAuthorRepository" as Repo
+
+-> Ctrl : GET /{authorNumber}
+activate Ctrl
+
+Ctrl -> Service : findByAuthorNumber(authorNumber)
+activate Service
+
+Service -> Repo : findByAuthorNumber(authorNumber)
+activate Repo
+Repo --> Service : Author
+deactivate Repo
+
+Service --> Ctrl : Author
+deactivate Service
+
+ <-- Ctrl: 200 OK Author
+deactivate Ctrl
+
+@enduml

@@ -1,0 +1,36 @@
+@startuml
+autonumber
+
+title "To Update an Author's Information"
+
+actor "Librarian" as L
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
+
+activate L
+
+    L -> SYSTEM: PUT /authors/{data}
+    activate SYSTEM
+
+        SYSTEM -> BE : partialUpdate(data)
+
+        activate BE
+
+            BE -> DB : save(data)
+
+            activate DB
+
+                DB --> BE : Author
+
+            deactivate DB
+
+            BE --> SYSTEM : Author
+
+        deactivate BE
+
+        SYSTEM --> L : Success: author's information changed
+   deactivate SYSTEM
+
+deactivate L
+@enduml

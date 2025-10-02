@@ -4,20 +4,26 @@ autonumber
 title "To Lend a Book"
 
 actor "Librarian" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to register a new Lending
+    L -> SYSTEM: POST /lendings [data]
     activate SYSTEM
 
-        SYSTEM --> L : Requests data (readerNumber, isbn)
+        SYSTEM -> BE : create(data)
+        activate BE
 
-    deactivate SYSTEM
+            BE -> DB : save (Lending)
+            activate DB
 
-    L -> SYSTEM : Provides the requested data (readerNumber, isbn)
+                DB --> BE : Lending
+            deactivate DB
 
-    activate SYSTEM
+            BE --> SYSTEM : Lending
+        deactivate BE
 
         SYSTEM --> L : Success: registered lending details
    deactivate SYSTEM

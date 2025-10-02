@@ -4,12 +4,26 @@ autonumber
 title "To Get Average Lendings per Genre"
 
 actor "Librarian" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to get the average lendings per genre
+    L -> SYSTEM: GET /genres/avgLendingsPerGenre/{genre}
     activate SYSTEM
+
+        SYSTEM -> BE : getAverageLendings(genre)
+        activate BE
+
+            BE -> DB : getAverageLendings(genre)
+            activate DB
+
+                DB --> BE : List<Genre, Duration>
+            deactivate DB
+
+            BE --> SYSTEM : List<Genre, Duration>
+        deactivate BE
 
         SYSTEM --> L : Success: List of genre \nwith their lending averages
    deactivate SYSTEM

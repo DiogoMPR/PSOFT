@@ -3,24 +3,34 @@ autonumber
 
 title "To Know a Reader's Details"
 
-actor "Librarian" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+participant "Librarian" as L
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to know a reader's details
+    L -> SYSTEM: GET /readers/{readerNumber}
     activate SYSTEM
 
-        SYSTEM --> L : Requests the reader's number
+        SYSTEM -> BE : findByReaderNumber(readerNumber)
 
+        activate BE
+
+            BE -> DB : findByReaderNumber(readerNumber)
+
+            activate DB
+
+                DB --> BE : Reader
+
+            deactivate DB
+
+        BE --> SYSTEM : Reader
+
+        deactivate BE
+
+        SYSTEM --> L : Success: reader's details
     deactivate SYSTEM
-
-    L -> SYSTEM : Provides the reader's number
-
-    activate SYSTEM
-
-        SYSTEM --> L : Success: reader's data
-   deactivate SYSTEM
 
 deactivate L
 @enduml

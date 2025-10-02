@@ -3,16 +3,35 @@ autonumber
 
 title "To Get Lendings Per Month and Per Genre"
 
-actor "Librarian" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+
+participant "Librarian" as L
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to get the lendings per month and per genre
+    L -> SYSTEM: GET /lendings/lendingsPerMonthLastTwelveMonths
     activate SYSTEM
 
+        SYSTEM -> BE : getLendingsPerMonthLastYearByGenre()
+
+        activate BE
+
+            BE -> DB : getLendingsPerMonthLastYearByGenre()
+
+            activate DB
+
+                DB --> BE : List<Genre, Value>
+
+            deactivate DB
+
+        BE --> SYSTEM : List<Genre, Value>
+
+        deactivate BE
+
         SYSTEM --> L : Success: List of genres and their lending\n averages, grouped by genre
-   deactivate SYSTEM
+    deactivate SYSTEM
 
 deactivate L
 @enduml

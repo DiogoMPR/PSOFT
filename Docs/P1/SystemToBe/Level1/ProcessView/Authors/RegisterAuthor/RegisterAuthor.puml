@@ -1,0 +1,25 @@
+@startuml
+autonumber
+
+title "To Register an Author"
+
+actor "Librarian" as L
+participant "<<System>>\n Library Management System" as SYSTEM
+
+activate L
+
+    L -> SYSTEM: Wants to register an author
+    activate SYSTEM
+
+        SYSTEM --> L : Requests data (name, short bio, photo?)
+    deactivate SYSTEM
+
+    L -> SYSTEM : Provides data
+
+    activate SYSTEM
+
+        SYSTEM --> L : Success: author registered successfully
+    deactivate SYSTEM
+
+deactivate L
+@enduml

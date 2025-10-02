@@ -1,0 +1,34 @@
+@startuml
+title "To Register an Author"
+
+participant "<<Controller>>\nAuthorController" as Controller
+participant "<<Service>>\nAuthorService" as Service
+participant "<<Repository>>\nAuthorRepository" as Repository
+participant "<<Domain>>\nAuthor" as Author
+
+-> Controller : POST [name, short bio]
+
+activate Controller
+Controller -> Service : create(name, short bio)
+
+activate Service
+Service -> Repository : create(name, short bio)
+
+activate Repository
+Repository -> Author : new Author(name, bio)
+activate Author
+Author --> Repository : Author instance
+deactivate Author
+
+Repository -> Repository : saveCreatedAuthor()
+Repository --> Service : Author
+deactivate Repository
+
+Service --> Controller : Author
+deactivate Service
+
+ <-- Controller: 201 Created Author
+
+deactivate Controller
+
+@enduml

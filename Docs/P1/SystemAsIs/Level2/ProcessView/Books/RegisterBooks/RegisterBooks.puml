@@ -4,18 +4,28 @@ autonumber
 title "To Register a Book"
 
 actor "Anonymous" as L
-participant "<<System>>\n Library Management System" as SYSTEM
+participant "REST API" as SYSTEM
+participant "Backend" as BE
+DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: Wants to register a book
+    L -> SYSTEM: POST /books/{isbn} [title, genre, authorNumber, photo?]
     activate SYSTEM
 
-        SYSTEM --> L : Requests the data (title, isbn, genre, authorNumber, photo?)
-    deactivate SYSTEM
+        SYSTEM -> BE : create (isbn, title, genre, authorNumber, photo?)
 
-    L -> SYSTEM : Provides the requested data
-    activate SYSTEM
+        activate BE
+
+            BE -> DB : save(Book)
+
+            activate DB
+
+                DB --> BE : Book
+            deactivate DB
+
+            BE --> SYSTEM : Book
+        deactivate BE
 
         SYSTEM --> L : Success: book registered
    deactivate SYSTEM

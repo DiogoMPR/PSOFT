@@ -10,7 +10,7 @@ DataBase "DataBase" as DB
 
 activate L
 
-    L -> SYSTEM: PUT /authors/{data}
+    L -> SYSTEM: PATCH /authors/{data}
     activate SYSTEM
 
         SYSTEM -> BE : partialUpdate(data)
