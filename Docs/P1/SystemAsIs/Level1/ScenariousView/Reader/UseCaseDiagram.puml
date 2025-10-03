@@ -1,0 +1,23 @@
+@startuml
+skinparam packageStyle rectangle
+left to right direction
+
+actor Reader as R #a4c2f4
+
+rectangle "Library Management System" {
+  usecase "Search Books" as U1
+  usecase "View Book Details" as U2
+  usecase "Borrow Book" as U3
+  usecase "Return Book" as U4
+  usecase "View Borrowing History" as U5
+  usecase "Update Profile" as U6
+}
+
+R --> U1
+R --> U2
+R --> U3
+R --> U4
+R --> U5
+R --> U6
+
+@enduml

@@ -1,0 +1,143 @@
+@startuml
+hide methods
+left to right direction
+skinparam linetype ortho
+
+skinparam class {
+    LifeLineBorderColor DarkBlue
+    LifeLineBackgroundColor APPLICATION
+    BackgroundColor #F0FFFF
+    ArrowColor grey
+    BorderColor black
+}
+
+skinparam card {
+    LifeLineBorderColor Green
+    LifeLineBackgroundColor APPLICATION
+    BackgroundColor #F0FFDD
+    ArrowColor DarkGrey
+    BorderColor Black
+}
+
+title "Library Management System"
+
+package "User" {
+entity User <<entity>><<root>>
+    card UserName <<Identity>> {
+    }
+    card Password <<ValueObject>> {
+    }
+    card Name <<ValueObject>> {
+    }
+
+    User --> UserName
+    User --> Password
+    User --> Name
+}
+
+package "Genre" {
+    entity Genre <<entity>><<root>>
+    card GenreName <<Identity>> {
+    }
+
+    Genre --> GenreName
+}
+
+package "Book" {
+    entity Book <<entity>><<root>>
+    card Isbn <<Identity>> {
+    }
+    card Title <<ValueObject>> {
+    }
+    card Description <<ValueObject>> {
+    }
+    card Photo <<ValueObject>> {
+    }
+
+    Book --> Isbn
+    Book --> Title
+    Book --> Description
+    Book --> Photo
+}
+
+package "Author" {
+    entity Author <<entity>><<root>>
+    card AuthorNumber <<Identity>> {
+    }
+    card Name <<ValueObject>> {
+    }
+    card ShortBio <<ValueObject>> {
+    }
+    card Photo <<ValueObject>> {
+    }
+
+    Author --> AuthorNumber
+    Author --> Name
+    Author --> ShortBio
+    Author --> Photo
+}
+
+package "Reader" {
+    entity Reader <<entity>><<root>>
+    card ReaderNumber <<Identity>> {
+    }
+    card Email <<ValueObject>> {
+    }
+    card PhoneNumber <<ValueObject>> {
+    }
+    card BirthDate <<ValueObject>> {
+    }
+    card GdprConsent <<ValueObject>> {
+    }
+    card MarketingConsent <<ValueObject>> {
+    }
+    card ThirdPartySharing <<ValueObject>> {
+    }
+    card Photo <<ValueObject>> {
+    }
+
+    Reader --> ReaderNumber
+    Reader --> Email
+    Reader --> PhoneNumber
+    Reader --> BirthDate
+    Reader --> GdprConsent
+    Reader --> MarketingConsent
+    Reader --> ThirdPartySharing
+    Reader --> Photo
+}
+
+package "Lending" {
+    entity Lending <<entity>><<root>>
+    card LendingNumber <<Identity>> {
+    }
+    card StartDate <<ValueObject>> {
+    }
+    card LimitDate <<ValueObject>> {
+    }
+    card ReturnedDate <<ValueObject>> {
+    }
+    card FineValuePerDay <<ValueObject>> {
+    }
+
+    Lending --> LendingNumber
+    Lending --> StartDate
+    Lending --> LimitDate
+    Lending --> ReturnedDate
+    Lending --> FineValuePerDay
+}
+
+package "Fine" {
+    entity Fine <<entity>>
+    card Value <<ValueObject>> {
+    }
+    Fine --> Value
+}
+
+Book "1..*" --> "1..*" Author : written by
+Book "1..*" --> "1" Genre : belongs to
+Lending "1" --> "0..1" Fine : may generate
+Lending "0..*" --> "1" Reader : borrowed by
+Lending "0..*" --> "1" Book : refers to
+Reader "1" --> "1" User : is
+
+@enduml

@@ -1,0 +1,23 @@
+@startuml
+skinparam packageStyle rectangle
+left to right direction
+
+actor Librarian as L #7acff4
+
+rectangle "Library Management System" {
+  usecase "Register/Update Book" as U1
+  usecase "Register/Update Author" as U2
+  usecase "Manage Genres" as U3
+  usecase "Manage Readers" as U4
+  usecase "Manage Lendings" as U5
+  usecase "Generate Reports" as U6
+}
+
+L --> U1
+L --> U2
+L --> U3
+L --> U4
+L --> U5
+L --> U6
+
+@enduml

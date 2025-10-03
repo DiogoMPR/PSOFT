@@ -1,0 +1,15 @@
+@startuml
+skinparam packageStyle rectangle
+left to right direction
+
+actor Anonymous as A #d9ead3
+
+rectangle "Library Management System" {
+  usecase "Register as Reader" as U1
+  usecase "Search Books" as U2
+}
+
+A --> U1
+A --> U2
+
+@enduml
