@@ -1,0 +1,32 @@
+@startuml
+
+title "To Get the Top 5 Readers Per Genre"
+
+participant "<<Controller>>\nReaderController" as Ctrl
+participant "<<Service>>\nReaderService" as Service
+participant "<<Repo>>\nReaderRepository" as Repo
+participant "<<Mapper>>\nReaderViewMapper" as Mapper
+
+-> Ctrl : GET /top5ByGenre/{genre}/{date}/{date}
+activate Ctrl
+
+Ctrl -> Service : findTopByGenre(genre, startDate, endDate)
+activate Service
+
+Service -> Repo : findTopByGenre(genre, startDate, endDate)
+activate Repo
+Repo --> Service : Page<ReaderBookCountDTO>
+deactivate Repo
+
+Service --> Ctrl : List<ReaderBookCountDTO>
+deactivate Service
+
+Ctrl -> Mapper : toReaderCountViewList(list)
+activate Mapper
+Mapper --> Ctrl : List<ReaderCountView>
+deactivate Mapper
+
+<-- Ctrl : 200 ListResponse<ReaderCountView>
+deactivate Ctrl
+
+@enduml

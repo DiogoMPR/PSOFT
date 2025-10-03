@@ -1,0 +1,43 @@
+@startuml
+
+title "To Search for a Reader"
+
+@startuml
+
+title "To Find Readers by Name"
+
+participant "<<Controller>>\nReaderController" as Ctrl
+participant "<<Service>>\nUserService" as UserService
+participant "<<Service>>\nReaderService" as ReaderService
+participant "<<Repo>>\nReaderRepo" as ReaderRepo
+participant "<<Mapper>>\nReaderViewMapper" as ReaderViewMapper
+
+-> Ctrl : GET /readers?name={name}
+activate Ctrl
+
+Ctrl -> UserService : findByNameLike(name)
+activate UserService
+UserService --> Ctrl : List<User>
+deactivate UserService
+
+loop for each User
+    Ctrl -> ReaderService : findByUsername(user.username)
+    activate ReaderService
+    ReaderService -> ReaderRepo : findByUsername(username)
+    activate ReaderRepo
+    ReaderRepo --> ReaderService : ReaderDetails
+    deactivate ReaderRepo
+    ReaderService --> Ctrl : RederDetails
+    deactivate ReaderService
+end
+
+    Ctrl -> ReaderViewMapper : toReaderView(readerDetailsList)
+    activate ReaderViewMapper
+    ReaderViewMapper --> Ctrl : List<ReaderView>
+    deactivate ReaderViewMapper
+
+<-- Ctrl : 200 ListResponse<ReaderView>
+deactivate Ctrl
+
+@enduml
+

@@ -1,0 +1,57 @@
+@startuml
+title "To Update an Author's Information"
+
+participant "<<Controller>>\nAuthorController" as Ctrl
+participant "<<Service>>\nAuthorService" as Service
+participant "<<Repository>>\nAuthorRepository" as Repo
+participant "<<Service>>\nFileStorageService" as FileStore
+participant "<<Mapper>>\nAuthorViewMapper" as Mapper
+participant "<<Domain>>\nAuthor" as Author
+
+ -> Ctrl : PATCH /{authorNumber} [data]
+
+activate Ctrl
+Ctrl -> Ctrl : validate If-Match header
+
+Ctrl -> Service : partialUpdate(authorNumber, request, version)
+
+activate Service
+
+Service -> Repo : findByAuthorNumber(authorNumber)
+
+activate Repo
+
+
+Repo --> Service : Author
+
+deactivate Repo
+
+Service -> Author : applyPatch(desiredVersion, request)
+
+activate Author
+
+Author --> Service : updated Author
+
+deactivate Author
+Service -> Repo : save(author)
+activate Repo
+
+Repo --> Service : saved Author
+
+deactivate Repo
+
+Service --> Ctrl : updated Author
+deactivate Service
+
+Ctrl -> Mapper : toAuthorView(saved Author)
+
+activate Mapper
+
+Mapper --> Ctrl : AuthorView
+
+deactivate Mapper
+
+ <-- Ctrl: 200 AuthorView
+deactivate Ctrl
+
+@enduml

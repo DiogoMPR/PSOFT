@@ -1,0 +1,77 @@
+@startuml
+
+title "To Return a Book"
+
+participant "<<Controller>>\nLendingController" as Ctrl
+participant "<<Service>>\nLendingService" as Service
+participant "<<Repository>>\nLendingRepository" as LendingRepo
+participant "<<Repository>>\nFineRepository" as FineRepo
+participant "<<Service>>\nReaderService" as ReaderService
+participant "<<Mapper>>\nLendingViewMapper" as Mapper
+participant "Lending" as Lending
+participant "Fine" as Fine
+
+-> Ctrl : PATCH /{year}/{seq} [data]
+activate Ctrl
+
+Ctrl -> Service : findByLendingNumber(data.lendingNumber)
+activate Service
+Service -> LendingRepo : findByLendingNumber(data.lendingNumber)
+activate LendingRepo
+LendingRepo --> Service : Lending
+deactivate LendingRepo
+Service --> Ctrl : Lending
+deactivate Service
+
+Ctrl -> UserService : getAuthenticatedUser(authentication)
+activate UserService
+UserService --> Ctrl : User
+deactivate UserService
+
+Ctrl -> ReaderService : findByUsername(user.username)
+activate ReaderService
+ReaderService --> Ctrl : ReaderDetails
+deactivate ReaderService
+
+Ctrl -> Service : setReturned(lendingNumber, resource, version)
+activate Service
+
+Service -> LendingRepo : findByLendingNumber(lendingNumber)
+activate LendingRepo
+LendingRepo --> Service : Lending
+deactivate LendingRepo
+
+Service -> Lending : setReturned(desiredVersion, commentary)
+activate Lending
+Lending --> Service : updated Lending
+deactivate Lending
+
+alt Lending.daysDelayed > 0
+    Service -> Fine : new Fine(lending)
+    activate Fine
+    Fine --> Service : Fine instance
+    deactivate Fine
+
+    Service -> FineRepo : save(Fine)
+    activate FineRepo
+    FineRepo --> Service : saved Fine
+    deactivate FineRepo
+end
+
+Service -> LendingRepo : save(updated Lending)
+activate LendingRepo
+LendingRepo --> Service : saved Lending
+deactivate LendingRepo
+
+Service --> Ctrl : saved Lending
+deactivate Service
+
+Ctrl -> Mapper : toLendingView(saved Lending)
+activate Mapper
+Mapper --> Ctrl : LendingView
+deactivate Mapper
+
+<-- Ctrl : 200 LendingView
+deactivate Ctrl
+
+@enduml

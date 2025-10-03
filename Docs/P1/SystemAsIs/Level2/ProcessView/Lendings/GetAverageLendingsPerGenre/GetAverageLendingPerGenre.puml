@@ -3,30 +3,36 @@ autonumber
 
 title "To Get Average Lendings per Genre"
 
-actor "Librarian" as L
-participant "REST API" as SYSTEM
-participant "Backend" as BE
-DataBase "DataBase" as DB
+@startuml
 
-activate L
+title "To Get Average Lendings per Genre"
 
-    L -> SYSTEM: GET /genres/avgLendingsPerGenre/{genre}
-    activate SYSTEM
+participant "<<Controller>>\nGenreController" as Ctrl
+participant "<<Service>>\nGenreService" as Service
+participant "<<Repository>>\nGenreRepository" as Repo
+participant "<<Mapper>>\nGenreViewMapper" as Mapper
 
-        SYSTEM -> BE : getAverageLendings(genre)
-        activate BE
+-> Ctrl : GET /avgLendingsPerGenre/{genre}
+activate Ctrl
 
-            BE -> DB : getAverageLendings(genre)
-            activate DB
+Ctrl -> Service : getAverageLendings(genre)
+activate Service
 
-                DB --> BE : List<Genre, Duration>
-            deactivate DB
+Service -> Repo : getAverageLendingsInMonth(genre, month)
+activate Repo
 
-            BE --> SYSTEM : List<Genre, Duration>
-        deactivate BE
+Repo --> Service : List<GenreLendingsDTO>
+deactivate Repo
 
-        SYSTEM --> L : Success: List of genre \nwith their lending averages
-   deactivate SYSTEM
+Service --> Ctrl : List<GenreLendingsDTO>
+deactivate Service
 
-deactivate L
+Ctrl -> Mapper : toGenreAvgLendingsView(List<GenreLendingsDTO>)
+activate Mapper
+Mapper --> Ctrl : List<GenreLendingsView>
+deactivate Mapper
+
+<-- Ctrl : 200 ListResponse<GenreLendingsView>
+deactivate Ctrl
+
 @enduml

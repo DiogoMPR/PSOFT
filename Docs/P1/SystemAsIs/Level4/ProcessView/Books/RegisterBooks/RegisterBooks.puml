@@ -1,0 +1,56 @@
+@startuml
+
+title "To Register a New Book"
+
+participant "<<Controller>>\nBookController" as Ctrl
+participant "<<Service>>\nBookService" as Service
+participant "<<Repository>>\nBookRepository" as BookRepo
+participant "<<Repository>>\nAuthorRepository" as AuthorRepo
+participant "<<Repository>>\nGenreRepository" as GenreRepo
+participant "<<Mapper>>\nBookViewMapper" as Mapper
+participant "Book" as Book
+
+-> Ctrl : PUT /{isbn} [data]
+activate Ctrl
+
+Ctrl -> Service : create(resource, isbn)
+activate Service
+
+Service -> BookRepo : findByIsbn(isbn)
+activate BookRepo
+BookRepo --> Service : Book
+deactivate BookRepo
+
+    Service -> AuthorRepo : findByAuthorNumber(authorNumber)
+    activate AuthorRepo
+    AuthorRepo --> Service : Author
+    deactivate AuthorRepo
+
+    Service -> GenreRepo : findByString(request.genre)
+    activate GenreRepo
+    GenreRepo --> Service : Genre
+    deactivate GenreRepo
+
+    Service -> Book : new Book(isbn, title, description, genre, authors, photo?)
+    activate Book
+    Book --> Service : Book instance
+    deactivate Book
+
+    Service -> BookRepo : save(newBook)
+    activate BookRepo
+    BookRepo --> Service : saved Book
+    deactivate BookRepo
+
+    Service --> Ctrl : saved Book
+    deactivate Service
+
+    Ctrl -> Mapper : toBookView(saved Book)
+    activate Mapper
+    Mapper --> Ctrl : BookView
+    deactivate Mapper
+
+     <-- Ctrl : 201 BookView
+    deactivate Ctrl
+
+
+@enduml

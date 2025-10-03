@@ -1,0 +1,32 @@
+@startuml
+
+title "To Get Books By Genre"
+
+participant "<<Controller>>\nBookController" as Ctrl
+participant "<<Service>>\nBookService" as Service
+participant "<<Repository>>\nBookRepository" as Repo
+participant "<<Mapper>>\nBookViewMapper" as Mapper
+
+-> Ctrl : GET /{genre}
+activate Ctrl
+
+Ctrl -> Service : findByGenre(genre)
+activate Service
+
+Service -> Repo : findByGenre(genre)
+activate Repo
+Repo --> Service : List<Book>
+deactivate Repo
+
+Service --> Ctrl : List<Book>
+deactivate Service
+
+Ctrl -> Mapper : toBookView(List<Book>)
+activate Mapper
+Mapper --> Ctrl : List<BookView>
+deactivate Mapper
+
+<-- Ctrl: 200 ListResponse<BookView>
+deactivate Ctrl
+
+@enduml

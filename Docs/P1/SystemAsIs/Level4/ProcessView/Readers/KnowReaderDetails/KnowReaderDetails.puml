@@ -1,36 +1,48 @@
 @startuml
-autonumber
 
 title "To Know a Reader's Details"
 
-participant "Librarian" as L
-participant "REST API" as SYSTEM
-participant "Backend" as BE
-DataBase "DataBase" as DB
+@startuml
 
-activate L
+title "To Get Reader by Number"
 
-    L -> SYSTEM: GET /readers/{readerNumber}
-    activate SYSTEM
+participant "<<Controller>>\nReaderController" as Ctrl
+participant "<<Service>>\nReaderService" as ReaderService
+participant "<<Repository>>\nReaderRepository" as ReaderRepo
+participant "<<Mapper>>\nReaderViewMapper" as Mapper
+participant "<<Service>>\nApiNinjasService" as ApiNinjas
+participant "<<Domain>>\nReader" as Reader
 
-        SYSTEM -> BE : findByReaderNumber(readerNumber)
+-> Ctrl : GET /{year}/{seq}
+activate Ctrl
 
-        activate BE
+Ctrl -> ReaderService : findByReaderNumber(readerNumber)
+activate ReaderService
+ReaderService -> ReaderRepo : findByReaderNumber(readerNumber)
+activate ReaderRepo
+ReaderRepo --> ReaderService : ReaderDetails
+deactivate ReaderRepo
+ReaderService --> Ctrl : ReaderDetails
+deactivate ReaderService
 
-            BE -> DB : findByReaderNumber(readerNumber)
+Ctrl -> Mapper : toReaderQuoteView(readerDetails)
+activate Mapper
+Mapper --> Ctrl : ReaderQuoteView
+deactivate Mapper
 
-            activate DB
+Ctrl -> Reader : getBirthDate()
+activate Reader
+Reader --> Ctrl : birthYear, birthMonth
+deactivate Reader
 
-                DB --> BE : Reader
+Ctrl -> ApiNinjas : getRandomEventFromYearMonth(birthYear, birthMonth)
+activate ApiNinjas
+ApiNinjas --> Ctrl : Quote
+deactivate ApiNinjas
 
-            deactivate DB
+Ctrl -> Ctrl : setQuote(Quote)
 
-        BE --> SYSTEM : Reader
+<-- Ctrl : 200 ReaderQuoteView
+deactivate Ctrl
 
-        deactivate BE
-
-        SYSTEM --> L : Success: reader's details
-    deactivate SYSTEM
-
-deactivate L
 @enduml

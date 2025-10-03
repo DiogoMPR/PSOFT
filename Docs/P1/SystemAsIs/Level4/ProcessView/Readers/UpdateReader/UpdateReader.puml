@@ -1,0 +1,60 @@
+@startuml
+
+title "To Update the Reader's Data"
+
+@startuml
+
+title "To Update a Reader"
+
+participant "<<Controller>>\nReaderController" as Ctrl
+participant "<<Service>>\nUserService" as UserService
+participant "<<Service>>\nReaderService" as ReaderService
+participant "<<Repo>>\nReaderRepo" as ReaderRepo
+participant "<<Repo>>\nUserRepo" as UserRepo
+participant "ReaderDetails" as ReaderDetails
+participant "<<Mapper>>\nReaderViewMapper" as Mapper
+
+-> Ctrl : PATCH /readers [data]
+activate Ctrl
+
+Ctrl -> UserService : getAuthenticatedUser(authentication)
+activate UserService
+UserService --> Ctrl : User
+deactivate UserService
+
+Ctrl -> ReaderService : update(userId, request, desiredVersion, fileName)
+activate ReaderService
+
+ReaderService -> ReaderRepo : findByUserId(id)
+activate ReaderRepo
+ReaderRepo --> ReaderService : ReaderDetails
+deactivate ReaderRepo
+
+ReaderService -> ReaderDetails : applyPatch(desiredVersion, request, photoURI, interestList)
+activate ReaderDetails
+ReaderDetails --> ReaderService : updated ReaderDetails
+deactivate ReaderDetails
+
+ReaderService -> UserRepo : save(reader)
+activate UserRepo
+UserRepo --> ReaderService : saved Reader
+deactivate UserRepo
+
+ReaderService -> ReaderRepo : save(readerDetails)
+activate ReaderRepo
+ReaderRepo --> ReaderService : saved ReaderDetails
+deactivate ReaderRepo
+
+ReaderService --> Ctrl : saved ReaderDetails
+deactivate ReaderService
+
+Ctrl -> Mapper : toReaderView(readerDetails)
+activate Mapper
+Mapper --> Ctrl : ReaderView
+deactivate Mapper
+
+<-- Ctrl : 200 ReaderView
+deactivate Ctrl
+
+@enduml
+

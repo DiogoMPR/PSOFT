@@ -1,0 +1,68 @@
+@startuml
+
+title "To Create a Reader"
+
+participant "<<Controller>>\nReaderController" as Ctrl
+participant "<<Service>>\nFileStorageService" as FileStorage
+participant "<<Service>>\nReaderService" as ReaderService
+participant "<<Repo>>\nUserRepo" as UserRepo
+participant "<<Repo>>\nForbiddenNameRepo" as ForbiddenRepo
+participant "<<Repo>>\nReaderRepo" as ReaderRepo
+participant "<<Mapper>>\nReaderMapper" as Mapper
+participant "<<Mapper>>\nReaderViewMapper" as ReaderViewMapper
+
+-> Ctrl : POST /readers [data]
+activate Ctrl
+
+Ctrl -> ReaderService : create(data)
+activate ReaderService
+
+ReaderService -> UserRepo : findByUsername(username)
+activate UserRepo
+UserRepo --> ReaderService : Optional<User>
+deactivate UserRepo
+
+ReaderService -> ForbiddenRepo : findByForbiddenNameIsContained(word)
+activate ForbiddenRepo
+ForbiddenRepo --> ReaderService : result
+deactivate ForbiddenRepo
+
+ReaderService -> ReaderRepo : getCountFromCurrentYear()
+activate ReaderRepo
+ReaderRepo --> ReaderService : count
+deactivate ReaderRepo
+
+ReaderService -> Mapper : createReader(request)
+activate Mapper
+Mapper --> ReaderService : Reader
+deactivate Mapper
+
+ReaderService -> Mapper : createReaderDetails(count+1, Reader, request, photoURI, interestList)
+activate Mapper
+Mapper --> ReaderService : ReaderDetails
+deactivate Mapper
+
+ReaderService -> UserRepo : save(Reader)
+activate UserRepo
+UserRepo --> ReaderService : saved Reader
+deactivate UserRepo
+
+ReaderService -> ReaderRepo : save(ReaderDetails)
+activate ReaderRepo
+ReaderRepo --> ReaderService : saved ReaderDetails
+deactivate ReaderRepo
+
+ReaderService --> Ctrl : ReaderDetails
+deactivate ReaderService
+
+Ctrl -> Ctrl : build newReaderUri
+
+Ctrl -> ReaderViewMapper : toReaderView(ReaderDetails)
+activate ReaderViewMapper
+ReaderViewMapper --> Ctrl : ReaderView
+deactivate ReaderViewMapper
+
+<-- Ctrl : 201 CREATED + ReaderView
+deactivate Ctrl
+
+@enduml

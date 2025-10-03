@@ -1,0 +1,60 @@
+@startuml
+
+title "To Lend a Book"
+
+participant "<<Controller>>\nLendingController" as Ctrl
+participant "<<Service>>\nLendingService" as Service
+participant "<<Repository>>\nLendingRepository" as LendingRepo
+participant "<<Repository>>\nBookRepository" as BookRepo
+participant "<<Repository>>\nReaderRepository" as ReaderRepo
+participant "<<Mapper>>\nLendingViewMapper" as Mapper
+participant "Lending" as Lending
+
+-> Ctrl : POST /lendings [data]
+activate Ctrl
+
+Ctrl -> Service : create(data)
+activate Service
+
+Service -> LendingRepo : listOutstandingByReaderNumber(data.readerNumber)
+activate LendingRepo
+LendingRepo --> Service : Iterable<Lending>
+deactivate LendingRepo
+
+Service -> BookRepo : findByIsbn(data.isbn)
+activate BookRepo
+BookRepo --> Service : Book
+deactivate BookRepo
+
+Service -> ReaderRepo : findByReaderNumber(data.readerNumber)
+activate ReaderRepo
+ReaderRepo --> Service : Reader
+deactivate ReaderRepo
+
+Service -> LendingRepo : getCountFromCurrentYear()
+activate LendingRepo
+LendingRepo --> Service : seq
+deactivate LendingRepo
+
+Service -> Lending : new Lending(Book, Reader, seq, duration)
+activate Lending
+Lending --> Service : Lending
+deactivate Lending
+
+Service -> LendingRepo : save(Lending)
+activate LendingRepo
+LendingRepo --> Service : saved Lending
+deactivate LendingRepo
+
+Service --> Ctrl : saved Lending
+deactivate Service
+
+Ctrl -> Mapper : toLendingView(Lending)
+activate Mapper
+Mapper --> Ctrl : LendingView
+deactivate Mapper
+
+<-- Ctrl : 201 LendingView
+deactivate Ctrl
+
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+
+title "To Get the Top 5 Readers"
+
+participant "<<Controller>>\nReaderController" as Ctrl
+participant "<<Service>>\nReaderService" as Service
+participant "<<Repository>>\nReaderRepository" as Repo
+participant "<<Mapper>>\nReaderViewMapper" as Mapper
+
+-> Ctrl : GET /top5
+activate Ctrl
+
+Ctrl -> Service : findTopReaders(5)
+activate Service
+
+Service -> Repo : findTopReaders(Pageable.of(0,5))
+activate Repo
+Repo --> Service : Page<ReaderDetails>
+deactivate Repo
+
+Service -> Service : page.getContent()
+Service --> Ctrl : List<ReaderDetails>
+deactivate Service
+
+Ctrl -> Mapper : toReaderView(List<ReaderDetails>)
+activate Mapper
+Mapper --> Ctrl : List<ReaderView>
+deactivate Mapper
+
+<-- Ctrl : 200 ListResponse<ReaderView>
+deactivate Ctrl
+
+@enduml

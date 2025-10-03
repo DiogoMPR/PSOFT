@@ -1,0 +1,34 @@
+@startuml
+
+title "To Get the Overdue Lendings"
+
+participant "<<Controller>>\nLendingController" as Ctrl
+participant "<<Service>>\nLendingService" as Service
+participant "<<Repository>>\nLendingRepository" as Repo
+participant "<<Mapper>>\nLendingViewMapper" as Mapper
+
+-> Ctrl : GET /overdue
+
+activate Ctrl
+
+Ctrl -> Service : getOverdue()
+activate Service
+
+Service -> Repo : getOverdue()
+activate Repo
+Repo --> Service : List<Lending>
+deactivate Repo
+
+Service --> Ctrl : List<Lending>
+deactivate Service
+
+    Ctrl -> Mapper : toLendingView(List<Lending>)
+    activate Mapper
+    Mapper --> Ctrl : List<LendingView>
+    deactivate Mapper
+
+    <-- Ctrl : 200 ListResponse<LendingView>
+
+deactivate Ctrl
+
+@enduml

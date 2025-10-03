@@ -1,0 +1,32 @@
+@startuml
+
+title "To Know Top 5 Books Lent"
+
+participant "<<Controller>>\nBookController" as Ctrl
+participant "<<Service>>\nBookService" as Service
+participant "<<Repository>>\nBookRepository" as Repo
+participant "<<Mapper>>\nBookViewMapper" as Mapper
+
+-> Ctrl : GET /top5
+activate Ctrl
+
+Ctrl -> Service : findTop5BooksLent()
+activate Service
+
+Service -> Repo : findTop5BooksLent(oneYearAgo, pageableRules)
+activate Repo
+Repo --> Service : Page<BookCountDTO>
+deactivate Repo
+
+Service --> Ctrl : List<BookCountDTO>
+deactivate Service
+
+Ctrl -> Mapper : toBookCountView(List<BookCountDTO>)
+activate Mapper
+Mapper --> Ctrl : List<BookCountView>
+deactivate Mapper
+
+ <-- Ctrl: 200 ListResponse<BookCountView>
+deactivate Ctrl
+
+@enduml

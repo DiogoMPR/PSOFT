@@ -1,0 +1,32 @@
+@startuml
+
+title "To Get Lendings Per Month and Per Genre"
+
+participant "<<Controller>>\nGenreController" as Ctrl
+participant "<<Service>>\nGenreService" as Service
+participant "<<Repo>>\nGenreRepository" as Repo
+participant "<<Mapper>>\nGenreViewMapper" as Mapper
+
+-> Ctrl : GET /lendingsPerMonthLastTwelveMonths
+activate Ctrl
+
+Ctrl -> Service : getLendingsPerMonthLastYearByGenre()
+activate Service
+
+Service -> Repo : getLendingsPerMonthLastYearByGenre()
+activate Repo
+Repo --> Service : List<GenreLendingsPerMonthDTO>
+deactivate Repo
+
+Service --> Ctrl : List<GenreLendingsPerMonthDTO>
+deactivate Service
+
+Ctrl -> Mapper : toGenreLendingsCountPerMonthView(list)
+activate Mapper
+Mapper --> Ctrl : List<GenreLendingsCountPerMonthView>
+deactivate Mapper
+
+<-- Ctrl : 200 ListResponse<GenreLendingsCountPerMonthView>
+deactivate Ctrl
+
+@enduml

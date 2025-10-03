@@ -1,0 +1,68 @@
+@startuml
+
+title "To Get Book Suggestions"
+
+participant "<<Controller>>\nBookController" as Ctrl
+participant "<<Service>>\nUserService" as UserService
+participant "<<Service>>\nReaderService" as ReaderService
+participant "<<Service>>\nBookService" as BookService
+participant "<<Repository>>\nReaderRepository" as ReaderRepo
+participant "<<Repository>>\nBookRepository" as BookRepo
+participant "<<Mapper>>\nBookViewMapper" as Mapper
+participant "ReaderDetails" as Reader
+participant "Book" as Book
+
+-> Ctrl : GET books/suggestions
+activate Ctrl
+
+Ctrl -> UserService : getAuthenticatedUser(authentication)
+activate UserService
+UserService --> Ctrl : User
+deactivate UserService
+
+Ctrl -> ReaderService : findByUsername(user.username)
+activate ReaderService
+ReaderService -> ReaderRepo : findByUsername(username)
+activate ReaderRepo
+ReaderRepo --> ReaderService : ReaderDetails
+deactivate ReaderRepo
+ReaderService --> Ctrl : ReaderDetails
+deactivate ReaderService
+
+Ctrl -> BookService : getBooksSuggestionsForReader(readerDetails.readerNumber)
+activate BookService
+
+BookService -> ReaderRepo : findByReaderNumber(readerNumber)
+activate ReaderRepo
+ReaderRepo --> BookService : ReaderDetails
+deactivate ReaderRepo
+
+BookService -> Reader : getInterestList()
+activate Reader
+Reader --> BookService : List<Genre>
+deactivate Reader
+
+loop for each Genre in interestList
+    BookService -> BookRepo : findByGenre(genre)
+    activate BookRepo
+    BookRepo --> BookService : List<Book>
+    deactivate BookRepo
+
+    BookService -> Book : apply suggestion limit per genre
+    activate Book
+    Book --> BookService : suggested Books
+    deactivate Book
+end
+
+BookService --> Ctrl : List<Book>
+deactivate BookService
+
+Ctrl -> Mapper : toBookView(List<Book>)
+activate Mapper
+Mapper --> Ctrl : List<BookView>
+deactivate Mapper
+
+<-- Ctrl : 200 ListResponse<BookView>
+deactivate Ctrl
+
+@enduml

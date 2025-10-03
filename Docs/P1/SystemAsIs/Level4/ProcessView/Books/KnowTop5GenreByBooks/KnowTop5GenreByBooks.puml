@@ -1,0 +1,32 @@
+@startuml
+
+title "To Get the Top 5 Genres By Books"
+
+participant "<<Controller>>\nGenreController" as Ctrl
+participant "<<Service>>\nGenreService" as Service
+participant "<<Repository>>\nGenreRepository" as Repo
+participant "<<Mapper>>\nGenreViewMapper" as Mapper
+
+ -> Ctrl : GET /genres/top5
+activate Ctrl
+
+Ctrl -> Service : findTopGenreByBooks()
+activate Service
+
+Service -> Repo : findTop5GenreByBookCount(PageRequest.of(0,5))
+activate Repo
+Repo --> Service : Page<GenreBookCountDTO>
+deactivate Repo
+
+Service --> Ctrl : List<GenreBookCountDTO>
+deactivate Service
+
+Ctrl -> Mapper : toGenreBookCountView(List<GenreBookCountDTO>)
+activate Mapper
+Mapper --> Ctrl : List<GenreBookCountView>
+deactivate Mapper
+
+ <-- Ctrl : 200 OK ListResponse<GenreBookCountView>
+deactivate Ctrl
+
+@enduml

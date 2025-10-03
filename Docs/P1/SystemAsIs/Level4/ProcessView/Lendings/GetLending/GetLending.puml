@@ -1,0 +1,33 @@
+@startuml
+
+title "To Get a Lending"
+
+participant "<<Controller>>\nLendingController" as Ctrl
+participant "<<Service>>\nLendingService" as Service
+participant "<<Repository>>\nLendingRepository" as Repo
+participant "<<Mapper>>\nLendingViewMapper" as Mapper
+
+-> Ctrl : GET /{year}/{lendingNumber}
+
+activate Ctrl
+
+Ctrl -> Service : findByLendingNumber(lendingNumber)
+activate Service
+
+Service -> Repo : findByLendingNumber(lendingNumber)
+activate Repo
+Repo --> Service : Lending
+deactivate Repo
+
+Service --> Ctrl : Lending
+deactivate Service
+
+Ctrl -> Mapper : toLendingView(Lending)
+activate Mapper
+Mapper --> Ctrl : LendingView
+deactivate Mapper
+
+<-- Ctrl : 200 LendingView
+deactivate Ctrl
+
+@enduml

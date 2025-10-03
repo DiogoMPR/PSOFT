@@ -1,0 +1,35 @@
+@startuml
+
+title "To Get Book's Details"
+
+participant "<<Controller>>\nBookController" as Ctrl
+participant "<<Service>>\nBookService" as Service
+participant "<<Repository>>\nBookRepository" as Repo
+participant "<<Mapper>>\nBookView" as View
+
+-> Ctrl : GET /{isbn}
+
+activate Ctrl
+
+Ctrl -> Service: findByIsbn(isbn)
+
+activate Service
+
+Service -> Repo : findByIsbn(isbn)
+activate Repo
+Repo --> Service : Book
+deactivate Repo
+
+Service --> Ctrl : Book
+deactivate Service
+
+Ctrl -> View : toBookView(Book)
+activate View
+View --> Ctrl : BookView
+deactivate View
+
+ <-- Ctrl: 200 BookView
+deactivate Ctrl
+
+
+@enduml

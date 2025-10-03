@@ -1,0 +1,56 @@
+@startuml
+title "To Update a Book's Information"
+
+participant "<<Controller>>\nBookController" as Ctrl
+participant "<<Service>>\nBookService" as Service
+participant "<<Repository>>\nBookRepository" as Repo
+participant "<<Repository>>\nAuthorRepository" as AuthorRepo
+participant "<<Repository>>\nGenreRepository" as GenreRepo
+participant "<<Mapper>>\nBookViewMapper" as Mapper
+participant "<<Domain>>\nBook" as Book
+
+-> Ctrl : PATCH /{isbn} [data]
+
+activate Ctrl
+
+Ctrl -> Service : update(request, version)
+
+activate Service
+
+Service -> Repo : findByIsbn(isbn)
+activate Repo
+Repo --> Service : Book
+deactivate Repo
+
+Service -> AuthorRepo : findByAuthorNumber(authorNumber)
+activate AuthorRepo
+AuthorRepo --> Service : Author
+deactivate AuthorRepo
+
+Service -> GenreRepo : findByString(genre)
+activate GenreRepo
+GenreRepo --> Service : Genre
+deactivate GenreRepo
+
+Service -> Book : applyPatch(version, request)
+activate Book
+Book --> Service : updated Book
+deactivate Book
+
+Service -> Repo : save(Book)
+activate Repo
+Repo --> Service : saved Book
+deactivate Repo
+
+Service --> Ctrl : updated Book
+deactivate Service
+
+Ctrl -> Mapper : toBookView(saved Book)
+activate Mapper
+Mapper --> Ctrl : BookView
+deactivate Mapper
+
+<-- Ctrl : 200 BookView
+deactivate Ctrl
+
+@enduml

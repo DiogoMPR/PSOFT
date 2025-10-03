@@ -1,0 +1,30 @@
+@startuml
+
+title "To Search Books By Title"
+
+participant "<<Controller>>\nBookController" as Ctrl
+participant "<<Service>>\nBookService" as Service
+participant "<<Repository>>\nBookRepository" as Repo
+participant "<<Mapper>>\nBookView" as View
+
+-> Ctrl : GET /books?title&genre&authorName
+activate Ctrl
+
+Ctrl -> Service: findByTitle(title)
+activate Service
+Service -> Repo : findByTitle(title)
+activate Repo
+Repo --> Service : List<Book>
+deactivate Repo
+Service --> Ctrl : List<Book>
+deactivate Service
+
+Ctrl -> View : toBookView(List<Book>)
+activate View
+View --> Ctrl : List<BookView>
+deactivate View
+
+<-- Ctrl : 200 ListResponse<BookView>
+deactivate Ctrl
+
+@enduml

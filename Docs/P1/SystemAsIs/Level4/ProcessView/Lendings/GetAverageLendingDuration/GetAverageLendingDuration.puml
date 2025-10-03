@@ -1,0 +1,32 @@
+@startuml
+
+title "To Get the Average Lending Duration"
+
+participant "<<Controller>>\nLendingController" as Ctrl
+participant "<<Service>>\nLendingService" as Service
+participant "<<Repository>>\nLendingRepository" as Repo
+participant "<<Mapper>>\nLendingViewMapper" as Mapper
+
+-> Ctrl : GET /avgDuration
+activate Ctrl
+
+Ctrl -> Service : getAverageDuration()
+activate Service
+
+Service -> Repo : getAverageDuration()
+activate Repo
+Repo --> Service : Double (raw avg duration)
+deactivate Repo
+
+Service --> Ctrl : Double (formatted to 1 decimal)
+deactivate Service
+
+Ctrl -> Mapper : toLendingsAverageDurationView(Double)
+activate Mapper
+Mapper --> Ctrl : LendingsAverageDurationView
+deactivate Mapper
+
+<-- Ctrl : 200 LendingsAverageDurationView
+deactivate Ctrl
+
+@enduml
