@@ -23,7 +23,16 @@ Shows the **correspondence between the logical components and their concrete imp
 
 ---
 
+## 🔹 Deployment View
+Describes how the system is **deployed in the runtime environment**, including servers, databases, and other infrastructure elements.
+
+![Deployment Diagram1.jpg](DeploymentView%2FDeployment%20Diagram1.jpg)
+
+---
+
 ## 🔹 Process View
 Provides details about the **execution flows** and **interactions between components** at runtime.
 
 ---
+
+
