@@ -4,29 +4,29 @@ autonumber
 title "To Update a Book's Data"
 
 actor "Librarian" as L
-participant "REST API" as SYSTEM
+participant "REST API" as API
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
-    L -> SYSTEM: PUT /books/{isbn} [request]
-    activate SYSTEM
+    L -> API : PUT /books/{isbn} [request]
+    activate API
 
-        SYSTEM -> BE : updateBook(request)
+        API -> BE : updateBook(isbn, request)
         activate BE
 
-            BE -> DB : save(Book)
+            BE -> DB : UPDATE Book SET title=?, genre=?, authorNumber=?, photo=? WHERE isbn=?
             activate DB
 
-                DB --> BE : Book
+                DB --> BE : Updated Book
             deactivate DB
 
-            BE --> SYSTEM : Book
+        BE --> API : Updated Book
         deactivate BE
 
-        SYSTEM --> L : Success: book's new details
-   deactivate SYSTEM
+        API --> L : 200 OK - Book details updated successfully
+    deactivate API
 
 deactivate L
 @enduml

@@ -4,30 +4,29 @@ autonumber
 title "To Get the Average Lending Duration"
 
 actor "Librarian" as L
-participant "REST API" as SYSTEM
+participant "REST API" as API
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
-    L -> SYSTEM: GET /lendings/avgDuration
-    activate SYSTEM
+    L -> API : GET /lendings/avgDuration
+    activate API
 
-        SYSTEM -> BE : getAvgDuration()
+        API -> BE : getAverageDuration()
         activate BE
 
-            BE -> DB : getAverageDuration()
-
+            BE -> DB : SELECT AVG(duration) FROM lending
             activate DB
 
-                DB --> BE : Duration
+                DB --> BE : Average Duration
             deactivate DB
 
-            BE --> SYSTEM : Duration
+        BE --> API : Average Duration
         deactivate BE
 
-        SYSTEM --> L : Success: average lending duration
-   deactivate SYSTEM
+        API --> L : 200 OK - Average lending duration returned
+    deactivate API
 
 deactivate L
 @enduml

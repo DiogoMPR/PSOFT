@@ -2,28 +2,39 @@
 
 title "To Know a Reader's Details"
 
-@startuml
-
-title "To Get Reader by Number"
-
 participant "<<Controller>>\nReaderController" as Ctrl
-participant "<<Service>>\nReaderService" as ReaderService
-participant "<<Repository>>\nReaderRepository" as ReaderRepo
+participant "<<Service>>\nIReaderService" as IReaderService
+participant "<<ServiceImpl>>\nReaderServiceImpl" as ReaderServiceImpl
+participant "<<Repository>>\nIReaderRepository" as IReaderRepo
+participant "<<RepositoryImpl>>\nReaderRepositoryImpl" as ReaderRepo
 participant "<<Mapper>>\nReaderViewMapper" as Mapper
-participant "<<Service>>\nApiNinjasService" as ApiNinjas
+participant "<<ExternalService>>\nApiNinjasService" as ApiNinjas
 participant "<<Domain>>\nReader" as Reader
+database "H2 Database" as DB
 
--> Ctrl : GET /{year}/{seq}
+-> Ctrl : GET /api/readers/{readerNumber}
 activate Ctrl
 
-Ctrl -> ReaderService : findByReaderNumber(readerNumber)
-activate ReaderService
-ReaderService -> ReaderRepo : findByReaderNumber(readerNumber)
+Ctrl -> IReaderService : findByReaderNumber(readerNumber)
+activate IReaderService
+IReaderService -> ReaderServiceImpl : findByReaderNumber(readerNumber)
+activate ReaderServiceImpl
+ReaderServiceImpl -> IReaderRepo : findByReaderNumber(readerNumber)
+activate IReaderRepo
+IReaderRepo -> ReaderRepo : findByReaderNumber(readerNumber)
 activate ReaderRepo
-ReaderRepo --> ReaderService : ReaderDetails
+ReaderRepo -> DB : SELECT * FROM readers WHERE reader_number = ?
+activate DB
+DB --> ReaderRepo : ReaderDetails
+deactivate DB
+ReaderRepo --> IReaderRepo : ReaderDetails
 deactivate ReaderRepo
-ReaderService --> Ctrl : ReaderDetails
-deactivate ReaderService
+IReaderRepo --> ReaderServiceImpl : ReaderDetails
+deactivate IReaderRepo
+ReaderServiceImpl --> IReaderService : ReaderDetails
+deactivate ReaderServiceImpl
+IReaderService --> Ctrl : ReaderDetails
+deactivate IReaderService
 
 Ctrl -> Mapper : toReaderQuoteView(readerDetails)
 activate Mapper
@@ -42,7 +53,7 @@ deactivate ApiNinjas
 
 Ctrl -> Ctrl : setQuote(Quote)
 
-<-- Ctrl : 200 ReaderQuoteView
+<-- Ctrl : 200 OK ReaderQuoteView
 deactivate Ctrl
 
 @enduml

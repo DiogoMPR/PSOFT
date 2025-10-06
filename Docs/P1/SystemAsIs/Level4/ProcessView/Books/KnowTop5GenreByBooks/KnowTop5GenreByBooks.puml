@@ -1,32 +1,53 @@
 @startuml
-
 title "To Get the Top 5 Genres By Books"
 
 participant "<<Controller>>\nGenreController" as Ctrl
-participant "<<Service>>\nGenreService" as Service
-participant "<<Repository>>\nGenreRepository" as Repo
+participant "<<Service>>\nIGenreService" as IService
+participant "<<ServiceImpl>>\nGenreServiceImpl" as ServiceImpl
+participant "<<Repository>>\nIGenreRepository" as IRepo
+participant "<<RepositoryImpl>>\nGenreRepositoryImpl" as RepoImpl
 participant "<<Mapper>>\nGenreViewMapper" as Mapper
+database "H2 Database" as DB
 
- -> Ctrl : GET /genres/top5
+-> Ctrl : GET /api/genre/top5
 activate Ctrl
 
-Ctrl -> Service : findTopGenreByBooks()
-activate Service
+Ctrl -> IService : findTopGenreByBooks()
+activate IService
 
-Service -> Repo : findTop5GenreByBookCount(PageRequest.of(0,5))
-activate Repo
-Repo --> Service : Page<GenreBookCountDTO>
-deactivate Repo
+IService -> ServiceImpl : findTopGenreByBooks()
+activate ServiceImpl
 
-Service --> Ctrl : List<GenreBookCountDTO>
-deactivate Service
+ServiceImpl -> IRepo : findTop5GenreByBookCount(PageRequest.of(0,5))
+activate IRepo
+
+IRepo -> RepoImpl : findTop5GenreByBookCount(PageRequest.of(0,5))
+activate RepoImpl
+
+RepoImpl -> DB : Execute query to retrieve top 5 genres by total number of books
+activate DB
+
+DB --> RepoImpl : Page<GenreBookCountDTO>
+deactivate DB
+
+RepoImpl --> IRepo : Page<GenreBookCountDTO>
+deactivate RepoImpl
+
+IRepo --> ServiceImpl : Page<GenreBookCountDTO>
+deactivate IRepo
+
+ServiceImpl --> IService : List<GenreBookCountDTO>
+deactivate ServiceImpl
+
+IService --> Ctrl : List<GenreBookCountDTO>
+deactivate IService
 
 Ctrl -> Mapper : toGenreBookCountView(List<GenreBookCountDTO>)
 activate Mapper
 Mapper --> Ctrl : List<GenreBookCountView>
 deactivate Mapper
 
- <-- Ctrl : 200 OK ListResponse<GenreBookCountView>
+<-- Ctrl : 200 OK ListResponse<GenreBookCountView>
 deactivate Ctrl
 
 @enduml

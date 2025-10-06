@@ -1,32 +1,32 @@
 @startuml
 autonumber
 
-title "To Search Books By Title"
+title "To Search Books by Title"
 
 actor "Librarian" as L
-participant "REST API" as SYSTEM
+participant "REST API" as API
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
-    L -> SYSTEM: GET /books/{title}
-    activate SYSTEM
+    L -> API : GET /books?title={title}
+    activate API
 
-        SYSTEM -> BE : findBooks(title)
+        API -> BE : findBooksByTitle(title)
         activate BE
 
-            BE -> DB : findByTitle(title)
+            BE -> DB : SELECT * FROM Book WHERE title LIKE %title%
             activate DB
 
-                DB --> BE : Book
+                DB --> BE : List<Book>
             deactivate DB
 
-            BE --> SYSTEM : Book
+        BE --> API : List<Book>
         deactivate BE
 
-        SYSTEM --> L : Success: book's details
-   deactivate SYSTEM
+        API --> L : 200 OK - Books matching title
+    deactivate API
 
 deactivate L
 @enduml

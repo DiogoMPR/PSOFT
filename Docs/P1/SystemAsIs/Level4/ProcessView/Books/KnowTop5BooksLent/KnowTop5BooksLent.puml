@@ -1,32 +1,53 @@
 @startuml
-
 title "To Know Top 5 Books Lent"
 
 participant "<<Controller>>\nBookController" as Ctrl
-participant "<<Service>>\nBookService" as Service
-participant "<<Repository>>\nBookRepository" as Repo
+participant "<<Service>>\nIBookService" as IService
+participant "<<ServiceImpl>>\nBookServiceImpl" as ServiceImpl
+participant "<<Repository>>\nIBookRepository" as IRepo
+participant "<<RepositoryImpl>>\nBookRepositoryImpl" as RepoImpl
 participant "<<Mapper>>\nBookViewMapper" as Mapper
+database "H2 Database" as DB
 
--> Ctrl : GET /top5
+-> Ctrl : GET /api/book/top5
 activate Ctrl
 
-Ctrl -> Service : findTop5BooksLent()
-activate Service
+Ctrl -> IService : findTop5BooksLent()
+activate IService
 
-Service -> Repo : findTop5BooksLent(oneYearAgo, pageableRules)
-activate Repo
-Repo --> Service : Page<BookCountDTO>
-deactivate Repo
+IService -> ServiceImpl : findTop5BooksLent()
+activate ServiceImpl
 
-Service --> Ctrl : List<BookCountDTO>
-deactivate Service
+ServiceImpl -> IRepo : findTop5BooksLent(oneYearAgo, pageableRules)
+activate IRepo
+
+IRepo -> RepoImpl : findTop5BooksLent(oneYearAgo, pageableRules)
+activate RepoImpl
+
+RepoImpl -> DB : Execute query to get Top 5 books lent within the last year
+activate DB
+
+DB --> RepoImpl : Page<BookCountDTO>
+deactivate DB
+
+RepoImpl --> IRepo : Page<BookCountDTO>
+deactivate RepoImpl
+
+IRepo --> ServiceImpl : Page<BookCountDTO>
+deactivate IRepo
+
+ServiceImpl --> IService : List<BookCountDTO>
+deactivate ServiceImpl
+
+IService --> Ctrl : List<BookCountDTO>
+deactivate IService
 
 Ctrl -> Mapper : toBookCountView(List<BookCountDTO>)
 activate Mapper
 Mapper --> Ctrl : List<BookCountView>
 deactivate Mapper
 
- <-- Ctrl: 200 ListResponse<BookCountView>
+<-- Ctrl : 200 OK ListResponse<BookCountView>
 deactivate Ctrl
 
 @enduml

@@ -1,60 +1,110 @@
 @startuml
-
 title "To Lend a Book"
 
 participant "<<Controller>>\nLendingController" as Ctrl
-participant "<<Service>>\nLendingService" as Service
-participant "<<Repository>>\nLendingRepository" as LendingRepo
-participant "<<Repository>>\nBookRepository" as BookRepo
-participant "<<Repository>>\nReaderRepository" as ReaderRepo
+participant "<<Service>>\nILendingService" as IService
+participant "<<ServiceImpl>>\nLendingServiceImpl" as ServiceImpl
+participant "<<Repository>>\nILendingRepository" as ILendRepo
+participant "<<RepositoryImpl>>\nLendingRepositoryImpl" as LendRepo
+participant "<<Repository>>\nIBookRepository" as IBookRepo
+participant "<<RepositoryImpl>>\nBookRepositoryImpl" as BookRepo
+participant "<<Repository>>\nIReaderRepository" as IReaderRepo
+participant "<<RepositoryImpl>>\nReaderRepositoryImpl" as ReaderRepo
 participant "<<Mapper>>\nLendingViewMapper" as Mapper
-participant "Lending" as Lending
+participant "<<Domain>>\nLending" as Lending
+database "H2 Database" as DB
 
 -> Ctrl : POST /lendings [data]
 activate Ctrl
 
-Ctrl -> Service : create(data)
-activate Service
+Ctrl -> IService : create(data)
+activate IService
 
-Service -> LendingRepo : listOutstandingByReaderNumber(data.readerNumber)
-activate LendingRepo
-LendingRepo --> Service : Iterable<Lending>
-deactivate LendingRepo
+IService -> ServiceImpl : create(data)
+activate ServiceImpl
 
-Service -> BookRepo : findByIsbn(data.isbn)
+ServiceImpl -> ILendRepo : listOutstandingByReaderNumber(data.readerNumber)
+activate ILendRepo
+ILendRepo -> LendRepo : listOutstandingByReaderNumber(data.readerNumber)
+activate LendRepo
+LendRepo -> DB : SELECT * FROM lending\nWHERE reader_number = ?\nAND returned = false
+activate DB
+DB --> LendRepo : Iterable<Lending>
+deactivate DB
+LendRepo --> ILendRepo : Iterable<Lending>
+deactivate LendRepo
+ILendRepo --> ServiceImpl : Iterable<Lending>
+deactivate ILendRepo
+
+ServiceImpl -> IBookRepo : findByIsbn(data.isbn)
+activate IBookRepo
+IBookRepo -> BookRepo : findByIsbn(data.isbn)
 activate BookRepo
-BookRepo --> Service : Book
+BookRepo -> DB : SELECT * FROM book WHERE isbn = ?
+activate DB
+DB --> BookRepo : Book
+deactivate DB
+BookRepo --> IBookRepo : Book
 deactivate BookRepo
+IBookRepo --> ServiceImpl : Book
+deactivate IBookRepo
 
-Service -> ReaderRepo : findByReaderNumber(data.readerNumber)
+ServiceImpl -> IReaderRepo : findByReaderNumber(data.readerNumber)
+activate IReaderRepo
+IReaderRepo -> ReaderRepo : findByReaderNumber(data.readerNumber)
 activate ReaderRepo
-ReaderRepo --> Service : Reader
+ReaderRepo -> DB : SELECT * FROM reader WHERE reader_number = ?
+activate DB
+DB --> ReaderRepo : Reader
+deactivate DB
+ReaderRepo --> IReaderRepo : Reader
 deactivate ReaderRepo
+IReaderRepo --> ServiceImpl : Reader
+deactivate IReaderRepo
 
-Service -> LendingRepo : getCountFromCurrentYear()
-activate LendingRepo
-LendingRepo --> Service : seq
-deactivate LendingRepo
+ServiceImpl -> ILendRepo : getCountFromCurrentYear()
+activate ILendRepo
+ILendRepo -> LendRepo : getCountFromCurrentYear()
+activate LendRepo
+LendRepo -> DB : SELECT COUNT(*) FROM lending\nWHERE YEAR(lending_date) = YEAR(CURRENT_DATE)
+activate DB
+DB --> LendRepo : seq
+deactivate DB
+LendRepo --> ILendRepo : seq
+deactivate LendRepo
+ILendRepo --> ServiceImpl : seq
+deactivate ILendRepo
 
-Service -> Lending : new Lending(Book, Reader, seq, duration)
+ServiceImpl -> Lending : new Lending(Book, Reader, seq, duration)
 activate Lending
-Lending --> Service : Lending
+Lending --> ServiceImpl : Lending instance
 deactivate Lending
 
-Service -> LendingRepo : save(Lending)
-activate LendingRepo
-LendingRepo --> Service : saved Lending
-deactivate LendingRepo
+ServiceImpl -> ILendRepo : save(Lending)
+activate ILendRepo
+ILendRepo -> LendRepo : save(Lending)
+activate LendRepo
+LendRepo -> DB : INSERT INTO lending (...)
+activate DB
+DB --> LendRepo : saved Lending
+deactivate DB
+LendRepo --> ILendRepo : saved Lending
+deactivate LendRepo
+ILendRepo --> ServiceImpl : saved Lending
+deactivate ILendRepo
 
-Service --> Ctrl : saved Lending
-deactivate Service
+ServiceImpl --> IService : saved Lending
+deactivate ServiceImpl
+
+IService --> Ctrl : saved Lending
+deactivate IService
 
 Ctrl -> Mapper : toLendingView(Lending)
 activate Mapper
 Mapper --> Ctrl : LendingView
 deactivate Mapper
 
-<-- Ctrl : 201 LendingView
+<-- Ctrl : 201 Created LendingView
 deactivate Ctrl
 
 @enduml

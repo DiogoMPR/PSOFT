@@ -2,59 +2,103 @@
 
 title "To Update the Reader's Data"
 
-@startuml
-
-title "To Update a Reader"
-
 participant "<<Controller>>\nReaderController" as Ctrl
-participant "<<Service>>\nUserService" as UserService
-participant "<<Service>>\nReaderService" as ReaderService
-participant "<<Repo>>\nReaderRepo" as ReaderRepo
-participant "<<Repo>>\nUserRepo" as UserRepo
+participant "<<Service>>\nIUserService" as IUserService
+participant "<<ServiceImpl>>\nUserServiceImpl" as UserServiceImpl
+participant "<<Service>>\nIReaderService" as IReaderService
+participant "<<ServiceImpl>>\nReaderServiceImpl" as ReaderServiceImpl
+participant "<<Repository>>\nIReaderRepository" as IReaderRepo
+participant "<<RepositoryImpl>>\nReaderRepositoryImpl" as ReaderRepo
+participant "<<Repository>>\nIUserRepository" as IUserRepo
+participant "<<RepositoryImpl>>\nUserRepositoryImpl" as UserRepo
 participant "ReaderDetails" as ReaderDetails
 participant "<<Mapper>>\nReaderViewMapper" as Mapper
+database "H2 Database" as DB
 
--> Ctrl : PATCH /readers [data]
+-> Ctrl : PATCH /api/readers [data]
 activate Ctrl
 
-Ctrl -> UserService : getAuthenticatedUser(authentication)
-activate UserService
-UserService --> Ctrl : User
-deactivate UserService
+Ctrl -> IUserService : getAuthenticatedUser(authentication)
+activate IUserService
+IUserService -> UserServiceImpl : getAuthenticatedUser(authentication)
+activate UserServiceImpl
+UserServiceImpl -> IUserRepo : findAuthenticatedUser()
+activate IUserRepo
+IUserRepo -> UserRepo : findAuthenticatedUser()
+activate UserRepo
+UserRepo -> DB : SELECT * FROM users WHERE token = ?
+activate DB
+DB --> UserRepo : User
+deactivate DB
+UserRepo --> IUserRepo : User
+deactivate UserRepo
+IUserRepo --> UserServiceImpl : User
+deactivate IUserRepo
+UserServiceImpl --> IUserService : User
+deactivate UserServiceImpl
+IUserService --> Ctrl : User
+deactivate IUserService
 
-Ctrl -> ReaderService : update(userId, request, desiredVersion, fileName)
-activate ReaderService
+Ctrl -> IReaderService : update(userId, request, desiredVersion, fileName)
+activate IReaderService
+IReaderService -> ReaderServiceImpl : update(userId, request, desiredVersion, fileName)
+activate ReaderServiceImpl
 
-ReaderService -> ReaderRepo : findByUserId(id)
+ReaderServiceImpl -> IReaderRepo : findByUserId(userId)
+activate IReaderRepo
+IReaderRepo -> ReaderRepo : findByUserId(userId)
 activate ReaderRepo
-ReaderRepo --> ReaderService : ReaderDetails
+ReaderRepo -> DB : SELECT * FROM readers WHERE user_id = ?
+activate DB
+DB --> ReaderRepo : ReaderDetails
+deactivate DB
+ReaderRepo --> IReaderRepo : ReaderDetails
 deactivate ReaderRepo
+IReaderRepo --> ReaderServiceImpl : ReaderDetails
+deactivate IReaderRepo
 
-ReaderService -> ReaderDetails : applyPatch(desiredVersion, request, photoURI, interestList)
+ReaderServiceImpl -> ReaderDetails : applyPatch(desiredVersion, request, photoURI, interestList)
 activate ReaderDetails
-ReaderDetails --> ReaderService : updated ReaderDetails
+ReaderDetails --> ReaderServiceImpl : updated ReaderDetails
 deactivate ReaderDetails
 
-ReaderService -> UserRepo : save(reader)
+ReaderServiceImpl -> IUserRepo : save(reader)
+activate IUserRepo
+IUserRepo -> UserRepo : save(reader)
 activate UserRepo
-UserRepo --> ReaderService : saved Reader
+UserRepo -> DB : UPDATE users SET ... WHERE id = ?
+activate DB
+DB --> UserRepo : updated Reader
+deactivate DB
+UserRepo --> IUserRepo : saved Reader
 deactivate UserRepo
+IUserRepo --> ReaderServiceImpl : saved Reader
+deactivate IUserRepo
 
-ReaderService -> ReaderRepo : save(readerDetails)
+ReaderServiceImpl -> IReaderRepo : save(readerDetails)
+activate IReaderRepo
+IReaderRepo -> ReaderRepo : save(readerDetails)
 activate ReaderRepo
-ReaderRepo --> ReaderService : saved ReaderDetails
+ReaderRepo -> DB : UPDATE readers SET ... WHERE id = ?
+activate DB
+DB --> ReaderRepo : saved ReaderDetails
+deactivate DB
+ReaderRepo --> IReaderRepo : saved ReaderDetails
 deactivate ReaderRepo
+IReaderRepo --> ReaderServiceImpl : saved ReaderDetails
+deactivate IReaderRepo
 
-ReaderService --> Ctrl : saved ReaderDetails
-deactivate ReaderService
+ReaderServiceImpl --> IReaderService : saved ReaderDetails
+deactivate ReaderServiceImpl
+IReaderService --> Ctrl : saved ReaderDetails
+deactivate IReaderService
 
-Ctrl -> Mapper : toReaderView(readerDetails)
+Ctrl -> Mapper : toReaderView(saved ReaderDetails)
 activate Mapper
 Mapper --> Ctrl : ReaderView
 deactivate Mapper
 
-<-- Ctrl : 200 ReaderView
+<-- Ctrl : 200 OK ReaderView
 deactivate Ctrl
 
 @enduml
-

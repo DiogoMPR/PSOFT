@@ -6,7 +6,7 @@ title "To Get the Top 5 Readers"
 actor "Librarian" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
@@ -25,8 +25,8 @@ activate L
             BE --> SYSTEM : List<Reader>
         deactivate BE
 
-        SYSTEM -> L : Success: readers list
-   deactivate SYSTEM
+        SYSTEM --> L : Success: readers list
+    deactivate SYSTEM
 
 deactivate L
 @enduml

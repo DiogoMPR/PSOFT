@@ -4,29 +4,28 @@ autonumber
 title "To Know an Author's Co-Authors"
 
 actor "Reader" as L
-participant "REST API" as SYSTEM
+participant "REST API" as API
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
-    L -> SYSTEM: GET /authors/{authorNumber}/coauthors
-    activate SYSTEM
+    L -> API : GET /authors/{authorNumber}/coauthors
+    activate API
 
-        SYSTEM -> BE : getAuthorWithCoAuthors(authorNumber)
+        API -> BE : getAuthorWithCoAuthors(authorNumber)
         activate BE
 
-            BE -> DB : findCoAuthorsByAuthorNumber(authorNumber)
-                activate DB
+            BE -> DB : SELECT * FROM author a \nJOIN book_author ba ON a.id = ba.author_id \nWHERE ba.book_id IN (SELECT book_id FROM book_author WHERE author_id = ?)
+            activate DB
+            DB --> BE : List<Author>
+            deactivate DB
 
-                    DB --> BE : List<Author>
-                deactivate DB
-
-            BE --> SYSTEM : List<Author>
+        BE --> API : List<Author>
         deactivate BE
 
-        SYSTEM --> L : Success: co-authors list
-   deactivate SYSTEM
+        API --> L : 200 OK Co-Authors List
+    deactivate API
 
 deactivate L
 @enduml

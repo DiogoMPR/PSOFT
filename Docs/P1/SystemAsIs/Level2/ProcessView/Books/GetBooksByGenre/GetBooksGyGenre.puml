@@ -4,30 +4,28 @@ autonumber
 title "To Get Books By Genre"
 
 actor "Librarian" as L
-
-participant "REST API" as SYSTEM
+participant "REST API" as API
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
-    L -> SYSTEM: GET /books/{genre}
-    activate SYSTEM
+    L -> API : GET /books/{genre}
+    activate API
 
-        SYSTEM -> BE : findBooks(genre)
+        API -> BE : findBooksByGenre(genre)
         activate BE
 
-            BE -> DB : findByGenre(genre)
+            BE -> DB : SELECT * FROM books WHERE genre = {genre}
             activate DB
-
-                DB --> BE : List<Books>
+                DB --> BE : List<Book>
             deactivate DB
 
-            BE --> SYSTEM : List<Books>
+        BE --> API : List<Book>
         deactivate BE
 
-        SYSTEM --> L : Success: books list
-   deactivate SYSTEM
+        API --> L : 200 OK - List of books by genre
+    deactivate API
 
 deactivate L
 @enduml

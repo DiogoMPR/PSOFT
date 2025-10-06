@@ -1,32 +1,46 @@
 @startuml
 title "To Get Top 5 Authors"
 
-participant "<<Controller>>\nAuthorController" as AuthorController
-participant "<<Service>>\nAuthorService" as AuthorService
-participant "<<Repository>>\nAuthorRepository" as AuthorRepository
-participant "<<Mapper>>\nAuthorViewMapper" as AuthorViewMapper
+participant "<<Controller>>\nAuthorController" as Ctrl
+participant "<<Service>>\nIAuthorService" as IService
+participant "<<ServiceImpl>>\nAuthorServiceImpl" as ServiceImpl
+participant "<<Repository>>\nIAuthorRepository" as IRepo
+participant "<<Mapper>>\nAuthorViewMapper" as Mapper
+database "H2 Database" as DB
 
- -> AuthorController : GET /top5
+-> Ctrl : GET /api/author/top5
+activate Ctrl
 
-activate AuthorController
-AuthorController -> AuthorService : findTopAuthorByLendings()
+Ctrl -> IService : findTopAuthorByLendings()
+activate IService
 
-activate AuthorService
-AuthorService -> AuthorRepository : findTop5()
+IService -> ServiceImpl : findTopAuthorByLendings()
+activate ServiceImpl
 
-activate AuthorRepository
-AuthorRepository --> AuthorService : List<AuthorCountDTO>
-deactivate AuthorRepository
+ServiceImpl -> IRepo : findTop5()
+activate IRepo
 
-AuthorService --> AuthorController : List<AuthorCountDTO>
-deactivate AuthorService
+IRepo -> DB : Execute query to retrieve Top 5 authors by lending count
+activate DB
 
-AuthorController -> AuthorViewMapper : toAuthorViewList(List<AuthorCountDTO>)
-activate AuthorViewMapper
-AuthorViewMapper --> AuthorController : List<AuthorCountView>
-deactivate AuthorViewMapper
+DB --> IRepo : List<AuthorCountDTO>
+deactivate DB
 
- <-- AuthorController: 200 OK ListResponse<AuthorCountView>
-deactivate AuthorController
+IRepo --> ServiceImpl : List<AuthorCountDTO>
+deactivate IRepo
+
+ServiceImpl --> IService : List<AuthorCountDTO>
+deactivate ServiceImpl
+
+IService --> Ctrl : List<AuthorCountDTO>
+deactivate IService
+
+Ctrl -> Mapper : toAuthorViewList(List<AuthorCountDTO>)
+activate Mapper
+Mapper --> Ctrl : List<AuthorCountView>
+deactivate Mapper
+
+<-- Ctrl : 200 OK ListResponse<AuthorCountView>
+deactivate Ctrl
 
 @enduml

@@ -3,10 +3,10 @@ autonumber
 
 title "To Know a Reader's Details"
 
-participant "Librarian" as L
+actor "Librarian" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
@@ -14,19 +14,15 @@ activate L
     activate SYSTEM
 
         SYSTEM -> BE : findByReaderNumber(readerNumber)
-
         activate BE
 
             BE -> DB : findByReaderNumber(readerNumber)
-
             activate DB
 
                 DB --> BE : Reader
-
             deactivate DB
 
-        BE --> SYSTEM : Reader
-
+            BE --> SYSTEM : Reader
         deactivate BE
 
         SYSTEM --> L : Success: reader's details

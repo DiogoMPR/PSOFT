@@ -2,25 +2,44 @@
 title "To Search Authors by Name"
 
 participant "<<Controller>>\nAuthorController" as Ctrl
-participant "<<Service>>\nAuthorService" as Service
-participant "<<Repository>>\nAuthorRepository" as Repo
+participant "<<Service>>\nIAuthorService" as IService
+participant "<<ServiceImpl>>\nAuthorServiceImpl" as ServiceImpl
+participant "<<Repository>>\nIAuthorRepository" as IRepo
+participant "<<Mapper>>\nAuthorViewMapper" as Mapper
+database "H2 Database" as DB
 
--> Ctrl : GET /{authorName}
-
+-> Ctrl : GET /api/author/{authorName}
 activate Ctrl
-Ctrl -> Service : findByName(authorName)
 
-activate Service
-Service -> Repo : findByName(authorName)
+Ctrl -> IService : findByName(authorName)
+activate IService
 
-activate Repo
-Repo --> Service : Author(s)
-deactivate Repo
+IService -> ServiceImpl : findByName(authorName)
+activate ServiceImpl
 
-Service --> Ctrl : Author(s)
-deactivate Service
+ServiceImpl -> IRepo : findByName(authorName)
+activate IRepo
 
- <-- Ctrl: 200 AuthorView
+IRepo -> DB : SELECT * FROM author WHERE name LIKE '%{authorName}%'
+activate DB
+DB --> IRepo : List<Author>
+deactivate DB
+
+IRepo --> ServiceImpl : List<Author>
+deactivate IRepo
+
+ServiceImpl --> IService : List<Author>
+deactivate ServiceImpl
+
+IService --> Ctrl : List<Author>
+deactivate IService
+
+Ctrl -> Mapper : toAuthorView(List<Author>)
+activate Mapper
+Mapper --> Ctrl : List<AuthorView>
+deactivate Mapper
+
+<-- Ctrl : 200 OK ListResponse<AuthorView>
 deactivate Ctrl
 
 @enduml

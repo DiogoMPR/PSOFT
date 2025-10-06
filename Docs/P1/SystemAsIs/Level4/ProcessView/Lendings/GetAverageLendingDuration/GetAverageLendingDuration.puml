@@ -1,32 +1,52 @@
 @startuml
-
 title "To Get the Average Lending Duration"
 
 participant "<<Controller>>\nLendingController" as Ctrl
-participant "<<Service>>\nLendingService" as Service
-participant "<<Repository>>\nLendingRepository" as Repo
+participant "<<Service>>\nILendingService" as IService
+participant "<<ServiceImpl>>\nLendingServiceImpl" as ServiceImpl
+participant "<<Repository>>\nILendingRepository" as IRepo
+participant "<<RepositoryImpl>>\nLendingRepositoryImpl" as RepoImpl
 participant "<<Mapper>>\nLendingViewMapper" as Mapper
+database "H2 Database" as DB
 
--> Ctrl : GET /avgDuration
+-> Ctrl : GET /api/lending/avgDuration
 activate Ctrl
 
-Ctrl -> Service : getAverageDuration()
-activate Service
+Ctrl -> IService : getAverageDuration()
+activate IService
 
-Service -> Repo : getAverageDuration()
-activate Repo
-Repo --> Service : Double (raw avg duration)
-deactivate Repo
+IService -> ServiceImpl : getAverageDuration()
+activate ServiceImpl
 
-Service --> Ctrl : Double (formatted to 1 decimal)
-deactivate Service
+ServiceImpl -> IRepo : getAverageDuration()
+activate IRepo
+
+IRepo -> RepoImpl : getAverageDuration()
+activate RepoImpl
+
+RepoImpl -> DB : SELECT AVG(DATEDIFF(return_date, lending_date)) FROM lending
+activate DB
+DB --> RepoImpl : Double (raw avg duration)
+deactivate DB
+
+RepoImpl --> IRepo : Double
+deactivate RepoImpl
+
+IRepo --> ServiceImpl : Double
+deactivate IRepo
+
+ServiceImpl --> IService : Double (formatted to 1 decimal)
+deactivate ServiceImpl
+
+IService --> Ctrl : Double (formatted)
+deactivate IService
 
 Ctrl -> Mapper : toLendingsAverageDurationView(Double)
 activate Mapper
 Mapper --> Ctrl : LendingsAverageDurationView
 deactivate Mapper
 
-<-- Ctrl : 200 LendingsAverageDurationView
+<-- Ctrl : 200 OK LendingsAverageDurationView
 deactivate Ctrl
 
 @enduml

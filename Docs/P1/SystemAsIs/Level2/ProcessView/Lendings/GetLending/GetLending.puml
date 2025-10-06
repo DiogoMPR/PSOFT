@@ -6,7 +6,7 @@ title "To Get a Lending"
 actor "User" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
@@ -26,7 +26,7 @@ activate L
         deactivate BE
 
         SYSTEM --> L : Success: lending details
-   deactivate SYSTEM
+    deactivate SYSTEM
 
 deactivate L
 @enduml

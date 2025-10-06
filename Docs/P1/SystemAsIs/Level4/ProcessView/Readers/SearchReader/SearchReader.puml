@@ -1,43 +1,72 @@
 @startuml
 
-title "To Search for a Reader"
-
-@startuml
-
-title "To Find Readers by Name"
+title "To Search for a Reader by Name"
 
 participant "<<Controller>>\nReaderController" as Ctrl
-participant "<<Service>>\nUserService" as UserService
-participant "<<Service>>\nReaderService" as ReaderService
-participant "<<Repo>>\nReaderRepo" as ReaderRepo
+participant "<<Service>>\nIUserService" as IUserService
+participant "<<ServiceImpl>>\nUserServiceImpl" as UserServiceImpl
+participant "<<Service>>\nIReaderService" as IReaderService
+participant "<<ServiceImpl>>\nReaderServiceImpl" as ReaderServiceImpl
+participant "<<Repository>>\nIUserRepository" as IUserRepo
+participant "<<RepositoryImpl>>\nUserRepositoryImpl" as UserRepo
+participant "<<Repository>>\nIReaderRepository" as IReaderRepo
+participant "<<RepositoryImpl>>\nReaderRepositoryImpl" as ReaderRepo
 participant "<<Mapper>>\nReaderViewMapper" as ReaderViewMapper
+database "H2 Database" as DB
 
--> Ctrl : GET /readers?name={name}
+-> Ctrl : GET /api/readers?name={name}
 activate Ctrl
 
-Ctrl -> UserService : findByNameLike(name)
-activate UserService
-UserService --> Ctrl : List<User>
-deactivate UserService
+Ctrl -> IUserService : findByNameLike(name)
+activate IUserService
+IUserService -> UserServiceImpl : findByNameLike(name)
+activate UserServiceImpl
+UserServiceImpl -> IUserRepo : findByNameLike(name)
+activate IUserRepo
+IUserRepo -> UserRepo : findByNameLike(name)
+activate UserRepo
+UserRepo -> DB : SELECT * FROM users WHERE name LIKE ?
+activate DB
+DB --> UserRepo : List<User>
+deactivate DB
+UserRepo --> IUserRepo : List<User>
+deactivate UserRepo
+IUserRepo --> UserServiceImpl : List<User>
+deactivate IUserRepo
+UserServiceImpl --> IUserService : List<User>
+deactivate UserServiceImpl
+IUserService --> Ctrl : List<User>
+deactivate IUserService
 
-loop for each User
-    Ctrl -> ReaderService : findByUsername(user.username)
-    activate ReaderService
-    ReaderService -> ReaderRepo : findByUsername(username)
+loop for each User in List<User>
+    Ctrl -> IReaderService : findByUsername(user.username)
+    activate IReaderService
+    IReaderService -> ReaderServiceImpl : findByUsername(user.username)
+    activate ReaderServiceImpl
+    ReaderServiceImpl -> IReaderRepo : findByUsername(username)
+    activate IReaderRepo
+    IReaderRepo -> ReaderRepo : findByUsername(username)
     activate ReaderRepo
-    ReaderRepo --> ReaderService : ReaderDetails
+    ReaderRepo -> DB : SELECT * FROM readers WHERE username = ?
+    activate DB
+    DB --> ReaderRepo : ReaderDetails
+    deactivate DB
+    ReaderRepo --> IReaderRepo : ReaderDetails
     deactivate ReaderRepo
-    ReaderService --> Ctrl : RederDetails
-    deactivate ReaderService
+    IReaderRepo --> ReaderServiceImpl : ReaderDetails
+    deactivate IReaderRepo
+    ReaderServiceImpl --> IReaderService : ReaderDetails
+    deactivate ReaderServiceImpl
+    IReaderService --> Ctrl : ReaderDetails
+    deactivate IReaderService
 end
 
-    Ctrl -> ReaderViewMapper : toReaderView(readerDetailsList)
-    activate ReaderViewMapper
-    ReaderViewMapper --> Ctrl : List<ReaderView>
-    deactivate ReaderViewMapper
+Ctrl -> ReaderViewMapper : toReaderView(List<ReaderDetails>)
+activate ReaderViewMapper
+ReaderViewMapper --> Ctrl : List<ReaderView>
+deactivate ReaderViewMapper
 
-<-- Ctrl : 200 ListResponse<ReaderView>
+<-- Ctrl : 200 OK ListResponse<ReaderView>
 deactivate Ctrl
 
 @enduml
-

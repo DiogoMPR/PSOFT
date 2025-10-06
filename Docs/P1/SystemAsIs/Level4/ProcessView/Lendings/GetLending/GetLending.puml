@@ -1,33 +1,52 @@
 @startuml
-
 title "To Get a Lending"
 
 participant "<<Controller>>\nLendingController" as Ctrl
-participant "<<Service>>\nLendingService" as Service
-participant "<<Repository>>\nLendingRepository" as Repo
+participant "<<Service>>\nILendingService" as IService
+participant "<<ServiceImpl>>\nLendingServiceImpl" as ServiceImpl
+participant "<<Repository>>\nILendingRepository" as IRepo
+participant "<<RepositoryImpl>>\nLendingRepositoryImpl" as Repo
 participant "<<Mapper>>\nLendingViewMapper" as Mapper
+database "H2 Database" as DB
 
--> Ctrl : GET /{year}/{lendingNumber}
-
+-> Ctrl : GET /lendings/{year}/{lendingNumber}
 activate Ctrl
 
-Ctrl -> Service : findByLendingNumber(lendingNumber)
-activate Service
+Ctrl -> IService : findByLendingNumber(lendingNumber)
+activate IService
 
-Service -> Repo : findByLendingNumber(lendingNumber)
+IService -> ServiceImpl : findByLendingNumber(lendingNumber)
+activate ServiceImpl
+
+ServiceImpl -> IRepo : findByLendingNumber(lendingNumber)
+activate IRepo
+
+IRepo -> Repo : findByLendingNumber(lendingNumber)
 activate Repo
-Repo --> Service : Lending
+
+Repo -> DB : SELECT * FROM lendings\nWHERE lending_number = ?
+activate DB
+DB --> Repo : Lending
+deactivate DB
+
+Repo --> IRepo : Lending
 deactivate Repo
 
-Service --> Ctrl : Lending
-deactivate Service
+IRepo --> ServiceImpl : Lending
+deactivate IRepo
+
+ServiceImpl --> IService : Lending
+deactivate ServiceImpl
+
+IService --> Ctrl : Lending
+deactivate IService
 
 Ctrl -> Mapper : toLendingView(Lending)
 activate Mapper
 Mapper --> Ctrl : LendingView
 deactivate Mapper
 
-<-- Ctrl : 200 LendingView
+<-- Ctrl : 200 OK LendingView
 deactivate Ctrl
 
 @enduml

@@ -3,31 +3,52 @@
 title "To Get the Top 5 Readers"
 
 participant "<<Controller>>\nReaderController" as Ctrl
-participant "<<Service>>\nReaderService" as Service
-participant "<<Repository>>\nReaderRepository" as Repo
+participant "<<Service>>\nIReaderService" as IReaderService
+participant "<<ServiceImpl>>\nReaderServiceImpl" as ReaderServiceImpl
+participant "<<Repository>>\nIReaderRepository" as IReaderRepo
+participant "<<RepositoryImpl>>\nReaderRepositoryImpl" as ReaderRepo
 participant "<<Mapper>>\nReaderViewMapper" as Mapper
+database "H2 Database" as DB
 
--> Ctrl : GET /top5
+-> Ctrl : GET /api/readers/top5
 activate Ctrl
 
-Ctrl -> Service : findTopReaders(5)
-activate Service
+Ctrl -> IReaderService : findTopReaders(5)
+activate IReaderService
 
-Service -> Repo : findTopReaders(Pageable.of(0,5))
-activate Repo
-Repo --> Service : Page<ReaderDetails>
-deactivate Repo
+IReaderService -> ReaderServiceImpl : findTopReaders(5)
+activate ReaderServiceImpl
 
-Service -> Service : page.getContent()
-Service --> Ctrl : List<ReaderDetails>
-deactivate Service
+ReaderServiceImpl -> IReaderRepo : findTopReaders(Pageable.of(0,5))
+activate IReaderRepo
+
+IReaderRepo -> ReaderRepo : findTopReaders(Pageable.of(0,5))
+activate ReaderRepo
+
+ReaderRepo -> DB : SELECT * FROM readers ORDER BY total_lendings DESC LIMIT 5
+activate DB
+DB --> ReaderRepo : Page<ReaderDetails>
+deactivate DB
+
+ReaderRepo --> IReaderRepo : Page<ReaderDetails>
+deactivate ReaderRepo
+
+IReaderRepo --> ReaderServiceImpl : Page<ReaderDetails>
+deactivate IReaderRepo
+
+ReaderServiceImpl -> ReaderServiceImpl : page.getContent()
+ReaderServiceImpl --> IReaderService : List<ReaderDetails>
+deactivate ReaderServiceImpl
+
+IReaderService --> Ctrl : List<ReaderDetails>
+deactivate IReaderService
 
 Ctrl -> Mapper : toReaderView(List<ReaderDetails>)
 activate Mapper
 Mapper --> Ctrl : List<ReaderView>
 deactivate Mapper
 
-<-- Ctrl : 200 ListResponse<ReaderView>
+<-- Ctrl : 200 OK ListResponse<ReaderView>
 deactivate Ctrl
 
 @enduml

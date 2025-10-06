@@ -1,28 +1,56 @@
 @startuml
-
 title "To Get Average Lendings per Genre"
 
-actor "Librarian" as Librarian
-participant "System" as System
-participant ":GenreController" as Ctrl
-participant ":GenreService" as Service
-participant ":GenreRepository" as GenreRepo
-participant ":GenreViewMapper" as Mapper
+participant "<<Controller>>\nGenreController" as Ctrl
+participant "<<Service>>\nIGenreService" as IService
+participant "<<ServiceImpl>>\nGenreServiceImpl" as ServiceImpl
+participant "<<Repository>>\nIGenreRepository" as IGenreRepo
+participant "<<RepositoryImpl>>\nGenreRepositoryImpl" as GenreRepo
+participant "<<Mapper>>\nGenreViewMapper" as Mapper
+database "H2 Database" as DB
 
-note over Librarian : Librarian is\nauthenticated
 
-Librarian -> System: get average lendings\nfor specified month
-System -> Ctrl: getAverageLendings(query);
-Ctrl -> Service: getAverageLendings(query, page)
-Service -> GenreRepo: getAverageLendings(month, page)
-note right
-    (Details ommited)
-end note
-GenreRepo --> Service: (genreAverageLendingsDtoList)
-Service --> Ctrl: (genreAverageLendingsDtoList)
-Ctrl -> Mapper: toGenreAvgLendingsView(genreAverageLendingsDtoList)
-Mapper --> Ctrl: (genreAvgLendingsViewList)
-Ctrl --> System: (genreAvgLendingsViewList)
-System --> Librarian: (array of genres\nand their lending\naverages)
+
+-> Ctrl : GET /api/genres/average-lendings?month={month}&page={page}
+activate Ctrl
+
+Ctrl -> IService : getAverageLendings(month, page)
+activate IService
+
+IService -> ServiceImpl : getAverageLendings(month, page)
+activate ServiceImpl
+
+ServiceImpl -> IGenreRepo : getAverageLendings(month, page)
+activate IGenreRepo
+
+IGenreRepo -> GenreRepo : getAverageLendings(month, page)
+activate GenreRepo
+
+GenreRepo -> DB : SELECT genre, AVG(lending_count)\nFROM lendings WHERE MONTH(date) = ?\nGROUP BY genre LIMIT ?
+activate DB
+DB --> GenreRepo : List<GenreAverageLendingsDTO>
+deactivate DB
+
+GenreRepo --> IGenreRepo : List<GenreAverageLendingsDTO>
+deactivate GenreRepo
+
+IGenreRepo --> ServiceImpl : List<GenreAverageLendingsDTO>
+deactivate IGenreRepo
+
+ServiceImpl --> IService : List<GenreAverageLendingsDTO>
+deactivate ServiceImpl
+
+IService --> Ctrl : List<GenreAverageLendingsDTO>
+deactivate IService
+
+Ctrl -> Mapper : toGenreAvgLendingsView(List<GenreAverageLendingsDTO>)
+activate Mapper
+Mapper --> Ctrl : List<GenreAvgLendingsView>
+deactivate Mapper
+
+<-- CTRL: 200 OK ListResponse<GenreAvgLendingsView>
+
+deactivate Ctrl
+
 
 @enduml

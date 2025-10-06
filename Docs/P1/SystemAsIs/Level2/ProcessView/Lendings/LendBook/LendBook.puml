@@ -6,7 +6,7 @@ title "To Lend a Book"
 actor "Librarian" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
@@ -16,7 +16,7 @@ activate L
         SYSTEM -> BE : create(data)
         activate BE
 
-            BE -> DB : save (Lending)
+            BE -> DB : save(Lending)
             activate DB
 
                 DB --> BE : Lending
@@ -26,7 +26,7 @@ activate L
         deactivate BE
 
         SYSTEM --> L : Success: registered lending details
-   deactivate SYSTEM
+    deactivate SYSTEM
 
 deactivate L
 @enduml

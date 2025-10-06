@@ -3,10 +3,10 @@ autonumber
 
 title "To Update the Reader's Data"
 
-participant "Reader" as L
+actor "Reader" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
@@ -14,22 +14,18 @@ activate L
     activate SYSTEM
 
         SYSTEM -> BE : updateReader(readerNumber, data)
-
         activate BE
 
             BE -> DB : save(Reader)
-
             activate DB
 
                 DB --> BE : Reader
-
             deactivate DB
 
-        BE --> SYSTEM : Reader
-
+            BE --> SYSTEM : Reader
         deactivate BE
 
-        SYSTEM --> L : Success: reader's details
+        SYSTEM --> L : Success: reader's updated details
     deactivate SYSTEM
 
 deactivate L

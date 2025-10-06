@@ -4,33 +4,28 @@ autonumber
 title "To Know Books Per Author"
 
 actor "Librarian" as L
-participant "REST API" as SYSTEM
+participant "REST API" as API
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
-    L -> SYSTEM: GET /authors/{authorNumber}/books
-    activate SYSTEM
+    L -> API : GET /authors/{authorNumber}/books
+    activate API
 
-        SYSTEM -> BE : getBooksByAuthorNumber(authorNumber)
-
+        API -> BE : getBooksByAuthorNumber(authorNumber)
         activate BE
 
-            BE -> DB : findBooksByAuthorNumber(authorNumber)
-
+            BE -> DB : SELECT * FROM book WHERE author_number = ?
             activate DB
-
-                DB --> BE : List<Book>
-
+            DB --> BE : List<Book>
             deactivate DB
 
-        BE --> SYSTEM : List<Book>
-
+        BE --> API : List<Book>
         deactivate BE
 
-        SYSTEM --> L : Success: author's books
-    deactivate SYSTEM
+        API --> L : 200 OK List of Books
+    deactivate API
 
 deactivate L
 @enduml

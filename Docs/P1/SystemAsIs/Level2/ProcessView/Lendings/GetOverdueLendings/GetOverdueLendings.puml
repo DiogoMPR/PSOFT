@@ -6,7 +6,7 @@ title "To Get the Overdue Lendings"
 actor "Librarian" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
@@ -25,8 +25,8 @@ activate L
             BE --> SYSTEM : List<Lending>
         deactivate BE
 
-        SYSTEM --> L : Success: list of the overdue lendings
-   deactivate SYSTEM
+        SYSTEM --> L : Success: list of overdue lendings
+    deactivate SYSTEM
 
 deactivate L
 @enduml

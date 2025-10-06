@@ -4,33 +4,28 @@ autonumber
 title "To Update an Author's Information"
 
 actor "Librarian" as L
-participant "REST API" as SYSTEM
+participant "REST API" as API
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
-    L -> SYSTEM: PATCH /authors/{data}
-    activate SYSTEM
+    L -> API : PATCH /authors/{authorId} [updatedData]
+    activate API
 
-        SYSTEM -> BE : partialUpdate(data)
-
+        API -> BE : partialUpdate(authorId, updatedData)
         activate BE
 
-            BE -> DB : save(data)
-
+            BE -> DB : UPDATE author SET ... WHERE id = {authorId}
             activate DB
-
-                DB --> BE : Author
-
+                DB --> BE : Updated Author
             deactivate DB
 
-            BE --> SYSTEM : Author
-
+        BE --> API : Updated Author
         deactivate BE
 
-        SYSTEM --> L : Success: author's information changed
-   deactivate SYSTEM
+        API --> L : 200 OK - Author information successfully updated
+    deactivate API
 
 deactivate L
 @enduml

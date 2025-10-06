@@ -3,11 +3,10 @@ autonumber
 
 title "To Get Lendings Per Month and Per Genre"
 
-
-participant "Librarian" as L
+actor "Librarian" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
@@ -15,22 +14,18 @@ activate L
     activate SYSTEM
 
         SYSTEM -> BE : getLendingsPerMonthLastYearByGenre()
-
         activate BE
 
             BE -> DB : getLendingsPerMonthLastYearByGenre()
-
             activate DB
 
                 DB --> BE : List<Genre, Value>
-
             deactivate DB
 
-        BE --> SYSTEM : List<Genre, Value>
-
+            BE --> SYSTEM : List<Genre, Value>
         deactivate BE
 
-        SYSTEM --> L : Success: List of genres and their lending\n averages, grouped by genre
+        SYSTEM --> L : Success: list of genres and their lending averages\n grouped by genre and month
     deactivate SYSTEM
 
 deactivate L

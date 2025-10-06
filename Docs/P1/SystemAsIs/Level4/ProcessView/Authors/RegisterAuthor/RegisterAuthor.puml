@@ -1,34 +1,45 @@
 @startuml
 title "To Register an Author"
 
-participant "<<Controller>>\nAuthorController" as Controller
-participant "<<Service>>\nAuthorService" as Service
-participant "<<Repository>>\nAuthorRepository" as Repository
+participant "<<Controller>>\nAuthorController" as Ctrl
+participant "<<Service>>\nIAuthorService" as IService
+participant "<<ServiceImpl>>\nAuthorServiceImpl" as ServiceImpl
+participant "<<Repository>>\nIAuthorRepository" as IRepo
 participant "<<Domain>>\nAuthor" as Author
+database "H2 Database" as DB
 
--> Controller : POST [name, short bio]
+-> Ctrl : POST /api/author [name, shortBio]
+activate Ctrl
 
-activate Controller
-Controller -> Service : create(name, short bio)
+Ctrl -> IService : create(name, shortBio)
+activate IService
 
-activate Service
-Service -> Repository : create(name, short bio)
+IService -> ServiceImpl : create(name, shortBio)
+activate ServiceImpl
 
-activate Repository
-Repository -> Author : new Author(name, bio)
+ServiceImpl -> IRepo : save(new Author(name, shortBio))
+activate IRepo
+
+IRepo -> Author : new Author(name, shortBio)
 activate Author
-Author --> Repository : Author instance
+Author --> IRepo : Author instance
 deactivate Author
 
-Repository -> Repository : saveCreatedAuthor()
-Repository --> Service : Author
-deactivate Repository
+IRepo -> DB : INSERT INTO author (name, short_bio) VALUES (name, shortBio)
+activate DB
+DB --> IRepo : Saved Author (with generated ID)
+deactivate DB
 
-Service --> Controller : Author
-deactivate Service
+IRepo --> ServiceImpl : Author
+deactivate IRepo
 
- <-- Controller: 201 Created Author
+ServiceImpl --> IService : Author
+deactivate ServiceImpl
 
-deactivate Controller
+IService --> Ctrl : Author
+deactivate IService
+
+<-- Ctrl : 201 Created Author
+deactivate Ctrl
 
 @enduml

@@ -4,31 +4,29 @@ autonumber
 title "To Register a Book"
 
 actor "Anonymous" as L
-participant "REST API" as SYSTEM
+participant "REST API" as API
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
-    L -> SYSTEM: POST /books/{isbn} [title, genre, authorNumber, photo?]
-    activate SYSTEM
+    L -> API : POST /books [isbn, title, genre, authorNumber, photo?]
+    activate API
 
-        SYSTEM -> BE : create (isbn, title, genre, authorNumber, photo?)
-
+        API -> BE : createBook(isbn, title, genre, authorNumber, photo?)
         activate BE
 
-            BE -> DB : save(Book)
-
+            BE -> DB : INSERT INTO Book VALUES(...)
             activate DB
 
-                DB --> BE : Book
+                DB --> BE : Saved Book
             deactivate DB
 
-            BE --> SYSTEM : Book
+        BE --> API : Book
         deactivate BE
 
-        SYSTEM --> L : Success: book registered
-   deactivate SYSTEM
+        API --> L : 201 Created - Book registered successfully
+    deactivate API
 
 deactivate L
 @enduml

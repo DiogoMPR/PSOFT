@@ -3,30 +3,45 @@
 title "To Get Lendings Per Month and Per Genre"
 
 participant "<<Controller>>\nGenreController" as Ctrl
-participant "<<Service>>\nGenreService" as Service
-participant "<<Repo>>\nGenreRepository" as Repo
+participant "<<Service>>\nIGenreService" as IGenreService
+participant "<<ServiceImpl>>\nGenreServiceImpl" as GenreServiceImpl
+participant "<<Repository>>\nIGenreRepository" as IGenreRepo
+participant "<<RepositoryImpl>>\nGenreRepositoryImpl" as GenreRepo
 participant "<<Mapper>>\nGenreViewMapper" as Mapper
+database "H2 Database" as DB
 
 -> Ctrl : GET /lendingsPerMonthLastTwelveMonths
 activate Ctrl
 
-Ctrl -> Service : getLendingsPerMonthLastYearByGenre()
-activate Service
+Ctrl -> IGenreService : getLendingsPerMonthLastYearByGenre()
+activate IGenreService
+IGenreService -> GenreServiceImpl : getLendingsPerMonthLastYearByGenre()
+activate GenreServiceImpl
 
-Service -> Repo : getLendingsPerMonthLastYearByGenre()
-activate Repo
-Repo --> Service : List<GenreLendingsPerMonthDTO>
-deactivate Repo
+GenreServiceImpl -> IGenreRepo : getLendingsPerMonthLastYearByGenre()
+activate IGenreRepo
+IGenreRepo -> GenreRepo : getLendingsPerMonthLastYearByGenre()
+activate GenreRepo
+GenreRepo -> DB : SELECT genre, month, COUNT(lending_id)\nFROM lendings JOIN books ON lendings.book_id = books.id\nWHERE date >= NOW() - INTERVAL 12 MONTH\nGROUP BY genre, month
+activate DB
+DB --> GenreRepo : List<GenreLendingsPerMonthDTO>
+deactivate DB
+GenreRepo --> IGenreRepo : List<GenreLendingsPerMonthDTO>
+deactivate GenreRepo
+IGenreRepo --> GenreServiceImpl : List<GenreLendingsPerMonthDTO>
+deactivate IGenreRepo
 
-Service --> Ctrl : List<GenreLendingsPerMonthDTO>
-deactivate Service
+GenreServiceImpl --> IGenreService : List<GenreLendingsPerMonthDTO>
+deactivate GenreServiceImpl
+IGenreService --> Ctrl : List<GenreLendingsPerMonthDTO>
+deactivate IGenreService
 
 Ctrl -> Mapper : toGenreLendingsCountPerMonthView(list)
 activate Mapper
 Mapper --> Ctrl : List<GenreLendingsCountPerMonthView>
 deactivate Mapper
 
-<-- Ctrl : 200 ListResponse<GenreLendingsCountPerMonthView>
+<-- Ctrl : 200 OK ListResponse<GenreLendingsCountPerMonthView>
 deactivate Ctrl
 
 @enduml

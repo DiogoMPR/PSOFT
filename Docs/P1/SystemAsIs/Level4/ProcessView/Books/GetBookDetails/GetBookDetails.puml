@@ -1,35 +1,52 @@
 @startuml
-
 title "To Get Book's Details"
 
 participant "<<Controller>>\nBookController" as Ctrl
-participant "<<Service>>\nBookService" as Service
-participant "<<Repository>>\nBookRepository" as Repo
-participant "<<Mapper>>\nBookView" as View
+participant "<<Service>>\nIBookService" as IService
+participant "<<ServiceImpl>>\nBookServiceImpl" as ServiceImpl
+participant "<<Repository>>\nIBookRepository" as IRepo
+participant "<<RepositoryImpl>>\nBookRepositoryImpl" as RepoImpl
+participant "<<Mapper>>\nBookViewMapper" as Mapper
+database "H2 Database" as DB
 
--> Ctrl : GET /{isbn}
-
+-> Ctrl : GET /api/book/{isbn}
 activate Ctrl
 
-Ctrl -> Service: findByIsbn(isbn)
+Ctrl -> IService : findByIsbn(isbn)
+activate IService
 
-activate Service
+IService -> ServiceImpl : findByIsbn(isbn)
+activate ServiceImpl
 
-Service -> Repo : findByIsbn(isbn)
-activate Repo
-Repo --> Service : Book
-deactivate Repo
+ServiceImpl -> IRepo : findByIsbn(isbn)
+activate IRepo
 
-Service --> Ctrl : Book
-deactivate Service
+IRepo -> RepoImpl : findByIsbn(isbn)
+activate RepoImpl
 
-Ctrl -> View : toBookView(Book)
-activate View
-View --> Ctrl : BookView
-deactivate View
+RepoImpl -> DB : SELECT * FROM book WHERE isbn = {isbn}
+activate DB
+DB --> RepoImpl : Book
+deactivate DB
 
- <-- Ctrl: 200 BookView
+RepoImpl --> IRepo : Book
+deactivate RepoImpl
+
+IRepo --> ServiceImpl : Book
+deactivate IRepo
+
+ServiceImpl --> IService : Book
+deactivate ServiceImpl
+
+IService --> Ctrl : Book
+deactivate IService
+
+Ctrl -> Mapper : toBookView(Book)
+activate Mapper
+Mapper --> Ctrl : BookView
+deactivate Mapper
+
+<-- Ctrl : 200 OK BookView
 deactivate Ctrl
-
 
 @enduml

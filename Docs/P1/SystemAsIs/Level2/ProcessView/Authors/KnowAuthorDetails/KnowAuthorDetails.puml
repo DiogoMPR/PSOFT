@@ -1,36 +1,31 @@
 @startuml
 autonumber
 
-title "To Know an Author Details"
+title "To Know an Author's Details"
 
 actor "Librarian or Reader" as L
-participant "REST API" as SYSTEM
+participant "REST API" as API
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
-    L -> SYSTEM: GET /authors/{authorNumber}
-    activate SYSTEM
+    L -> API : GET /authors/{authorNumber}
+    activate API
 
-        SYSTEM -> BE : findByAuthorNumber(authorNumber)
-
+        API -> BE : findByAuthorNumber(authorNumber)
         activate BE
 
-            BE -> DB : findByAuthorNumber(authorNumber)
-
+            BE -> DB : SELECT * FROM author WHERE author_number = ?
             activate DB
-
-                DB --> BE : Author
-
+            DB --> BE : Author
             deactivate DB
 
-        BE --> SYSTEM : Author
-
+        BE --> API : Author
         deactivate BE
 
-        SYSTEM --> L : Success: author's details
-    deactivate SYSTEM
+        API --> L : 200 OK Author details
+    deactivate API
 
 deactivate L
 @enduml

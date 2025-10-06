@@ -1,25 +1,46 @@
 @startuml
-title "To Know an Author Details"
+title "Get All Author Resources"
 
 participant "<<Controller>>\nAuthorController" as Ctrl
-participant "<<Service>>\nAuthorService" as Service
-participant "<<Repository>>\nAuthorRepository" as Repo
+participant "<<Service>>\nIAuthorService" as IService
+participant "<<ServiceImpl>>\nAuthorServiceImpl" as ServiceImpl
+participant "<<Repository>>\nIAuthorRepository" as IRepo
+participant "<<RepositoryImpl>>\nAuthorRepositoryImpl" as RepoImpl
+database "H2 Database" as DB
 
--> Ctrl : GET /{authorNumber}
+-> Ctrl : GET /api/author
 activate Ctrl
 
-Ctrl -> Service : findByAuthorNumber(authorNumber)
-activate Service
+Ctrl -> IService : getAllAuthors()
+activate IService
 
-Service -> Repo : findByAuthorNumber(authorNumber)
-activate Repo
-Repo --> Service : Author
-deactivate Repo
+IService -> ServiceImpl : getAllAuthors()
+activate ServiceImpl
 
-Service --> Ctrl : Author
-deactivate Service
+ServiceImpl -> IRepo : findAll()
+activate IRepo
 
- <-- Ctrl: 200 OK Author
+IRepo -> RepoImpl : findAll()
+activate RepoImpl
+
+RepoImpl -> DB : SELECT * FROM author
+activate DB
+DB --> RepoImpl : List<AuthorEntity>
+deactivate DB
+
+RepoImpl --> IRepo : List<AuthorEntity>
+deactivate RepoImpl
+
+IRepo --> ServiceImpl : List<AuthorEntity>
+deactivate IRepo
+
+ServiceImpl --> IService : List<AuthorDTO>
+deactivate ServiceImpl
+
+IService --> Ctrl : List<AuthorView>
+deactivate IService
+
+<-- Ctrl : 200 OK returns all data
 deactivate Ctrl
 
 @enduml

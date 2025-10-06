@@ -1,33 +1,32 @@
 @startuml
 autonumber
 
-title "To Get the Top 5 Genre By Books"
+title "To Get the Top 5 Genres by Number of Books"
 
 actor "Librarian" as L
-participant "REST API" as SYSTEM
+participant "REST API" as API
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
-    L -> SYSTEM: GET /genres/top5
-    activate SYSTEM
+    L -> API : GET /genres/top5
+    activate API
 
-        SYSTEM -> BE : getTop()
+        API -> BE : getTop5GenresByBookCount()
         activate BE
 
-            BE -> DB : findTop5GenreByBook()
-
+            BE -> DB : SELECT genre, COUNT(*) FROM books GROUP BY genre ORDER BY COUNT(*) DESC LIMIT 5
             activate DB
 
-                DB --> BE : List<Book>
+                DB --> BE : List<GenreBookCountDTO>
             deactivate DB
 
-            BE --> SYSTEM : List<Book>
+        BE --> API : List<GenreBookCountDTO>
         deactivate BE
 
-        SYSTEM -> L : Success: books list
-   deactivate SYSTEM
+        API --> L : 200 OK - Top 5 genres by books
+    deactivate API
 
 deactivate L
 @enduml

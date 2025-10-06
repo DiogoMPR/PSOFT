@@ -4,29 +4,28 @@ autonumber
 title "To Get Book's Details"
 
 actor "Librarian" as L
-participant "REST API" as SYSTEM
+participant "REST API" as API
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
-    L -> SYSTEM: GET /books/{isbn}
-    activate SYSTEM
+    L -> API : GET /books/{isbn}
+    activate API
 
-        SYSTEM -> BE : findByIsbn(isbn)
+        API -> BE : findByIsbn(isbn)
         activate BE
 
-            BE -> DB : findByIsbn(isbn)
+            BE -> DB : SELECT * FROM books WHERE isbn = {isbn}
             activate DB
-
                 DB --> BE : Book
             deactivate DB
 
-            BE --> SYSTEM : Book
+        BE --> API : Book
         deactivate BE
 
-        SYSTEM --> L : Success: book's details
-   deactivate SYSTEM
+        API --> L : 200 OK - Book details retrieved successfully
+    deactivate API
 
 deactivate L
 @enduml

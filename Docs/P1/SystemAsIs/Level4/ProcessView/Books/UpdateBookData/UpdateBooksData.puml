@@ -2,55 +2,96 @@
 title "To Update a Book's Information"
 
 participant "<<Controller>>\nBookController" as Ctrl
-participant "<<Service>>\nBookService" as Service
-participant "<<Repository>>\nBookRepository" as Repo
-participant "<<Repository>>\nAuthorRepository" as AuthorRepo
-participant "<<Repository>>\nGenreRepository" as GenreRepo
+participant "<<Service>>\nIBookService" as IService
+participant "<<ServiceImpl>>\nBookServiceImpl" as ServiceImpl
+participant "<<Repository>>\nIBookRepository" as IBookRepo
+participant "<<RepositoryImpl>>\nBookRepositoryImpl" as BookRepo
+participant "<<Repository>>\nIAuthorRepository" as IAuthorRepo
+participant "<<RepositoryImpl>>\nAuthorRepositoryImpl" as AuthorRepo
+participant "<<Repository>>\nIGenreRepository" as IGenreRepo
+participant "<<RepositoryImpl>>\nGenreRepositoryImpl" as GenreRepo
 participant "<<Mapper>>\nBookViewMapper" as Mapper
 participant "<<Domain>>\nBook" as Book
+database "H2 Database" as DB
 
--> Ctrl : PATCH /{isbn} [data]
-
+-> Ctrl : PATCH /api/book/{isbn} [data]
 activate Ctrl
 
-Ctrl -> Service : update(request, version)
+Ctrl -> IService : update(request, version)
+activate IService
 
-activate Service
+IService -> ServiceImpl : update(request, version)
+activate ServiceImpl
 
-Service -> Repo : findByIsbn(isbn)
-activate Repo
-Repo --> Service : Book
-deactivate Repo
+ServiceImpl -> IBookRepo : findByIsbn(isbn)
+activate IBookRepo
+IBookRepo -> BookRepo : findByIsbn(isbn)
+activate BookRepo
+BookRepo -> DB : SELECT * FROM book WHERE isbn = ?
+activate DB
+DB --> BookRepo : Book
+deactivate DB
+BookRepo --> IBookRepo : Book
+deactivate BookRepo
+IBookRepo --> ServiceImpl : Book
+deactivate IBookRepo
 
-Service -> AuthorRepo : findByAuthorNumber(authorNumber)
+ServiceImpl -> IAuthorRepo : findByAuthorNumber(authorNumber)
+activate IAuthorRepo
+IAuthorRepo -> AuthorRepo : findByAuthorNumber(authorNumber)
 activate AuthorRepo
-AuthorRepo --> Service : Author
+AuthorRepo -> DB : SELECT * FROM author WHERE author_number = ?
+activate DB
+DB --> AuthorRepo : Author
+deactivate DB
+AuthorRepo --> IAuthorRepo : Author
 deactivate AuthorRepo
+IAuthorRepo --> ServiceImpl : Author
+deactivate IAuthorRepo
 
-Service -> GenreRepo : findByString(genre)
+ServiceImpl -> IGenreRepo : findByString(genre)
+activate IGenreRepo
+IGenreRepo -> GenreRepo : findByString(genre)
 activate GenreRepo
-GenreRepo --> Service : Genre
+GenreRepo -> DB : SELECT * FROM genre WHERE name = ?
+activate DB
+DB --> GenreRepo : Genre
+deactivate DB
+GenreRepo --> IGenreRepo : Genre
 deactivate GenreRepo
+IGenreRepo --> ServiceImpl : Genre
+deactivate IGenreRepo
 
-Service -> Book : applyPatch(version, request)
+ServiceImpl -> Book : applyPatch(version, request)
 activate Book
-Book --> Service : updated Book
+Book --> ServiceImpl : updated Book
 deactivate Book
 
-Service -> Repo : save(Book)
-activate Repo
-Repo --> Service : saved Book
-deactivate Repo
+ServiceImpl -> IBookRepo : save(Book)
+activate IBookRepo
+IBookRepo -> BookRepo : save(Book)
+activate BookRepo
+BookRepo -> DB : UPDATE book SET title=?, author_id=?, genre_id=?, ... WHERE isbn = ?
+activate DB
+DB --> BookRepo : saved Book
+deactivate DB
+BookRepo --> IBookRepo : saved Book
+deactivate BookRepo
+IBookRepo --> ServiceImpl : saved Book
+deactivate IBookRepo
 
-Service --> Ctrl : updated Book
-deactivate Service
+ServiceImpl --> IService : saved Book
+deactivate ServiceImpl
+
+IService --> Ctrl : saved Book
+deactivate IService
 
 Ctrl -> Mapper : toBookView(saved Book)
 activate Mapper
 Mapper --> Ctrl : BookView
 deactivate Mapper
 
-<-- Ctrl : 200 BookView
+<-- Ctrl : 200 OK BookView
 deactivate Ctrl
 
 @enduml

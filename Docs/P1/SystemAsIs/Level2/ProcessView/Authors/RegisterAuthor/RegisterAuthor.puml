@@ -4,33 +4,28 @@ autonumber
 title "To Register an Author"
 
 actor "Librarian" as L
-participant "REST API" as SYSTEM
+participant "REST API" as API
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
-    L -> SYSTEM: POST /authors/{data}
-    activate SYSTEM
+    L -> API : POST /authors [data]
+    activate API
 
-        SYSTEM -> BE : create(data)
-
+        API -> BE : createAuthor(data)
         activate BE
 
-            BE -> DB : create(data)
-
+            BE -> DB : INSERT INTO author(name, biography, nationality, birth_date) VALUES (...)
             activate DB
-
-                DB --> BE : Author
-
+            DB --> BE : Author (with generated ID)
             deactivate DB
 
-            BE --> SYSTEM : Author
-
+        BE --> API : Author
         deactivate BE
 
-        SYSTEM --> L : Success: author registered successfully
-    deactivate SYSTEM
+        API --> L : 201 Created - Author registered successfully
+    deactivate API
 
 deactivate L
 @enduml

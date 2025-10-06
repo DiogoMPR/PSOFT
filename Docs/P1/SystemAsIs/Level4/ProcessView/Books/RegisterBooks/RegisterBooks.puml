@@ -1,56 +1,97 @@
 @startuml
-
 title "To Register a New Book"
 
 participant "<<Controller>>\nBookController" as Ctrl
-participant "<<Service>>\nBookService" as Service
-participant "<<Repository>>\nBookRepository" as BookRepo
-participant "<<Repository>>\nAuthorRepository" as AuthorRepo
-participant "<<Repository>>\nGenreRepository" as GenreRepo
+participant "<<Service>>\nIBookService" as IService
+participant "<<ServiceImpl>>\nBookServiceImpl" as ServiceImpl
+participant "<<Repository>>\nIBookRepository" as IBookRepo
+participant "<<RepositoryImpl>>\nBookRepositoryImpl" as BookRepo
+participant "<<Repository>>\nIAuthorRepository" as IAuthorRepo
+participant "<<RepositoryImpl>>\nAuthorRepositoryImpl" as AuthorRepo
+participant "<<Repository>>\nIGenreRepository" as IGenreRepo
+participant "<<RepositoryImpl>>\nGenreRepositoryImpl" as GenreRepo
 participant "<<Mapper>>\nBookViewMapper" as Mapper
-participant "Book" as Book
+participant "<<Domain>>\nBook" as Book
+database "H2 Database" as DB
 
--> Ctrl : PUT /{isbn} [data]
+-> Ctrl : POST /api/book [isbn, title, description, genre, authors, photo?]
 activate Ctrl
 
-Ctrl -> Service : create(resource, isbn)
-activate Service
+Ctrl -> IService : create(resource, isbn)
+activate IService
 
-Service -> BookRepo : findByIsbn(isbn)
+IService -> ServiceImpl : create(resource, isbn)
+activate ServiceImpl
+
+ServiceImpl -> IBookRepo : findByIsbn(isbn)
+activate IBookRepo
+IBookRepo -> BookRepo : findByIsbn(isbn)
 activate BookRepo
-BookRepo --> Service : Book
+BookRepo -> DB : SELECT * FROM book WHERE isbn = ?
+activate DB
+DB --> BookRepo : Book or null
+deactivate DB
+BookRepo --> IBookRepo : Book or null
 deactivate BookRepo
+IBookRepo --> ServiceImpl : Book or null
+deactivate IBookRepo
 
-    Service -> AuthorRepo : findByAuthorNumber(authorNumber)
-    activate AuthorRepo
-    AuthorRepo --> Service : Author
-    deactivate AuthorRepo
+ServiceImpl -> IAuthorRepo : findByAuthorNumber(authorNumber)
+activate IAuthorRepo
+IAuthorRepo -> AuthorRepo : findByAuthorNumber(authorNumber)
+activate AuthorRepo
+AuthorRepo -> DB : SELECT * FROM author WHERE author_number = ?
+activate DB
+DB --> AuthorRepo : Author
+deactivate DB
+AuthorRepo --> IAuthorRepo : Author
+deactivate AuthorRepo
+IAuthorRepo --> ServiceImpl : Author
+deactivate IAuthorRepo
 
-    Service -> GenreRepo : findByString(request.genre)
-    activate GenreRepo
-    GenreRepo --> Service : Genre
-    deactivate GenreRepo
+ServiceImpl -> IGenreRepo : findByString(request.genre)
+activate IGenreRepo
+IGenreRepo -> GenreRepo : findByString(request.genre)
+activate GenreRepo
+GenreRepo -> DB : SELECT * FROM genre WHERE name = ?
+activate DB
+DB --> GenreRepo : Genre
+deactivate DB
+GenreRepo --> IGenreRepo : Genre
+deactivate GenreRepo
+IGenreRepo --> ServiceImpl : Genre
+deactivate IGenreRepo
 
-    Service -> Book : new Book(isbn, title, description, genre, authors, photo?)
-    activate Book
-    Book --> Service : Book instance
-    deactivate Book
+ServiceImpl -> Book : new Book(isbn, title, description, genre, authors, photo?)
+activate Book
+Book --> ServiceImpl : Book instance
+deactivate Book
 
-    Service -> BookRepo : save(newBook)
-    activate BookRepo
-    BookRepo --> Service : saved Book
-    deactivate BookRepo
+ServiceImpl -> IBookRepo : save(newBook)
+activate IBookRepo
+IBookRepo -> BookRepo : save(newBook)
+activate BookRepo
+BookRepo -> DB : INSERT INTO book (...)
+activate DB
+DB --> BookRepo : saved Book
+deactivate DB
+BookRepo --> IBookRepo : saved Book
+deactivate BookRepo
+IBookRepo --> ServiceImpl : saved Book
+deactivate IBookRepo
 
-    Service --> Ctrl : saved Book
-    deactivate Service
+ServiceImpl --> IService : saved Book
+deactivate ServiceImpl
 
-    Ctrl -> Mapper : toBookView(saved Book)
-    activate Mapper
-    Mapper --> Ctrl : BookView
-    deactivate Mapper
+IService --> Ctrl : saved Book
+deactivate IService
 
-     <-- Ctrl : 201 BookView
-    deactivate Ctrl
+Ctrl -> Mapper : toBookView(saved Book)
+activate Mapper
+Mapper --> Ctrl : BookView
+deactivate Mapper
 
+<-- Ctrl : 201 Created BookView
+deactivate Ctrl
 
 @enduml

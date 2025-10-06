@@ -3,34 +3,66 @@
 title "To Create a Reader"
 
 participant "<<Controller>>\nReaderController" as Ctrl
-participant "<<Service>>\nFileStorageService" as FileStorage
-participant "<<Service>>\nReaderService" as ReaderService
-participant "<<Repo>>\nUserRepo" as UserRepo
-participant "<<Repo>>\nForbiddenNameRepo" as ForbiddenRepo
-participant "<<Repo>>\nReaderRepo" as ReaderRepo
+participant "<<Service>>\nIFileStorageService" as IFileStorage
+participant "<<ServiceImpl>>\nFileStorageServiceImpl" as FileStorage
+participant "<<Service>>\nIReaderService" as IReaderService
+participant "<<ServiceImpl>>\nReaderServiceImpl" as ReaderService
+participant "<<Repository>>\nIUserRepository" as IUserRepo
+participant "<<RepositoryImpl>>\nUserRepositoryImpl" as UserRepo
+participant "<<Repository>>\nIForbiddenNameRepository" as IForbiddenRepo
+participant "<<RepositoryImpl>>\nForbiddenNameRepositoryImpl" as ForbiddenRepo
+participant "<<Repository>>\nIReaderRepository" as IReaderRepo
+participant "<<RepositoryImpl>>\nReaderRepositoryImpl" as ReaderRepo
 participant "<<Mapper>>\nReaderMapper" as Mapper
 participant "<<Mapper>>\nReaderViewMapper" as ReaderViewMapper
+database "H2 Database" as DB
 
--> Ctrl : POST /readers [data]
+-> Ctrl : POST /api/readers [data]
 activate Ctrl
 
-Ctrl -> ReaderService : create(data)
+Ctrl -> IReaderService : create(data)
+activate IReaderService
+IReaderService -> ReaderService : create(data)
 activate ReaderService
 
-ReaderService -> UserRepo : findByUsername(username)
+ReaderService -> IUserRepo : findByUsername(username)
+activate IUserRepo
+IUserRepo -> UserRepo : findByUsername(username)
 activate UserRepo
-UserRepo --> ReaderService : Optional<User>
+UserRepo -> DB : SELECT * FROM user WHERE username = ?
+activate DB
+DB --> UserRepo : Optional<User>
+deactivate DB
+UserRepo --> IUserRepo : Optional<User>
 deactivate UserRepo
+IUserRepo --> ReaderService : Optional<User>
+deactivate IUserRepo
 
-ReaderService -> ForbiddenRepo : findByForbiddenNameIsContained(word)
+ReaderService -> IForbiddenRepo : findByForbiddenNameIsContained(word)
+activate IForbiddenRepo
+IForbiddenRepo -> ForbiddenRepo : findByForbiddenNameIsContained(word)
 activate ForbiddenRepo
-ForbiddenRepo --> ReaderService : result
+ForbiddenRepo -> DB : SELECT * FROM forbidden_names WHERE name LIKE ?
+activate DB
+DB --> ForbiddenRepo : List<ForbiddenName>
+deactivate DB
+ForbiddenRepo --> IForbiddenRepo : List<ForbiddenName>
 deactivate ForbiddenRepo
+IForbiddenRepo --> ReaderService : result
+deactivate IForbiddenRepo
 
-ReaderService -> ReaderRepo : getCountFromCurrentYear()
+ReaderService -> IReaderRepo : getCountFromCurrentYear()
+activate IReaderRepo
+IReaderRepo -> ReaderRepo : getCountFromCurrentYear()
 activate ReaderRepo
-ReaderRepo --> ReaderService : count
+ReaderRepo -> DB : SELECT COUNT(*) FROM readers WHERE year = CURRENT_YEAR
+activate DB
+DB --> ReaderRepo : count
+deactivate DB
+ReaderRepo --> IReaderRepo : count
 deactivate ReaderRepo
+IReaderRepo --> ReaderService : count
+deactivate IReaderRepo
 
 ReaderService -> Mapper : createReader(request)
 activate Mapper
@@ -42,27 +74,44 @@ activate Mapper
 Mapper --> ReaderService : ReaderDetails
 deactivate Mapper
 
-ReaderService -> UserRepo : save(Reader)
+ReaderService -> IUserRepo : save(Reader)
+activate IUserRepo
+IUserRepo -> UserRepo : save(Reader)
 activate UserRepo
-UserRepo --> ReaderService : saved Reader
+UserRepo -> DB : INSERT INTO user (...)
+activate DB
+DB --> UserRepo : saved Reader
+deactivate DB
+UserRepo --> IUserRepo : saved Reader
 deactivate UserRepo
+IUserRepo --> ReaderService : saved Reader
+deactivate IUserRepo
 
-ReaderService -> ReaderRepo : save(ReaderDetails)
+ReaderService -> IReaderRepo : save(ReaderDetails)
+activate IReaderRepo
+IReaderRepo -> ReaderRepo : save(ReaderDetails)
 activate ReaderRepo
-ReaderRepo --> ReaderService : saved ReaderDetails
+ReaderRepo -> DB : INSERT INTO readers (...)
+activate DB
+DB --> ReaderRepo : saved ReaderDetails
+deactivate DB
+ReaderRepo --> IReaderRepo : saved ReaderDetails
 deactivate ReaderRepo
+IReaderRepo --> ReaderService : saved ReaderDetails
+deactivate IReaderRepo
 
-ReaderService --> Ctrl : ReaderDetails
+ReaderService --> IReaderService : ReaderDetails
 deactivate ReaderService
+IReaderService --> Ctrl : ReaderDetails
+deactivate IReaderService
 
 Ctrl -> Ctrl : build newReaderUri
-
 Ctrl -> ReaderViewMapper : toReaderView(ReaderDetails)
 activate ReaderViewMapper
 ReaderViewMapper --> Ctrl : ReaderView
 deactivate ReaderViewMapper
 
-<-- Ctrl : 201 CREATED + ReaderView
+<-- Ctrl : 201 Created + ReaderView
 deactivate Ctrl
 
 @enduml

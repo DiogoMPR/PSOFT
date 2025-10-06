@@ -3,66 +3,108 @@
 title "To Get Book Suggestions"
 
 participant "<<Controller>>\nBookController" as Ctrl
-participant "<<Service>>\nUserService" as UserService
-participant "<<Service>>\nReaderService" as ReaderService
-participant "<<Service>>\nBookService" as BookService
-participant "<<Repository>>\nReaderRepository" as ReaderRepo
-participant "<<Repository>>\nBookRepository" as BookRepo
+participant "<<Service>>\nIUserService" as IUserService
+participant "<<ServiceImpl>>\nUserServiceImpl" as UserServiceImpl
+participant "<<Service>>\nIReaderService" as IReaderService
+participant "<<ServiceImpl>>\nReaderServiceImpl" as ReaderServiceImpl
+participant "<<Service>>\nIBookService" as IBookService
+participant "<<ServiceImpl>>\nBookServiceImpl" as BookServiceImpl
+participant "<<Repository>>\nIReaderRepository" as IReaderRepo
+participant "<<RepositoryImpl>>\nReaderRepositoryImpl" as ReaderRepo
+participant "<<Repository>>\nIBookRepository" as IBookRepo
+participant "<<RepositoryImpl>>\nBookRepositoryImpl" as BookRepo
 participant "<<Mapper>>\nBookViewMapper" as Mapper
-participant "ReaderDetails" as Reader
-participant "Book" as Book
+participant "<<Domain>>\nReaderDetails" as Reader
+participant "<<Domain>>\nBook" as Book
+database "H2 Database" as DB
 
--> Ctrl : GET books/suggestions
+-> Ctrl : GET /api/books/suggestions
 activate Ctrl
 
-Ctrl -> UserService : getAuthenticatedUser(authentication)
-activate UserService
-UserService --> Ctrl : User
-deactivate UserService
+Ctrl -> IUserService : getAuthenticatedUser(authentication)
+activate IUserService
+IUserService -> UserServiceImpl : getAuthenticatedUser(authentication)
+activate UserServiceImpl
+UserServiceImpl --> IUserService : User
+deactivate UserServiceImpl
+IUserService --> Ctrl : User
+deactivate IUserService
 
-Ctrl -> ReaderService : findByUsername(user.username)
-activate ReaderService
-ReaderService -> ReaderRepo : findByUsername(username)
+Ctrl -> IReaderService : findByUsername(user.username)
+activate IReaderService
+IReaderService -> ReaderServiceImpl : findByUsername(user.username)
+activate ReaderServiceImpl
+ReaderServiceImpl -> IReaderRepo : findByUsername(username)
+activate IReaderRepo
+IReaderRepo -> ReaderRepo : findByUsername(username)
 activate ReaderRepo
-ReaderRepo --> ReaderService : ReaderDetails
+ReaderRepo -> DB : SELECT * FROM reader WHERE username = ?
+activate DB
+DB --> ReaderRepo : ReaderDetails
+deactivate DB
+ReaderRepo --> IReaderRepo : ReaderDetails
 deactivate ReaderRepo
-ReaderService --> Ctrl : ReaderDetails
-deactivate ReaderService
+IReaderRepo --> ReaderServiceImpl : ReaderDetails
+deactivate IReaderRepo
+ReaderServiceImpl --> IReaderService : ReaderDetails
+deactivate ReaderServiceImpl
+IReaderService --> Ctrl : ReaderDetails
+deactivate IReaderService
 
-Ctrl -> BookService : getBooksSuggestionsForReader(readerDetails.readerNumber)
-activate BookService
+Ctrl -> IBookService : getBooksSuggestionsForReader(readerDetails.readerNumber)
+activate IBookService
+IBookService -> BookServiceImpl : getBooksSuggestionsForReader(readerDetails.readerNumber)
+activate BookServiceImpl
 
-BookService -> ReaderRepo : findByReaderNumber(readerNumber)
+BookServiceImpl -> IReaderRepo : findByReaderNumber(readerNumber)
+activate IReaderRepo
+IReaderRepo -> ReaderRepo : findByReaderNumber(readerNumber)
 activate ReaderRepo
-ReaderRepo --> BookService : ReaderDetails
+ReaderRepo -> DB : SELECT * FROM reader WHERE reader_number = ?
+activate DB
+DB --> ReaderRepo : ReaderDetails
+deactivate DB
+ReaderRepo --> IReaderRepo : ReaderDetails
 deactivate ReaderRepo
+IReaderRepo --> BookServiceImpl : ReaderDetails
+deactivate IReaderRepo
 
-BookService -> Reader : getInterestList()
+BookServiceImpl -> Reader : getInterestList()
 activate Reader
-Reader --> BookService : List<Genre>
+Reader --> BookServiceImpl : List<Genre>
 deactivate Reader
 
 loop for each Genre in interestList
-    BookService -> BookRepo : findByGenre(genre)
+    BookServiceImpl -> IBookRepo : findByGenre(genre)
+    activate IBookRepo
+    IBookRepo -> BookRepo : findByGenre(genre)
     activate BookRepo
-    BookRepo --> BookService : List<Book>
+    BookRepo -> DB : SELECT * FROM book WHERE genre = ?
+    activate DB
+    DB --> BookRepo : List<Book>
+    deactivate DB
+    BookRepo --> IBookRepo : List<Book>
     deactivate BookRepo
+    IBookRepo --> BookServiceImpl : List<Book>
+    deactivate IBookRepo
 
-    BookService -> Book : apply suggestion limit per genre
+    BookServiceImpl -> Book : apply suggestion limit per genre
     activate Book
-    Book --> BookService : suggested Books
+    Book --> BookServiceImpl : suggested Books
     deactivate Book
 end
 
-BookService --> Ctrl : List<Book>
-deactivate BookService
+BookServiceImpl --> IBookService : List<Book>
+deactivate BookServiceImpl
+IBookService --> Ctrl : List<Book>
+deactivate IBookService
 
 Ctrl -> Mapper : toBookView(List<Book>)
 activate Mapper
 Mapper --> Ctrl : List<BookView>
 deactivate Mapper
 
-<-- Ctrl : 200 ListResponse<BookView>
+<-- Ctrl : 200 OK ListResponse<BookView>
 deactivate Ctrl
 
 @enduml

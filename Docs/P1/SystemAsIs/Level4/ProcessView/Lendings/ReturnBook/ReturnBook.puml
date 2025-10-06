@@ -1,77 +1,131 @@
 @startuml
-
 title "To Return a Book"
 
 participant "<<Controller>>\nLendingController" as Ctrl
-participant "<<Service>>\nLendingService" as Service
-participant "<<Repository>>\nLendingRepository" as LendingRepo
-participant "<<Repository>>\nFineRepository" as FineRepo
-participant "<<Service>>\nReaderService" as ReaderService
+participant "<<Service>>\nILendingService" as IService
+participant "<<ServiceImpl>>\nLendingServiceImpl" as ServiceImpl
+participant "<<Repository>>\nILendingRepository" as ILendRepo
+participant "<<RepositoryImpl>>\nLendingRepositoryImpl" as LendRepo
+participant "<<Repository>>\nIFineRepository" as IFineRepo
+participant "<<RepositoryImpl>>\nFineRepositoryImpl" as FineRepo
+participant "<<Service>>\nIReaderService" as IReaderService
+participant "<<ServiceImpl>>\nReaderServiceImpl" as ReaderServiceImpl
+participant "<<Service>>\nIUserService" as IUserService
+participant "<<ServiceImpl>>\nUserServiceImpl" as UserServiceImpl
 participant "<<Mapper>>\nLendingViewMapper" as Mapper
-participant "Lending" as Lending
-participant "Fine" as Fine
+participant "<<Domain>>\nLending" as Lending
+participant "<<Domain>>\nFine" as Fine
+database "H2 Database" as DB
 
 -> Ctrl : PATCH /{year}/{seq} [data]
 activate Ctrl
 
-Ctrl -> Service : findByLendingNumber(data.lendingNumber)
-activate Service
-Service -> LendingRepo : findByLendingNumber(data.lendingNumber)
-activate LendingRepo
-LendingRepo --> Service : Lending
-deactivate LendingRepo
-Service --> Ctrl : Lending
-deactivate Service
+Ctrl -> IService : findByLendingNumber(data.lendingNumber)
+activate IService
+IService -> ServiceImpl : findByLendingNumber(data.lendingNumber)
+activate ServiceImpl
+ServiceImpl -> ILendRepo : findByLendingNumber(data.lendingNumber)
+activate ILendRepo
+ILendRepo -> LendRepo : findByLendingNumber(data.lendingNumber)
+activate LendRepo
+LendRepo -> DB : SELECT * FROM lending WHERE lending_number = ?
+activate DB
+DB --> LendRepo : Lending
+deactivate DB
+LendRepo --> ILendRepo : Lending
+deactivate LendRepo
+ILendRepo --> ServiceImpl : Lending
+deactivate ILendRepo
+ServiceImpl --> IService : Lending
+deactivate ServiceImpl
+IService --> Ctrl : Lending
+deactivate IService
 
-Ctrl -> UserService : getAuthenticatedUser(authentication)
-activate UserService
-UserService --> Ctrl : User
-deactivate UserService
+Ctrl -> IUserService : getAuthenticatedUser(authentication)
+activate IUserService
+IUserService -> UserServiceImpl : getAuthenticatedUser(authentication)
+activate UserServiceImpl
+UserServiceImpl --> IUserService : User
+deactivate UserServiceImpl
+IUserService --> Ctrl : User
+deactivate IUserService
 
-Ctrl -> ReaderService : findByUsername(user.username)
-activate ReaderService
-ReaderService --> Ctrl : ReaderDetails
-deactivate ReaderService
+Ctrl -> IReaderService : findByUsername(user.username)
+activate IReaderService
+IReaderService -> ReaderServiceImpl : findByUsername(user.username)
+activate ReaderServiceImpl
+ReaderServiceImpl --> IReaderService : ReaderDetails
+deactivate ReaderServiceImpl
+IReaderService --> Ctrl : ReaderDetails
+deactivate IReaderService
 
-Ctrl -> Service : setReturned(lendingNumber, resource, version)
-activate Service
+Ctrl -> IService : setReturned(lendingNumber, resource, version)
+activate IService
+IService -> ServiceImpl : setReturned(lendingNumber, resource, version)
+activate ServiceImpl
 
-Service -> LendingRepo : findByLendingNumber(lendingNumber)
-activate LendingRepo
-LendingRepo --> Service : Lending
-deactivate LendingRepo
+ServiceImpl -> ILendRepo : findByLendingNumber(lendingNumber)
+activate ILendRepo
+ILendRepo -> LendRepo : findByLendingNumber(lendingNumber)
+activate LendRepo
+LendRepo -> DB : SELECT * FROM lending WHERE lending_number = ?
+activate DB
+DB --> LendRepo : Lending
+deactivate DB
+LendRepo --> ILendRepo : Lending
+deactivate LendRepo
+ILendRepo --> ServiceImpl : Lending
+deactivate ILendRepo
 
-Service -> Lending : setReturned(desiredVersion, commentary)
+ServiceImpl -> Lending : setReturned(desiredVersion, commentary)
 activate Lending
-Lending --> Service : updated Lending
+Lending --> ServiceImpl : updated Lending
 deactivate Lending
 
 alt Lending.daysDelayed > 0
-    Service -> Fine : new Fine(lending)
+    ServiceImpl -> Fine : new Fine(lending)
     activate Fine
-    Fine --> Service : Fine instance
+    Fine --> ServiceImpl : Fine instance
     deactivate Fine
 
-    Service -> FineRepo : save(Fine)
+    ServiceImpl -> IFineRepo : save(Fine)
+    activate IFineRepo
+    IFineRepo -> FineRepo : save(Fine)
     activate FineRepo
-    FineRepo --> Service : saved Fine
+    FineRepo -> DB : INSERT INTO fine (...)
+    activate DB
+    DB --> FineRepo : saved Fine
+    deactivate DB
+    FineRepo --> IFineRepo : saved Fine
     deactivate FineRepo
+    IFineRepo --> ServiceImpl : saved Fine
+    deactivate IFineRepo
 end
 
-Service -> LendingRepo : save(updated Lending)
-activate LendingRepo
-LendingRepo --> Service : saved Lending
-deactivate LendingRepo
+ServiceImpl -> ILendRepo : save(updated Lending)
+activate ILendRepo
+ILendRepo -> LendRepo : save(updated Lending)
+activate LendRepo
+LendRepo -> DB : UPDATE lending SET returned = true, commentary = ?
+activate DB
+DB --> LendRepo : saved Lending
+deactivate DB
+LendRepo --> ILendRepo : saved Lending
+deactivate LendRepo
+ILendRepo --> ServiceImpl : saved Lending
+deactivate ILendRepo
 
-Service --> Ctrl : saved Lending
-deactivate Service
+ServiceImpl --> IService : saved Lending
+deactivate ServiceImpl
+IService --> Ctrl : saved Lending
+deactivate IService
 
 Ctrl -> Mapper : toLendingView(saved Lending)
 activate Mapper
 Mapper --> Ctrl : LendingView
 deactivate Mapper
 
-<-- Ctrl : 200 LendingView
+<-- Ctrl : 200 OK LendingView
 deactivate Ctrl
 
 @enduml

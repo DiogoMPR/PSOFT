@@ -3,34 +3,29 @@ autonumber
 
 title "To Get the Top 5 Readers Per Genre"
 
-
-participant "Librarian" as L
+actor "Librarian" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
     L -> SYSTEM: GET /readers/top5ByGenre [genre, startDate, endDate]
     activate SYSTEM
 
-        SYSTEM -> BE : getTop5ReaderByGenre(genre, startDate, endDate)
-
+        SYSTEM -> BE : getTop5ReadersByGenre(genre, startDate, endDate)
         activate BE
 
             BE -> DB : findTopByGenre(genre, startDate, endDate)
-
             activate DB
 
                 DB --> BE : List<Genre, List<Reader>>
-
             deactivate DB
 
-        BE --> SYSTEM : List<Genre, <List<Reader>>
-
+            BE --> SYSTEM : List<Genre, List<Reader>>
         deactivate BE
 
-        SYSTEM --> L : Success: readers list per genre
+        SYSTEM --> L : Success: list of top 5 readers per genre
     deactivate SYSTEM
 
 deactivate L

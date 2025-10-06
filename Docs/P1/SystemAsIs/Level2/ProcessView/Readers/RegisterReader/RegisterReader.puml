@@ -6,7 +6,7 @@ title "To Register a New Reader"
 actor "Anonymous" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
@@ -14,19 +14,15 @@ activate L
     activate SYSTEM
 
         SYSTEM -> BE : createReader(data)
-
         activate BE
 
             BE -> DB : save(data)
-
             activate DB
 
                 DB --> BE : Reader
-
             deactivate DB
 
-        BE --> SYSTEM : Reader
-
+            BE --> SYSTEM : Reader
         deactivate BE
 
         SYSTEM --> L : Success: reader's details

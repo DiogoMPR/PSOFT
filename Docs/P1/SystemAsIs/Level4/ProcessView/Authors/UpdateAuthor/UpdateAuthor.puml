@@ -7,51 +7,52 @@ participant "<<Repository>>\nAuthorRepository" as Repo
 participant "<<Service>>\nFileStorageService" as FileStore
 participant "<<Mapper>>\nAuthorViewMapper" as Mapper
 participant "<<Domain>>\nAuthor" as Author
+database "H2 Database" as DB
 
- -> Ctrl : PATCH /{authorNumber} [data]
-
+-> Ctrl : PATCH /api/author/{authorNumber} [data]
 activate Ctrl
+
 Ctrl -> Ctrl : validate If-Match header
 
 Ctrl -> Service : partialUpdate(authorNumber, request, version)
-
 activate Service
 
 Service -> Repo : findByAuthorNumber(authorNumber)
-
 activate Repo
 
+Repo -> DB : SELECT * FROM author WHERE author_number = {authorNumber}
+activate DB
+DB --> Repo : Author
+deactivate DB
 
 Repo --> Service : Author
-
 deactivate Repo
 
 Service -> Author : applyPatch(desiredVersion, request)
-
 activate Author
-
 Author --> Service : updated Author
-
 deactivate Author
+
 Service -> Repo : save(author)
 activate Repo
 
-Repo --> Service : saved Author
+Repo -> DB : UPDATE author SET ... WHERE author_number = {authorNumber}
+activate DB
+DB --> Repo : saved Author
+deactivate DB
 
+Repo --> Service : saved Author
 deactivate Repo
 
 Service --> Ctrl : updated Author
 deactivate Service
 
 Ctrl -> Mapper : toAuthorView(saved Author)
-
 activate Mapper
-
 Mapper --> Ctrl : AuthorView
-
 deactivate Mapper
 
- <-- Ctrl: 200 AuthorView
+<-- Ctrl : 200 OK AuthorView
 deactivate Ctrl
 
 @enduml

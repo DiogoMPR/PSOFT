@@ -1,43 +1,69 @@
 @startuml
 title "To Know an Author's Co-Authors"
 
-participant "<<Controller>>\nAuthorController" as Controller
-participant "<<Service>>\nAuthorService" as AuthorService
-participant "<<Repository>>\nAuthorRepository" as AuthorRepository
-participant "<<Mapper>>\nAuthorViewMapper" as AuthorViewMapper
+participant "<<Controller>>\nAuthorController" as Ctrl
+participant "<<Service>>\nIAuthorService" as IService
+participant "<<ServiceImpl>>\nAuthorServiceImpl" as ServiceImpl
+participant "<<Repository>>\nIAuthorRepository" as IRepo
+participant "<<Mapper>>\nAuthorViewMapper" as Mapper
+database "H2 Database" as DB
 
- -> Controller : GET /{authorNumber}/coauthors
+-> Ctrl : GET /api/author/{authorNumber}/coauthors
+activate Ctrl
 
-activate Controller
-Controller -> AuthorService : findByAuthorNumber(authorNumber)
+Ctrl -> IService : findByAuthorNumber(authorNumber)
+activate IService
 
-activate AuthorService
-AuthorService -> AuthorRepository : findByAuthorNumber(authorNumber)
+IService -> ServiceImpl : findByAuthorNumber(authorNumber)
+activate ServiceImpl
 
-activate AuthorRepository
-AuthorRepository --> AuthorService : Author
-deactivate AuthorRepository
+ServiceImpl -> IRepo : findByAuthorNumber(authorNumber)
+activate IRepo
 
-AuthorService --> Controller : Author
-deactivate AuthorService
+IRepo -> DB : SELECT * FROM author WHERE author_number = {authorNumber}
+activate DB
+DB --> IRepo : Author
+deactivate DB
 
-Controller -> AuthorService : findCoAuthorsByAuthorNumber(authorNumber)
-activate AuthorService
+IRepo --> ServiceImpl : Author
+deactivate IRepo
 
-AuthorService -> AuthorRepository : findCoAuthorsByAuthorNumber(authorNumber)
-activate AuthorRepository
-AuthorRepository --> AuthorService : List<Author>
-deactivate AuthorRepository
+ServiceImpl --> IService : Author
+deactivate ServiceImpl
 
-AuthorService --> Controller : List<Author>
-deactivate AuthorService
+IService --> Ctrl : Author
+deactivate IService
 
-Controller -> AuthorViewMapper : toAuthorCoAuthorBooksView(author, coAuthorViews)
-activate AuthorViewMapper
-AuthorViewMapper --> Controller : AuthorCoAuthorBooksView
-deactivate AuthorViewMapper
+Ctrl -> IService : findCoAuthorsByAuthorNumber(authorNumber)
+activate IService
 
- <-- Controller: 200 OK AuthorCoAuthorBooksView
-deactivate Controller
+IService -> ServiceImpl : findCoAuthorsByAuthorNumber(authorNumber)
+activate ServiceImpl
+
+ServiceImpl -> IRepo : findCoAuthorsByAuthorNumber(authorNumber)
+activate IRepo
+
+IRepo -> DB : SELECT a.* FROM author a
+
+activate DB
+DB --> IRepo : List<Author>
+deactivate DB
+
+IRepo --> ServiceImpl : List<Author>
+deactivate IRepo
+
+ServiceImpl --> IService : List<Author>
+deactivate ServiceImpl
+
+IService --> Ctrl : List<Author>
+deactivate IService
+
+Ctrl -> Mapper : toAuthorCoAuthorBooksView(author, coAuthorViews)
+activate Mapper
+Mapper --> Ctrl : AuthorCoAuthorBooksView
+deactivate Mapper
+
+<-- Ctrl : 200 OK AuthorCoAuthorBooksView
+deactivate Ctrl
 
 @enduml

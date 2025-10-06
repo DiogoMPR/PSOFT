@@ -202,23 +202,23 @@
 
 ## Quality Attribute Scenario Synthesis
 
-| Quality Attribute            | Scenario                                                                                   | Associated Use Case               | Importance | Risk |
-|------------------------------|--------------------------------------------------------------------------------------------|-----------------------------------|------------|------|
-| Performance, Reliability     | CI/CD pipeline executes build, tests, and deployment successfully in ≤ 20 minutes.         | Continuous Delivery               | H          | M    |
-| Functionality, Modifiability | New external API (books/events) integrated without changes to core.                        | Extend System with API            | H          | M    |
-| Functionality, Performance   | System generates IDs in multiple formats (Random base65, Timestamp+Hex).                   | Create Records                    | M          | L    |
-| Reliability                  | System handles external API failure (ISBNdb) with retries/fallback.                        | Retrieve Book/Event Data          | H          | H    |
-| Reliability                  | System recovers from temporary DB connection failures without data loss.                   | CRUD Operations                   | H          | H    |
-| Reliability, Availability    | Deployment failure triggers rollback and recovery ≤ 30s.                                   | Deployment                        | H          | H    |
-| Modifiability, Availability  | System allows runtime reconfiguration (DB, APIs, ID generator) without downtime.           | Runtime Configuration             | H          | M    |
-| Testability                  | Opaque-box, transparent-box, and mutation testing produce reliable validation evidence.    | System Validation                 | H          | M    |
-| Portability                  | System deployed to Local, DEI servers, Docker, or Cloud in ≤ 15 minutes.                   | Environment Deployment            | H          | M    |
-| Portability, Replaceability  | Components (DB, APIs, ID generators) are swapped with alternatives at runtime.             | Component Replacement             | H          | M    |
-| Performance                  | CI/CD pipeline full execution (build, test, deploy) completes in ≤ 20 minutes.             | Continuous Delivery               | H          | M    |
-| Performance, Reliability     | Book lookup via API returns result or fallback within 2s (extra ≤ 500ms).                  | Retrieve Book by ISBN             | H          | M    |
-| Performance                  | ID generator supports thousands of requests with ≤ 10ms per ID, throughput ≥ 1000 IDs/s.   | Bulk Record Creation              | M          | M    |
-| Usability                    | Admins recognize configuration options (DB, APIs, ID formats) in ≤ 1 minute.               | Configuration Management          | M          | L    |
-| Usability, Modifiability     | Admin applies runtime changes; applied in ≤ 30s with zero downtime.                        | Runtime Change                    | H          | M    |
-| Security                     | Only authorized users can access or modify CI/CD pipeline.                                 | Secure Pipeline Access            | H          | H    |
-| Compatibility                | System supports SQL+Redis and MongoDB+Redis interchangeably.                               | Persistence Interoperability      | H          | M    |
-| Compatibility, Modifiability | New external API integrated without architectural redesign (≤ 2 weeks).                    | External API Interoperability     | H          | M    |
+| Quality Attribute            | Scenario                                                                                   | Importance | Risk |
+|------------------------------|--------------------------------------------------------------------------------------------|------------|------|
+| Performance, Reliability     | CI/CD pipeline executes build, tests, and deployment successfully in ≤ 20 minutes.         | H          | M    |
+| Functionality, Modifiability | New external API (books/events) integrated without changes to core.                        | H          | M    |
+| Functionality, Performance   | System generates IDs in multiple formats (Random base65, Timestamp+Hex).                   | H          | L    |
+| Reliability                  | System handles external API failure (ISBNdb) with retries/fallback.                        | M          | H    |
+| Reliability                  | System recovers from temporary DB connection failures without data loss.                   | M          | H    |
+| Reliability, Availability    | Deployment failure triggers rollback and recovery ≤ 30s.                                   | M          | H    |
+| Modifiability, Availability  | System allows runtime reconfiguration (DB, APIs, ID generator) without downtime.           | H          | M    |
+| Testability                  | Opaque-box, transparent-box, and mutation testing produce reliable validation evidence.    | H          | M    |
+| Portability                  | System deployed to Local, DEI servers, Docker, or Cloud in ≤ 15 minutes.                   | H          | M    |
+| Portability, Replaceability  | Components (DB, APIs, ID generators) are swapped with alternatives at runtime.             | H          | M    |
+| Performance                  | CI/CD pipeline full execution (build, test, deploy) completes in ≤ 20 minutes.             | H          | M    |
+| Performance, Reliability     | Book lookup via API returns result or fallback within 2s (extra ≤ 500ms).                  | H          | M    |
+| Performance                  | ID generator supports thousands of requests with ≤ 10ms per ID, throughput ≥ 1000 IDs/s.   | M          | M    |
+| Usability                    | Admins recognize configuration options (DB, APIs, ID formats) in ≤ 1 minute.               | H          | L    |
+| Usability, Modifiability     | Admin applies runtime changes; applied in ≤ 30s with zero downtime.                        | H          | M    |
+| Security                     | Only authorized users can access or modify CI/CD pipeline.                                 | H          | H    |
+| Compatibility                | System supports SQL+Redis and MongoDB+Redis interchangeably.                               | H          | M    |
+| Compatibility, Modifiability | New external API integrated without architectural redesign (≤ 2 weeks).                    | H          | M    |

@@ -4,33 +4,28 @@ autonumber
 title "To Search Authors by Name"
 
 actor "Librarian" as L
-participant "REST API" as SYSTEM
+participant "REST API" as API
 participant "Backend" as BE
-DataBase "DataBase" as DB
+database "H2 Database" as DB
 
 activate L
 
-    L -> SYSTEM: GET /authors/{name}
-    activate SYSTEM
+    L -> API : GET /authors?name={name}
+    activate API
 
-        SYSTEM -> BE : findByName(name)
-
+        API -> BE : findByName(name)
         activate BE
 
-            BE -> DB : searchByName(name)
-
+            BE -> DB : SELECT * FROM author WHERE name LIKE '%{name}%'
             activate DB
-
-                DB --> BE : Author
-
+                DB --> BE : List<Author>
             deactivate DB
 
-            BE --> SYSTEM : Author
-
+        BE --> API : List<Author>
         deactivate BE
 
-        SYSTEM --> L : Success: author's information
-    deactivate SYSTEM
+        API --> L : 200 OK - List of authors found
+    deactivate API
 
 deactivate L
 @enduml
