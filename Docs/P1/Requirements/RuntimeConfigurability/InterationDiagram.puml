@@ -1,0 +1,53 @@
+@startuml
+title "Generic Startup Configuration Binding Flow"
+
+actor "System Operator" as Operator
+participant "System" as System
+participant "ConfigManager" as Config
+participant "StartupBinder" as Binder
+participant "IComponent" as Interface
+participant "ComponentImpl" as Implementation
+
+activate Operator
+
+Operator -> Config : Edit configuration file (.yaml / .env)
+activate Config
+Config --> Operator : Success : Configuration updated
+deactivate Config
+
+Operator -> System : Restart system
+activate System
+
+System -> Config : loadConfig()
+activate Config
+
+Config -> Binder : provide component mappings
+activate Binder
+
+Binder -> Interface : resolve interface type
+activate Interface
+Interface -> Implementation : bind concrete implementation
+activate Implementation
+Implementation --> Interface : implementation ready
+deactivate Implementation
+Interface --> Binder : binding complete
+deactivate Interface
+
+deactivate Config
+
+Binder --> System : all components bound
+deactivate Binder
+deactivate Config
+
+System --> Operator : System initialized with updated configuration
+deactivate System
+deactivate Operator
+
+note right of Binder
+  Binding occurs during system startup.
+  Each component interface (e.g., persistence, Id service, external provider)
+  is dynamically bound to its configured implementation.
+  The configuration file defines which implementations to load.
+  Changes require restarting the system for the new bindings to apply.
+end note
+@end

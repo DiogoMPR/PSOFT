@@ -70,7 +70,7 @@
 
 ## 7. Runtime Configurability
 - **Element Statement**: The system must allow runtime reconfiguration (persistence, APIs, ID generator).
-- **Stimulus**: Admin switches SQL to MongoDB at runtime.
+- **Stimulus**: Admin switches from Redis+SQL to Redis+MongoDB at runtime.
 - **Stimulus Source**: Administrator.
 - **Environment**: Production.
 - **Artifact**: Dynamic configuration.

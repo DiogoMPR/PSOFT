@@ -1,0 +1,44 @@
+@startuml
+title "ID Generation Flow in Domain Layer"
+
+actor "Entity Creator" as Creator
+participant "EntityFactory" as Factory
+participant "IdGenerationService" as IdService
+participant "IdGenerationServiceImpl" as Service
+participant "IIdGenerationStrategy" as Strategy
+participant "IdGenerationStrategyImpl" as StrategyImpl
+
+activate Creator
+
+Creator -> Factory : create(Object)
+activate Factory
+
+Factory -> IdService : generateId(Object)
+activate IdService
+
+IdService -> Service : delegate generateId(Object)
+activate Service
+
+Service -> Strategy : generate()
+activate Strategy
+
+Strategy -> StrategyImpl : delegate generate()
+activate StrategyImpl
+
+StrategyImpl --> Strategy : generated Id
+deactivate StrategyImpl
+
+Strategy --> Service : generated Id
+deactivate Strategy
+
+Service --> IdService : generated Id
+deactivate Service
+
+IdService --> Factory : generated Id
+deactivate IdService
+
+Factory --> Creator : Object(Id)
+deactivate Factory
+deactivate Creator
+
+@enduml
