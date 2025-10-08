@@ -1,0 +1,39 @@
+### 6.2 Class Diagram
+
+```plantuml
+@startuml
+title External API Interoperability - Generic Class Diagram
+
+interface IExternalAPI {
+  + methods
+}
+
+class GoogleBooksAdapter implements IExternalAPI {
+  + methods
+}
+
+class ISBNdbAdapter implements IExternalAPI {
+  + methods
+}
+
+class APINinjasAdapter implements IExternalAPI {
+  + methods
+}
+
+class ExternalAPIFactory {
+  - envConfig: Map<String, String>
+  + createAdapter(): IExternalAPI
+}
+
+class ExternalAPIService {
+  - externalAPI: IExternalAPI
+  + ExternalAPIService(factory: ExternalAPIFactory)
+  + fetchBookInfo(isbn: String): BookDTO
+}
+
+ExternalAPIFactory --> IExternalAPI : creates
+ExternalAPIService --> IExternalAPI : uses
+
+
+
+@enduml

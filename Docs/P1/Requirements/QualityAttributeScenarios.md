@@ -101,18 +101,7 @@
 
 ---
 
-## 10. Replaceability
-- **Element Statement**: The system must allow replacing components with alternatives (DB, APIs, ID generation).
-- **Stimulus**: Admin switches from ISBNdb to Google Books API.
-- **Stimulus Source**: Administrator.
-- **Environment**: Production.
-- **Artifact**: API Gateway, persistence connectors.
-- **Response**: The system continues functioning with the new component.
-- **Response Measure**: Switch completed ≤ 30 seconds.
-
----
-
-## 11. Pipeline Execution Time
+## 10. Pipeline Execution Time
 - **Element Statement**: The CI/CD pipeline must finish execution within acceptable limits.
 - **Stimulus**: A developer pushes a large feature branch.
 - **Stimulus Source**: Developer.
@@ -123,7 +112,7 @@
 
 ---
 
-## 12. API Response
+## 11. API Response
 - **Element Statement**: The system must provide timely responses when querying external APIs.
 - **Stimulus**: A book lookup by ISBN is requested.
 - **Stimulus Source**: User.
@@ -134,7 +123,7 @@
 
 ---
 
-## 13. ID Generation Performance
+## 12. ID Generation Performance
 - **Element Statement**: ID generation must perform efficiently at scale.
 - **Stimulus**: Thousands of records are created simultaneously.
 - **Stimulus Source**: System.
@@ -145,7 +134,7 @@
 
 ---
 
-## 14. Configuration Recognition
+## 13. Configuration Recognition
 - **Element Statement**: Admins and developers must easily recognize valid configuration options.
 - **Stimulus**: An admin checks runtime configuration (DB, API, ID generator).
 - **Stimulus Source**: Administrator.
@@ -156,7 +145,7 @@
 
 ---
 
-## 15. Runtime Change
+## 14. Runtime Change
 - **Element Statement**: The system must support live changes in configuration without downtime.
 - **Stimulus**: Admin switches persistence model at runtime.
 - **Stimulus Source**: Administrator.
@@ -167,7 +156,7 @@
 
 ---
 
-## 16. Secure Access
+## 15. Secure Access
 - **Element Statement**: Only authorized users must access or modify CI/CD pipeline operations.
 - **Stimulus**: User attempts to access Jenkins pipeline.
 - **Stimulus Source**: Authorized or unauthorized user.
@@ -178,7 +167,7 @@
 
 ---
 
-## 17. Persistence Interoperability
+## 16. Persistence Interoperability
 - **Element Statement**: The system must support multiple persistence models (SQL+Redis, MongoDB+Redis).
 - **Stimulus**: Admin switches to MongoDB+Redis.
 - **Stimulus Source**: Administrator.
@@ -189,7 +178,7 @@
 
 ---
 
-## 18. External API Interoperability
+## 17. External API Interoperability
 - **Element Statement**: The system must interoperate with multiple external APIs of similar type.
 - **Stimulus**: A new external API is integrated.
 - **Stimulus Source**: Developer.

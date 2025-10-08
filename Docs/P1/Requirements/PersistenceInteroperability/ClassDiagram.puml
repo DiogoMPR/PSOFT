@@ -1,0 +1,102 @@
+@startuml
+title Persistence Interoperability – Clean Architecture + Composite Pattern
+
+package "Presentation Layer" {
+  class Controller {
+    - service: ApplicationService
+    + handleRequest(request)
+    + getResponse()
+  }
+
+}
+
+package "Application Layer" {
+  class ApplicationService {
+    - domainService: DomainService
+    + executeUseCase(input)
+    + getEntity(id)
+  }
+
+}
+
+package "Domain Layer" {
+  class DomainEntity {
+    - id
+    - attributes...
+  }
+
+  class DomainService {
+    - repository: IRepository
+    + performOperation(entity: DomainEntity)
+    + getData(id)
+  }
+
+}
+
+package "Adapters Layer" {
+  class SQLRepository implements IRepository {
+    + save(entity)
+    + findById(id)
+    + findAll()
+    + delete(id)
+    <<SQL Adapter>>
+  }
+
+  class MongoRepository implements IRepository {
+    + save(entity)
+    + findById(id)
+    + findAll()
+    + delete(id)
+    <<MongoDB Adapter>>
+  }
+
+  class RedisRepository implements IRepository {
+    + save(entity)
+    + findById(id)
+    + findAll()
+    + delete(id)
+    <<Redis Cache Adapter>>
+  }
+
+  class CompositeRepository implements IRepository {
+    - repositories: List<IRepository>
+    + add(repo: IRepository)
+    + save(entity)
+    + findById(id)
+    + findAll()
+    + delete(id)
+    <<Composite Adapter>>
+  }
+
+  SQLRepository ..|> IRepository
+  MongoRepository ..|> IRepository
+  RedisRepository ..|> IRepository
+  CompositeRepository ..|> IRepository
+  CompositeRepository o-- IRepository
+}
+
+package "Configuration Layer" {
+  class RepositoryFactory {
+    + createRepository(): IRepository
+    - envConfig: Environment
+  }
+
+  RepositoryFactory --> CompositeRepository : builds composite
+  RepositoryFactory --> SQLRepository
+  RepositoryFactory --> MongoRepository
+  RepositoryFactory --> RedisRepository
+}
+
+Controller --> ApplicationService
+ApplicationService --> DomainService
+DomainService --> IRepository
+RepositoryFactory --> IRepository : returns implementation
+
+note bottom of RepositoryFactory
+  RepositoryFactory reads .env variables to determine persistence setup:
+   - SQL + Redis
+   - MongoDB + Redis
+  It constructs and injects the proper CompositeRepository instance.
+end note
+
+@enduml
