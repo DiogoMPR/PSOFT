@@ -7,7 +7,6 @@ participant "<<ServiceImpl>>\nBookServiceImpl" as ServiceImpl
 participant "<<Repository>>\nIBookRepository" as IRepo
 participant "<<RepositoryImpl>>\nBookRepositoryImpl" as RepoImpl
 participant "<<Mapper>>\nBookViewMapper" as Mapper
-database "H2 Database" as DB
 
 -> Ctrl : GET /api/book/top5
 activate Ctrl
@@ -24,11 +23,9 @@ activate IRepo
 IRepo -> RepoImpl : findTop5BooksLent(oneYearAgo, pageableRules)
 activate RepoImpl
 
-RepoImpl -> DB : Execute query to get Top 5 books lent within the last year
-activate DB
+RepoImpl -> : Execute query to get Top 5 books lent within the last year
 
-DB --> RepoImpl : Page<BookCountDTO>
-deactivate DB
+RepoImpl <-- : Page<BookCountDTO>
 
 RepoImpl --> IRepo : Page<BookCountDTO>
 deactivate RepoImpl

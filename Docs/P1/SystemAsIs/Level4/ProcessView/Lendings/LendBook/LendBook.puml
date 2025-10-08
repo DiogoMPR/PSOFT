@@ -12,7 +12,6 @@ participant "<<Repository>>\nIReaderRepository" as IReaderRepo
 participant "<<RepositoryImpl>>\nReaderRepositoryImpl" as ReaderRepo
 participant "<<Mapper>>\nLendingViewMapper" as Mapper
 participant "<<Domain>>\nLending" as Lending
-database "H2 Database" as DB
 
 -> Ctrl : POST /lendings [data]
 activate Ctrl
@@ -27,10 +26,8 @@ ServiceImpl -> ILendRepo : listOutstandingByReaderNumber(data.readerNumber)
 activate ILendRepo
 ILendRepo -> LendRepo : listOutstandingByReaderNumber(data.readerNumber)
 activate LendRepo
-LendRepo -> DB : SELECT * FROM lending\nWHERE reader_number = ?\nAND returned = false
-activate DB
-DB --> LendRepo : Iterable<Lending>
-deactivate DB
+LendRepo -> : SELECT * FROM lending\nWHERE reader_number = ?\nAND returned = false
+LendRepo <-- : Iterable<Lending>
 LendRepo --> ILendRepo : Iterable<Lending>
 deactivate LendRepo
 ILendRepo --> ServiceImpl : Iterable<Lending>
@@ -40,10 +37,8 @@ ServiceImpl -> IBookRepo : findByIsbn(data.isbn)
 activate IBookRepo
 IBookRepo -> BookRepo : findByIsbn(data.isbn)
 activate BookRepo
-BookRepo -> DB : SELECT * FROM book WHERE isbn = ?
-activate DB
-DB --> BookRepo : Book
-deactivate DB
+BookRepo -> : SELECT * FROM book WHERE isbn = ?
+BookRepo <-- : Book
 BookRepo --> IBookRepo : Book
 deactivate BookRepo
 IBookRepo --> ServiceImpl : Book
@@ -53,10 +48,8 @@ ServiceImpl -> IReaderRepo : findByReaderNumber(data.readerNumber)
 activate IReaderRepo
 IReaderRepo -> ReaderRepo : findByReaderNumber(data.readerNumber)
 activate ReaderRepo
-ReaderRepo -> DB : SELECT * FROM reader WHERE reader_number = ?
-activate DB
-DB --> ReaderRepo : Reader
-deactivate DB
+ReaderRepo -> : SELECT * FROM reader WHERE reader_number = ?
+ReaderRepo <-- : Reader
 ReaderRepo --> IReaderRepo : Reader
 deactivate ReaderRepo
 IReaderRepo --> ServiceImpl : Reader
@@ -66,10 +59,8 @@ ServiceImpl -> ILendRepo : getCountFromCurrentYear()
 activate ILendRepo
 ILendRepo -> LendRepo : getCountFromCurrentYear()
 activate LendRepo
-LendRepo -> DB : SELECT COUNT(*) FROM lending\nWHERE YEAR(lending_date) = YEAR(CURRENT_DATE)
-activate DB
-DB --> LendRepo : seq
-deactivate DB
+LendRepo -> : SELECT COUNT(*) FROM lending\nWHERE YEAR(lending_date) = YEAR(CURRENT_DATE)
+LendRepo <-- : seq
 LendRepo --> ILendRepo : seq
 deactivate LendRepo
 ILendRepo --> ServiceImpl : seq
@@ -84,10 +75,8 @@ ServiceImpl -> ILendRepo : save(Lending)
 activate ILendRepo
 ILendRepo -> LendRepo : save(Lending)
 activate LendRepo
-LendRepo -> DB : INSERT INTO lending (...)
-activate DB
-DB --> LendRepo : saved Lending
-deactivate DB
+LendRepo -> : INSERT INTO lending (...)
+LendRepo <-- : saved Lending
 LendRepo --> ILendRepo : saved Lending
 deactivate LendRepo
 ILendRepo --> ServiceImpl : saved Lending

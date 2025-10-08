@@ -6,7 +6,6 @@ title "To Know an Author's Co-Authors"
 actor "Reader" as L
 participant "REST API" as API
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,10 +15,8 @@ activate L
         API -> BE : getAuthorWithCoAuthors(authorNumber)
         activate BE
 
-            BE -> DB : SELECT * FROM author a \nJOIN book_author ba ON a.id = ba.author_id \nWHERE ba.book_id IN (SELECT book_id FROM book_author WHERE author_id = ?)
-            activate DB
-            DB --> BE : List<Author>
-            deactivate DB
+            BE -> : SELECT * FROM author a \nJOIN book_author ba ON a.id = ba.author_id \nWHERE ba.book_id IN (SELECT book_id FROM book_author WHERE author_id = ?)
+            BE <--: List<Author>
 
         BE --> API : List<Author>
         deactivate BE

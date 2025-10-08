@@ -6,7 +6,6 @@ title "To Get the Top 5 Readers"
 actor "Librarian" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,11 +15,9 @@ activate L
         SYSTEM -> BE : getTop()
         activate BE
 
-            BE -> DB : findTopReaders()
-            activate DB
+            BE -> : findTopReaders()
 
-                DB --> BE : List<Reader>
-            deactivate DB
+            BE <-- : List<Reader>
 
             BE --> SYSTEM : List<Reader>
         deactivate BE

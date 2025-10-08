@@ -7,7 +7,6 @@ participant "<<ServiceImpl>>\nLendingServiceImpl" as ServiceImpl
 participant "<<Repository>>\nILendingRepository" as IRepo
 participant "<<RepositoryImpl>>\nLendingRepositoryImpl" as RepoImpl
 participant "<<Mapper>>\nLendingViewMapper" as Mapper
-database "H2 Database" as DB
 
 -> Ctrl : GET /api/lending/avgDuration
 activate Ctrl
@@ -24,10 +23,8 @@ activate IRepo
 IRepo -> RepoImpl : getAverageDuration()
 activate RepoImpl
 
-RepoImpl -> DB : SELECT AVG(DATEDIFF(return_date, lending_date)) FROM lending
-activate DB
-DB --> RepoImpl : Double (raw avg duration)
-deactivate DB
+RepoImpl -> : SELECT AVG(DATEDIFF(return_date, lending_date)) FROM lending
+RepoImpl <-- : Double (raw avg duration)
 
 RepoImpl --> IRepo : Double
 deactivate RepoImpl

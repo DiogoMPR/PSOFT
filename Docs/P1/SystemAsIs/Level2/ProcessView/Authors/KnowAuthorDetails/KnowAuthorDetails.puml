@@ -6,7 +6,6 @@ title "To Know an Author's Details"
 actor "Librarian or Reader" as L
 participant "REST API" as API
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,10 +15,8 @@ activate L
         API -> BE : findByAuthorNumber(authorNumber)
         activate BE
 
-            BE -> DB : SELECT * FROM author WHERE author_number = ?
-            activate DB
-            DB --> BE : Author
-            deactivate DB
+            BE -> : SELECT * FROM author WHERE author_number = ?
+            BE <-- : Author
 
         BE --> API : Author
         deactivate BE

@@ -7,7 +7,6 @@ participant "<<ServiceImpl>>\nBookServiceImpl" as ServiceImpl
 participant "<<Repository>>\nIBookRepository" as IRepo
 participant "<<RepositoryImpl>>\nBookRepositoryImpl" as RepoImpl
 participant "<<Mapper>>\nBookViewMapper" as Mapper
-database "H2 Database" as DB
 
 -> Ctrl : GET /api/book?title=&genre=&authorName=
 activate Ctrl
@@ -24,10 +23,8 @@ activate IRepo
 IRepo -> RepoImpl : findByTitle(title)
 activate RepoImpl
 
-RepoImpl -> DB : SELECT * FROM book WHERE title LIKE %title%
-activate DB
-DB --> RepoImpl : List<Book>
-deactivate DB
+RepoImpl -> : SELECT * FROM book WHERE title LIKE %title%
+RepoImpl <-- : List<Book>
 
 RepoImpl --> IRepo : List<Book>
 deactivate RepoImpl

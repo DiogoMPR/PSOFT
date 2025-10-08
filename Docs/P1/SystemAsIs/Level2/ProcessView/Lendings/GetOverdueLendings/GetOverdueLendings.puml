@@ -6,7 +6,6 @@ title "To Get the Overdue Lendings"
 actor "Librarian" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,11 +15,9 @@ activate L
         SYSTEM -> BE : getOverdueLendings()
         activate BE
 
-            BE -> DB : getOverdue()
-            activate DB
+            BE -> : getOverdue()
 
-                DB --> BE : List<Lending>
-            deactivate DB
+            BE -->  : List<Lending>
 
             BE --> SYSTEM : List<Lending>
         deactivate BE

@@ -12,7 +12,6 @@ participant "<<Repository>>\nIGenreRepository" as IGenreRepo
 participant "<<RepositoryImpl>>\nGenreRepositoryImpl" as GenreRepo
 participant "<<Mapper>>\nBookViewMapper" as Mapper
 participant "<<Domain>>\nBook" as Book
-database "H2 Database" as DB
 
 -> Ctrl : PATCH /api/book/{isbn} [data]
 activate Ctrl
@@ -27,10 +26,8 @@ ServiceImpl -> IBookRepo : findByIsbn(isbn)
 activate IBookRepo
 IBookRepo -> BookRepo : findByIsbn(isbn)
 activate BookRepo
-BookRepo -> DB : SELECT * FROM book WHERE isbn = ?
-activate DB
-DB --> BookRepo : Book
-deactivate DB
+BookRepo -> : SELECT * FROM book WHERE isbn = ?
+BookRepo <-- : Book
 BookRepo --> IBookRepo : Book
 deactivate BookRepo
 IBookRepo --> ServiceImpl : Book
@@ -40,10 +37,8 @@ ServiceImpl -> IAuthorRepo : findByAuthorNumber(authorNumber)
 activate IAuthorRepo
 IAuthorRepo -> AuthorRepo : findByAuthorNumber(authorNumber)
 activate AuthorRepo
-AuthorRepo -> DB : SELECT * FROM author WHERE author_number = ?
-activate DB
-DB --> AuthorRepo : Author
-deactivate DB
+AuthorRepo ->  : SELECT * FROM author WHERE author_number = ?
+AuthorRepo <-- : Author
 AuthorRepo --> IAuthorRepo : Author
 deactivate AuthorRepo
 IAuthorRepo --> ServiceImpl : Author
@@ -53,10 +48,8 @@ ServiceImpl -> IGenreRepo : findByString(genre)
 activate IGenreRepo
 IGenreRepo -> GenreRepo : findByString(genre)
 activate GenreRepo
-GenreRepo -> DB : SELECT * FROM genre WHERE name = ?
-activate DB
-DB --> GenreRepo : Genre
-deactivate DB
+GenreRepo -> : SELECT * FROM genre WHERE name = ?
+GenreRepo <-- : Genre
 GenreRepo --> IGenreRepo : Genre
 deactivate GenreRepo
 IGenreRepo --> ServiceImpl : Genre
@@ -71,10 +64,8 @@ ServiceImpl -> IBookRepo : save(Book)
 activate IBookRepo
 IBookRepo -> BookRepo : save(Book)
 activate BookRepo
-BookRepo -> DB : UPDATE book SET title=?, author_id=?, genre_id=?, ... WHERE isbn = ?
-activate DB
-DB --> BookRepo : saved Book
-deactivate DB
+BookRepo -> : UPDATE book SET title=?, author_id=?, genre_id=?, ... WHERE isbn = ?
+BookRepo <-- : saved Book
 BookRepo --> IBookRepo : saved Book
 deactivate BookRepo
 IBookRepo --> ServiceImpl : saved Book

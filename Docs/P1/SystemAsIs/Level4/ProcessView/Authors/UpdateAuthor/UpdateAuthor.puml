@@ -7,7 +7,6 @@ participant "<<Repository>>\nAuthorRepository" as Repo
 participant "<<Service>>\nFileStorageService" as FileStore
 participant "<<Mapper>>\nAuthorViewMapper" as Mapper
 participant "<<Domain>>\nAuthor" as Author
-database "H2 Database" as DB
 
 -> Ctrl : PATCH /api/author/{authorNumber} [data]
 activate Ctrl
@@ -20,10 +19,8 @@ activate Service
 Service -> Repo : findByAuthorNumber(authorNumber)
 activate Repo
 
-Repo -> DB : SELECT * FROM author WHERE author_number = {authorNumber}
-activate DB
-DB --> Repo : Author
-deactivate DB
+Repo -> : SELECT * FROM author WHERE author_number = {authorNumber}
+Repo <-- : Author
 
 Repo --> Service : Author
 deactivate Repo
@@ -36,10 +33,8 @@ deactivate Author
 Service -> Repo : save(author)
 activate Repo
 
-Repo -> DB : UPDATE author SET ... WHERE author_number = {authorNumber}
-activate DB
-DB --> Repo : saved Author
-deactivate DB
+Repo -> : UPDATE author SET ... WHERE author_number = {authorNumber}
+Repo <-- : saved Author
 
 Repo --> Service : saved Author
 deactivate Repo

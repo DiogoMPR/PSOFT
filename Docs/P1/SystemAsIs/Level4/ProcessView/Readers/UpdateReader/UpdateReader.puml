@@ -13,7 +13,6 @@ participant "<<Repository>>\nIUserRepository" as IUserRepo
 participant "<<RepositoryImpl>>\nUserRepositoryImpl" as UserRepo
 participant "ReaderDetails" as ReaderDetails
 participant "<<Mapper>>\nReaderViewMapper" as Mapper
-database "H2 Database" as DB
 
 -> Ctrl : PATCH /api/readers [data]
 activate Ctrl
@@ -26,10 +25,8 @@ UserServiceImpl -> IUserRepo : findAuthenticatedUser()
 activate IUserRepo
 IUserRepo -> UserRepo : findAuthenticatedUser()
 activate UserRepo
-UserRepo -> DB : SELECT * FROM users WHERE token = ?
-activate DB
-DB --> UserRepo : User
-deactivate DB
+UserRepo -> : SELECT * FROM users WHERE token = ?
+UserRepo <--: User
 UserRepo --> IUserRepo : User
 deactivate UserRepo
 IUserRepo --> UserServiceImpl : User
@@ -48,10 +45,8 @@ ReaderServiceImpl -> IReaderRepo : findByUserId(userId)
 activate IReaderRepo
 IReaderRepo -> ReaderRepo : findByUserId(userId)
 activate ReaderRepo
-ReaderRepo -> DB : SELECT * FROM readers WHERE user_id = ?
-activate DB
-DB --> ReaderRepo : ReaderDetails
-deactivate DB
+ReaderRepo ->: SELECT * FROM readers WHERE user_id = ?
+ReaderRepo <-- : ReaderDetails
 ReaderRepo --> IReaderRepo : ReaderDetails
 deactivate ReaderRepo
 IReaderRepo --> ReaderServiceImpl : ReaderDetails
@@ -66,10 +61,8 @@ ReaderServiceImpl -> IUserRepo : save(reader)
 activate IUserRepo
 IUserRepo -> UserRepo : save(reader)
 activate UserRepo
-UserRepo -> DB : UPDATE users SET ... WHERE id = ?
-activate DB
-DB --> UserRepo : updated Reader
-deactivate DB
+UserRepo -> : UPDATE users SET ... WHERE id = ?
+UserRepo <-- : updated Reader
 UserRepo --> IUserRepo : saved Reader
 deactivate UserRepo
 IUserRepo --> ReaderServiceImpl : saved Reader
@@ -79,10 +72,8 @@ ReaderServiceImpl -> IReaderRepo : save(readerDetails)
 activate IReaderRepo
 IReaderRepo -> ReaderRepo : save(readerDetails)
 activate ReaderRepo
-ReaderRepo -> DB : UPDATE readers SET ... WHERE id = ?
-activate DB
-DB --> ReaderRepo : saved ReaderDetails
-deactivate DB
+ReaderRepo -> : UPDATE readers SET ... WHERE id = ?
+ReaderRepo <-- : saved ReaderDetails
 ReaderRepo --> IReaderRepo : saved ReaderDetails
 deactivate ReaderRepo
 IReaderRepo --> ReaderServiceImpl : saved ReaderDetails

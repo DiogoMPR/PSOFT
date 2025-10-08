@@ -6,7 +6,6 @@ title "To Get Top 5 Authors"
 actor "Client" as L
 participant "REST API" as API
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,10 +15,8 @@ activate L
         API -> BE : getTop5Authors()
         activate BE
 
-            BE -> DB : SELECT ...
-            activate DB
-            DB --> BE : List<Author>
-            deactivate DB
+            BE -> : SELECT ...
+            BE <-- : List<Author>
 
         BE --> API : List<Author>
         deactivate BE

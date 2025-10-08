@@ -6,7 +6,6 @@ title "To Get Book Suggestions"
 actor "Reader" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,10 +15,10 @@ activate L
         SYSTEM -> BE : getBooksSuggestions(readerNumber)
         activate BE
 
-            BE -> DB : getInterestList(readerNumber)
+            BE -> : getInterestList(readerNumber)
             activate DB
 
-                DB --> BE : List<Book>
+            BE <-- : List<Book>
             deactivate DB
 
             BE --> SYSTEM : List<Book>

@@ -6,7 +6,6 @@ title "To Update a Book's Data"
 actor "Librarian" as L
 participant "REST API" as API
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,11 +15,9 @@ activate L
         API -> BE : updateBook(isbn, request)
         activate BE
 
-            BE -> DB : UPDATE Book SET title=?, genre=?, authorNumber=?, photo=? WHERE isbn=?
-            activate DB
+            BE -> : UPDATE Book SET title=?, genre=?, authorNumber=?, photo=? WHERE isbn=?
 
-                DB --> BE : Updated Book
-            deactivate DB
+            BE <-- : Updated Book
 
         BE --> API : Updated Book
         deactivate BE

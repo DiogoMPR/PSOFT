@@ -7,7 +7,6 @@ participant "<<ServiceImpl>>\nBookServiceImpl" as ServiceImpl
 participant "<<Repository>>\nIBookRepository" as IRepo
 participant "<<RepositoryImpl>>\nBookRepositoryImpl" as RepoImpl
 participant "<<Mapper>>\nBookViewMapper" as Mapper
-database "H2 Database" as DB
 
 -> Ctrl : GET /api/book/{genre}
 activate Ctrl
@@ -24,10 +23,8 @@ activate IRepo
 IRepo -> RepoImpl : findByGenre(genre)
 activate RepoImpl
 
-RepoImpl -> DB : SELECT * FROM book WHERE genre = {genre}
-activate DB
-DB --> RepoImpl : List<Book>
-deactivate DB
+RepoImpl -> : SELECT * FROM book WHERE genre = {genre}
+RepoImpl <-- : List<Book>
 
 RepoImpl --> IRepo : List<Book>
 deactivate RepoImpl

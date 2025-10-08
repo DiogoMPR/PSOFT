@@ -15,7 +15,6 @@ participant "<<ServiceImpl>>\nUserServiceImpl" as UserServiceImpl
 participant "<<Mapper>>\nLendingViewMapper" as Mapper
 participant "<<Domain>>\nLending" as Lending
 participant "<<Domain>>\nFine" as Fine
-database "H2 Database" as DB
 
 -> Ctrl : PATCH /{year}/{seq} [data]
 activate Ctrl
@@ -28,10 +27,8 @@ ServiceImpl -> ILendRepo : findByLendingNumber(data.lendingNumber)
 activate ILendRepo
 ILendRepo -> LendRepo : findByLendingNumber(data.lendingNumber)
 activate LendRepo
-LendRepo -> DB : SELECT * FROM lending WHERE lending_number = ?
-activate DB
-DB --> LendRepo : Lending
-deactivate DB
+LendRepo -> : SELECT * FROM lending WHERE lending_number = ?
+LendRepo <-- : Lending
 LendRepo --> ILendRepo : Lending
 deactivate LendRepo
 ILendRepo --> ServiceImpl : Lending
@@ -68,10 +65,8 @@ ServiceImpl -> ILendRepo : findByLendingNumber(lendingNumber)
 activate ILendRepo
 ILendRepo -> LendRepo : findByLendingNumber(lendingNumber)
 activate LendRepo
-LendRepo -> DB : SELECT * FROM lending WHERE lending_number = ?
-activate DB
-DB --> LendRepo : Lending
-deactivate DB
+LendRepo -> : SELECT * FROM lending WHERE lending_number = ?
+LendRepo <-- : Lending
 LendRepo --> ILendRepo : Lending
 deactivate LendRepo
 ILendRepo --> ServiceImpl : Lending
@@ -92,10 +87,8 @@ alt Lending.daysDelayed > 0
     activate IFineRepo
     IFineRepo -> FineRepo : save(Fine)
     activate FineRepo
-    FineRepo -> DB : INSERT INTO fine (...)
-    activate DB
-    DB --> FineRepo : saved Fine
-    deactivate DB
+    FineRepo -> : INSERT INTO fine (...)
+    FineRepo <-- : saved Fine
     FineRepo --> IFineRepo : saved Fine
     deactivate FineRepo
     IFineRepo --> ServiceImpl : saved Fine
@@ -106,10 +99,8 @@ ServiceImpl -> ILendRepo : save(updated Lending)
 activate ILendRepo
 ILendRepo -> LendRepo : save(updated Lending)
 activate LendRepo
-LendRepo -> DB : UPDATE lending SET returned = true, commentary = ?
-activate DB
-DB --> LendRepo : saved Lending
-deactivate DB
+LendRepo -> : UPDATE lending SET returned = true, commentary = ?
+LendRepo <-- : saved Lending
 LendRepo --> ILendRepo : saved Lending
 deactivate LendRepo
 ILendRepo --> ServiceImpl : saved Lending

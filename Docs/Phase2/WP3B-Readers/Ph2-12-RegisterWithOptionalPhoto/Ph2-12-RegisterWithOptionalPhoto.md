@@ -41,7 +41,7 @@ As anonymous I want to register as a reader with an optional photo, and optional
 ![SD](SD.svg)
 ### 3.2. Class Diagram (CD)
 
-![CD](../WP3B-Readers-CD.svg)
+![CD](../../../P1/SystemAsIs/Level4/ProcessView/Readers/ClassDiagram.svg/WP3B-Readers-CD.svg)
 
 ## 4. Tests
 ## 5. Observations

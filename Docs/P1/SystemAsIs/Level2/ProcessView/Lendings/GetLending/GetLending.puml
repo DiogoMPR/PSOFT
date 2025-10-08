@@ -6,7 +6,6 @@ title "To Get a Lending"
 actor "User" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,11 +15,9 @@ activate L
         SYSTEM -> BE : findByLendingNumber(year, lendingNumber)
         activate BE
 
-            BE -> DB : findByLendingNumber(lendingNumber)
-            activate DB
+            BE -> : findByLendingNumber(lendingNumber)
 
-                DB --> BE : Lending
-            deactivate DB
+            BE <-- : Lending
 
             BE --> SYSTEM : Lending
         deactivate BE

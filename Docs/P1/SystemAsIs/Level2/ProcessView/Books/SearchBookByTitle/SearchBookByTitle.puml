@@ -6,7 +6,6 @@ title "To Search Books by Title"
 actor "Librarian" as L
 participant "REST API" as API
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,11 +15,9 @@ activate L
         API -> BE : findBooksByTitle(title)
         activate BE
 
-            BE -> DB : SELECT * FROM Book WHERE title LIKE %title%
-            activate DB
+            BE -> : SELECT * FROM Book WHERE title LIKE %title%
 
-                DB --> BE : List<Book>
-            deactivate DB
+            BE <-- : List<Book>
 
         BE --> API : List<Book>
         deactivate BE

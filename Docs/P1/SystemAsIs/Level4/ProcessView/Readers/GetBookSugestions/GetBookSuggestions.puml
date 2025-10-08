@@ -16,7 +16,6 @@ participant "<<RepositoryImpl>>\nBookRepositoryImpl" as BookRepo
 participant "<<Mapper>>\nBookViewMapper" as Mapper
 participant "<<Domain>>\nReaderDetails" as Reader
 participant "<<Domain>>\nBook" as Book
-database "H2 Database" as DB
 
 -> Ctrl : GET /api/books/suggestions
 activate Ctrl
@@ -38,10 +37,8 @@ ReaderServiceImpl -> IReaderRepo : findByUsername(username)
 activate IReaderRepo
 IReaderRepo -> ReaderRepo : findByUsername(username)
 activate ReaderRepo
-ReaderRepo -> DB : SELECT * FROM reader WHERE username = ?
-activate DB
-DB --> ReaderRepo : ReaderDetails
-deactivate DB
+ReaderRepo -> : SELECT * FROM reader WHERE username = ?
+ReaderRepo <-- : ReaderDetails
 ReaderRepo --> IReaderRepo : ReaderDetails
 deactivate ReaderRepo
 IReaderRepo --> ReaderServiceImpl : ReaderDetails
@@ -60,10 +57,8 @@ BookServiceImpl -> IReaderRepo : findByReaderNumber(readerNumber)
 activate IReaderRepo
 IReaderRepo -> ReaderRepo : findByReaderNumber(readerNumber)
 activate ReaderRepo
-ReaderRepo -> DB : SELECT * FROM reader WHERE reader_number = ?
-activate DB
-DB --> ReaderRepo : ReaderDetails
-deactivate DB
+ReaderRepo -> : SELECT * FROM reader WHERE reader_number = ?
+ReaderRepo <-- : ReaderDetails
 ReaderRepo --> IReaderRepo : ReaderDetails
 deactivate ReaderRepo
 IReaderRepo --> BookServiceImpl : ReaderDetails
@@ -79,10 +74,8 @@ loop for each Genre in interestList
     activate IBookRepo
     IBookRepo -> BookRepo : findByGenre(genre)
     activate BookRepo
-    BookRepo -> DB : SELECT * FROM book WHERE genre = ?
-    activate DB
-    DB --> BookRepo : List<Book>
-    deactivate DB
+    BookRepo -> : SELECT * FROM book WHERE genre = ?
+    BookRepo <--: List<Book>
     BookRepo --> IBookRepo : List<Book>
     deactivate BookRepo
     IBookRepo --> BookServiceImpl : List<Book>

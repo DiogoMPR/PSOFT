@@ -7,9 +7,6 @@ participant "<<ServiceImpl>>\nGenreServiceImpl" as ServiceImpl
 participant "<<Repository>>\nIGenreRepository" as IGenreRepo
 participant "<<RepositoryImpl>>\nGenreRepositoryImpl" as GenreRepo
 participant "<<Mapper>>\nGenreViewMapper" as Mapper
-database "H2 Database" as DB
-
-
 
 -> Ctrl : GET /api/genres/average-lendings?month={month}&page={page}
 activate Ctrl
@@ -26,10 +23,8 @@ activate IGenreRepo
 IGenreRepo -> GenreRepo : getAverageLendings(month, page)
 activate GenreRepo
 
-GenreRepo -> DB : SELECT genre, AVG(lending_count)\nFROM lendings WHERE MONTH(date) = ?\nGROUP BY genre LIMIT ?
-activate DB
-DB --> GenreRepo : List<GenreAverageLendingsDTO>
-deactivate DB
+GenreRepo -> : SELECT genre, AVG(lending_count)\nFROM lendings WHERE MONTH(date) = ?\nGROUP BY genre LIMIT ?
+GenreRepo <-- : List<GenreAverageLendingsDTO>
 
 GenreRepo --> IGenreRepo : List<GenreAverageLendingsDTO>
 deactivate GenreRepo
@@ -48,7 +43,7 @@ activate Mapper
 Mapper --> Ctrl : List<GenreAvgLendingsView>
 deactivate Mapper
 
-<-- CTRL: 200 OK ListResponse<GenreAvgLendingsView>
+<-- Ctrl: 200 OK ListResponse<GenreAvgLendingsView>
 
 deactivate Ctrl
 

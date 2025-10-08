@@ -6,7 +6,6 @@ title "To Return a Book"
 actor "Reader" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,11 +15,9 @@ activate L
         SYSTEM -> BE : setLendingReturned(year, lendingNumber)
         activate BE
 
-            BE -> DB : save(Lending)
-            activate DB
+            BE -> : save(Lending)
 
-                DB --> BE : Lending
-            deactivate DB
+            BE <-- : Lending
 
             BE --> SYSTEM : Lending
         deactivate BE

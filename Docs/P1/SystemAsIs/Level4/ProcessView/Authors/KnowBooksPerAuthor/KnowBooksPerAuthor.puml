@@ -7,7 +7,6 @@ participant "<<ServiceImpl>>\nAuthorServiceImpl" as ServiceImpl
 participant "<<Repository>>\nIAuthorRepository" as IAuthorRepo
 participant "<<Repository>>\nIBookRepository" as IBookRepo
 participant "<<Mapper>>\nBookViewMapper" as Mapper
-database "H2 Database" as DB
 
 -> Ctrl : GET /api/author/{authorNumber}/books
 activate Ctrl
@@ -21,10 +20,9 @@ activate ServiceImpl
 ServiceImpl -> IAuthorRepo : findByAuthorNumber(authorNumber)
 activate IAuthorRepo
 
-IAuthorRepo -> DB : SELECT * FROM author WHERE author_number = {authorNumber}
-activate DB
-DB --> IAuthorRepo : Author
-deactivate DB
+IAuthorRepo ->  : SELECT * FROM author WHERE author_number = {authorNumber}
+IAuthorRepo <-- : Author
+
 
 IAuthorRepo --> ServiceImpl : Author
 deactivate IAuthorRepo
@@ -44,10 +42,8 @@ activate ServiceImpl
 ServiceImpl -> IBookRepo : findBooksByAuthorNumber(authorNumber)
 activate IBookRepo
 
-IBookRepo -> DB : SELECT * FROM book WHERE author_number = {authorNumber}
-activate DB
-DB --> IBookRepo : List<Book>
-deactivate DB
+IBookRepo -> : SELECT * FROM book WHERE author_number = {authorNumber}
+ IBookRepo <-- : List<Book>
 
 IBookRepo --> ServiceImpl : List<Book>
 deactivate IBookRepo

@@ -6,7 +6,6 @@ title "To Get Book's Details"
 actor "Librarian" as L
 participant "REST API" as API
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,10 +15,8 @@ activate L
         API -> BE : findByIsbn(isbn)
         activate BE
 
-            BE -> DB : SELECT * FROM books WHERE isbn = {isbn}
-            activate DB
-                DB --> BE : Book
-            deactivate DB
+            BE -> : SELECT * FROM books WHERE isbn = {isbn}
+            BE <-- : Book
 
         BE --> API : Book
         deactivate BE

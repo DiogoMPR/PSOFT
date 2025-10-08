@@ -6,7 +6,6 @@ participant "<<Service>>\nIAuthorService" as IService
 participant "<<ServiceImpl>>\nAuthorServiceImpl" as ServiceImpl
 participant "<<Repository>>\nIAuthorRepository" as IRepo
 participant "<<Domain>>\nAuthor" as Author
-database "H2 Database" as DB
 
 -> Ctrl : POST /api/author [name, shortBio]
 activate Ctrl
@@ -25,10 +24,8 @@ activate Author
 Author --> IRepo : Author instance
 deactivate Author
 
-IRepo -> DB : INSERT INTO author (name, short_bio) VALUES (name, shortBio)
-activate DB
-DB --> IRepo : Saved Author (with generated ID)
-deactivate DB
+IRepo -> : INSERT INTO author (name, short_bio) VALUES (name, shortBio)
+IRepo <-- : Saved Author (with generated ID)
 
 IRepo --> ServiceImpl : Author
 deactivate IRepo

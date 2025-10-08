@@ -6,7 +6,6 @@ title "To Get the Top 5 Genres by Number of Books"
 actor "Librarian" as L
 participant "REST API" as API
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,11 +15,9 @@ activate L
         API -> BE : getTop5GenresByBookCount()
         activate BE
 
-            BE -> DB : SELECT genre, COUNT(*) FROM books GROUP BY genre ORDER BY COUNT(*) DESC LIMIT 5
-            activate DB
+            BE -> : SELECT genre, COUNT(*) FROM books GROUP BY genre ORDER BY COUNT(*) DESC LIMIT 5
 
-                DB --> BE : List<GenreBookCountDTO>
-            deactivate DB
+            BE <-- : List<GenreBookCountDTO>
 
         BE --> API : List<GenreBookCountDTO>
         deactivate BE

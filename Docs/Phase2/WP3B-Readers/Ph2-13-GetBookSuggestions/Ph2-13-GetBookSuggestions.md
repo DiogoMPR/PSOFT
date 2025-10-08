@@ -32,7 +32,7 @@ As Reader I want a list of book suggestions based on my interest list
 ![SD](SD.svg)
 ### 3.2. Class Diagram (CD)
 
-![CD](../WP3B-Readers-CD.svg)
+![CD](../../../P1/SystemAsIs/Level4/ProcessView/Readers/ClassDiagram.svg/WP3B-Readers-CD.svg)
 
 ## 4. Tests
 ## 5. Observations

@@ -6,7 +6,6 @@ title "To Register an Author"
 actor "Librarian" as L
 participant "REST API" as API
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,10 +15,8 @@ activate L
         API -> BE : createAuthor(data)
         activate BE
 
-            BE -> DB : INSERT INTO author(name, biography, nationality, birth_date) VALUES (...)
-            activate DB
-            DB --> BE : Author (with generated ID)
-            deactivate DB
+            BE ->  : INSERT INTO author(name, biography, nationality, birth_date) VALUES (...)
+            BE <-- : Author (with generated ID)
 
         BE --> API : Author
         deactivate BE

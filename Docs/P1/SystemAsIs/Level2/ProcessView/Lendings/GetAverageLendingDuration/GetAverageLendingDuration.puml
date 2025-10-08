@@ -6,7 +6,6 @@ title "To Get the Average Lending Duration"
 actor "Librarian" as L
 participant "REST API" as API
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,11 +15,9 @@ activate L
         API -> BE : getAverageDuration()
         activate BE
 
-            BE -> DB : SELECT AVG(duration) FROM lending
-            activate DB
+            BE -> : SELECT AVG(duration) FROM lending
 
-                DB --> BE : Average Duration
-            deactivate DB
+            BE <-- : Average Duration
 
         BE --> API : Average Duration
         deactivate BE

@@ -6,7 +6,6 @@ title "To Get Books By Genre"
 actor "Librarian" as L
 participant "REST API" as API
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,10 +15,9 @@ activate L
         API -> BE : findBooksByGenre(genre)
         activate BE
 
-            BE -> DB : SELECT * FROM books WHERE genre = {genre}
-            activate DB
-                DB --> BE : List<Book>
-            deactivate DB
+            BE -> : SELECT * FROM books WHERE genre = {genre}
+
+            BE <-- : List<Book>
 
         BE --> API : List<Book>
         deactivate BE

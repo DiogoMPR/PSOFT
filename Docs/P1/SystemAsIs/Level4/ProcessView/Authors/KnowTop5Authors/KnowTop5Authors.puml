@@ -6,7 +6,6 @@ participant "<<Service>>\nIAuthorService" as IService
 participant "<<ServiceImpl>>\nAuthorServiceImpl" as ServiceImpl
 participant "<<Repository>>\nIAuthorRepository" as IRepo
 participant "<<Mapper>>\nAuthorViewMapper" as Mapper
-database "H2 Database" as DB
 
 -> Ctrl : GET /api/author/top5
 activate Ctrl
@@ -20,11 +19,9 @@ activate ServiceImpl
 ServiceImpl -> IRepo : findTop5()
 activate IRepo
 
-IRepo -> DB : Execute query to retrieve Top 5 authors by lending count
-activate DB
+IRepo -> : Execute query to retrieve Top 5 authors by lending count
 
-DB --> IRepo : List<AuthorCountDTO>
-deactivate DB
+IRepo <-- : List<AuthorCountDTO>
 
 IRepo --> ServiceImpl : List<AuthorCountDTO>
 deactivate IRepo

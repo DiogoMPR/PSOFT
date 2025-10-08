@@ -6,7 +6,6 @@ title "To Get Average Lendings per Genre"
 actor "Librarian" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,11 +15,9 @@ activate L
         SYSTEM -> BE : getAverageLendings(genre)
         activate BE
 
-            BE -> DB : getAverageLendingsInMonth(genre)
-            activate DB
+            BE -> : getAverageLendingsInMonth(genre)
 
-                DB --> BE : List<GenreLendingsDTO>
-            deactivate DB
+            BE <-- : List<GenreLendingsDTO>
 
             BE --> SYSTEM : List<GenreLendingsDTO>
         deactivate BE

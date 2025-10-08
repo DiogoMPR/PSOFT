@@ -6,7 +6,6 @@ participant "<<Service>>\nIAuthorService" as IService
 participant "<<ServiceImpl>>\nAuthorServiceImpl" as ServiceImpl
 participant "<<Repository>>\nIAuthorRepository" as IRepo
 participant "<<RepositoryImpl>>\nAuthorRepositoryImpl" as RepoImpl
-database "H2 Database" as DB
 
 -> Ctrl : GET /api/author
 activate Ctrl
@@ -23,10 +22,8 @@ activate IRepo
 IRepo -> RepoImpl : findAll()
 activate RepoImpl
 
-RepoImpl -> DB : SELECT * FROM author
-activate DB
-DB --> RepoImpl : List<AuthorEntity>
-deactivate DB
+RepoImpl -> : SELECT * FROM author
+ RepoImpl <-- : List<AuthorEntity>
 
 RepoImpl --> IRepo : List<AuthorEntity>
 deactivate RepoImpl

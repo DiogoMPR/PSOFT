@@ -12,7 +12,6 @@ participant "<<RepositoryImpl>>\nUserRepositoryImpl" as UserRepo
 participant "<<Repository>>\nIReaderRepository" as IReaderRepo
 participant "<<RepositoryImpl>>\nReaderRepositoryImpl" as ReaderRepo
 participant "<<Mapper>>\nReaderViewMapper" as ReaderViewMapper
-database "H2 Database" as DB
 
 -> Ctrl : GET /api/readers?name={name}
 activate Ctrl
@@ -25,10 +24,8 @@ UserServiceImpl -> IUserRepo : findByNameLike(name)
 activate IUserRepo
 IUserRepo -> UserRepo : findByNameLike(name)
 activate UserRepo
-UserRepo -> DB : SELECT * FROM users WHERE name LIKE ?
-activate DB
-DB --> UserRepo : List<User>
-deactivate DB
+UserRepo -> : SELECT * FROM users WHERE name LIKE ?
+UserRepo <-- : List<User>
 UserRepo --> IUserRepo : List<User>
 deactivate UserRepo
 IUserRepo --> UserServiceImpl : List<User>
@@ -47,10 +44,8 @@ loop for each User in List<User>
     activate IReaderRepo
     IReaderRepo -> ReaderRepo : findByUsername(username)
     activate ReaderRepo
-    ReaderRepo -> DB : SELECT * FROM readers WHERE username = ?
-    activate DB
-    DB --> ReaderRepo : ReaderDetails
-    deactivate DB
+    ReaderRepo -> : SELECT * FROM readers WHERE username = ?
+    ReaderRepo <--: ReaderDetails
     ReaderRepo --> IReaderRepo : ReaderDetails
     deactivate ReaderRepo
     IReaderRepo --> ReaderServiceImpl : ReaderDetails

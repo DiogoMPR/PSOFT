@@ -8,7 +8,6 @@ participant "<<ServiceImpl>>\nReaderServiceImpl" as ReaderServiceImpl
 participant "<<Repository>>\nIReaderRepository" as IReaderRepo
 participant "<<RepositoryImpl>>\nReaderRepositoryImpl" as ReaderRepo
 participant "<<Mapper>>\nReaderViewMapper" as Mapper
-database "H2 Database" as DB
 
 -> Ctrl : GET /api/readers/top5
 activate Ctrl
@@ -25,10 +24,8 @@ activate IReaderRepo
 IReaderRepo -> ReaderRepo : findTopReaders(Pageable.of(0,5))
 activate ReaderRepo
 
-ReaderRepo -> DB : SELECT * FROM readers ORDER BY total_lendings DESC LIMIT 5
-activate DB
-DB --> ReaderRepo : Page<ReaderDetails>
-deactivate DB
+ReaderRepo -> : SELECT * FROM readers ORDER BY total_lendings DESC LIMIT 5
+ReaderRepo <--: Page<ReaderDetails>
 
 ReaderRepo --> IReaderRepo : Page<ReaderDetails>
 deactivate ReaderRepo

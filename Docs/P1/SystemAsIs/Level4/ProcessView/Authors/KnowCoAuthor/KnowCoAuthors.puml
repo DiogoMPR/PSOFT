@@ -6,7 +6,6 @@ participant "<<Service>>\nIAuthorService" as IService
 participant "<<ServiceImpl>>\nAuthorServiceImpl" as ServiceImpl
 participant "<<Repository>>\nIAuthorRepository" as IRepo
 participant "<<Mapper>>\nAuthorViewMapper" as Mapper
-database "H2 Database" as DB
 
 -> Ctrl : GET /api/author/{authorNumber}/coauthors
 activate Ctrl
@@ -20,10 +19,8 @@ activate ServiceImpl
 ServiceImpl -> IRepo : findByAuthorNumber(authorNumber)
 activate IRepo
 
-IRepo -> DB : SELECT * FROM author WHERE author_number = {authorNumber}
-activate DB
-DB --> IRepo : Author
-deactivate DB
+IRepo -> : SELECT * FROM author WHERE author_number = {authorNumber}
+IRepo <-- : Author
 
 IRepo --> ServiceImpl : Author
 deactivate IRepo
@@ -43,11 +40,10 @@ activate ServiceImpl
 ServiceImpl -> IRepo : findCoAuthorsByAuthorNumber(authorNumber)
 activate IRepo
 
-IRepo -> DB : SELECT a.* FROM author a
+IRepo -> : SELECT a.* FROM author a
 
-activate DB
-DB --> IRepo : List<Author>
-deactivate DB
+
+IRepo <-- : List<Author>
 
 IRepo --> ServiceImpl : List<Author>
 deactivate IRepo

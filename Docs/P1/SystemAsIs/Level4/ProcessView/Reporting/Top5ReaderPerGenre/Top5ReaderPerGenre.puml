@@ -8,7 +8,6 @@ participant "<<ServiceImpl>>\nReaderServiceImpl" as ReaderServiceImpl
 participant "<<Repository>>\nIReaderRepository" as IReaderRepo
 participant "<<RepositoryImpl>>\nReaderRepositoryImpl" as ReaderRepo
 participant "<<Mapper>>\nReaderViewMapper" as Mapper
-database "H2 Database" as DB
 
 -> Ctrl : GET /top5ByGenre/{genre}/{startDate}/{endDate}
 activate Ctrl
@@ -22,10 +21,8 @@ ReaderServiceImpl -> IReaderRepo : findTopByGenre(genre, startDate, endDate)
 activate IReaderRepo
 IReaderRepo -> ReaderRepo : findTopByGenre(genre, startDate, endDate)
 activate ReaderRepo
-ReaderRepo -> DB : SELECT reader_id, COUNT(*) AS total_books\nFROM lendings l JOIN books b ON l.book_id = b.id\nWHERE b.genre = ? AND l.date BETWEEN ? AND ?\nGROUP BY reader_id\nORDER BY total_books DESC\nLIMIT 5
-activate DB
-DB --> ReaderRepo : List<ReaderBookCountDTO>
-deactivate DB
+ReaderRepo -> : SELECT ...
+ReaderRepo <-- : List<ReaderBookCountDTO>
 ReaderRepo --> IReaderRepo : List<ReaderBookCountDTO>
 deactivate ReaderRepo
 IReaderRepo --> ReaderServiceImpl : List<ReaderBookCountDTO>

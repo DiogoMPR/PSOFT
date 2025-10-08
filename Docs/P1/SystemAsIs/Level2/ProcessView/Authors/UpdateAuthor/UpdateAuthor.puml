@@ -6,7 +6,6 @@ title "To Update an Author's Information"
 actor "Librarian" as L
 participant "REST API" as API
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,10 +15,8 @@ activate L
         API -> BE : partialUpdate(authorId, updatedData)
         activate BE
 
-            BE -> DB : UPDATE author SET ... WHERE id = {authorId}
-            activate DB
-                DB --> BE : Updated Author
-            deactivate DB
+            BE -> : UPDATE author SET ... WHERE id = {authorId}
+            BE <-- : Updated Author
 
         BE --> API : Updated Author
         deactivate BE

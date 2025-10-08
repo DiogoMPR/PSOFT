@@ -6,7 +6,6 @@ participant "<<Service>>\nIAuthorService" as IService
 participant "<<ServiceImpl>>\nAuthorServiceImpl" as ServiceImpl
 participant "<<Repository>>\nIAuthorRepository" as IRepo
 participant "<<Mapper>>\nAuthorViewMapper" as Mapper
-database "H2 Database" as DB
 
 -> Ctrl : GET /api/author/{authorName}
 activate Ctrl
@@ -20,10 +19,8 @@ activate ServiceImpl
 ServiceImpl -> IRepo : findByName(authorName)
 activate IRepo
 
-IRepo -> DB : SELECT * FROM author WHERE name LIKE '%{authorName}%'
-activate DB
-DB --> IRepo : List<Author>
-deactivate DB
+IRepo ->  : SELECT * FROM author WHERE name LIKE '%{authorName}%'
+IRepo <-- : List<Author>
 
 IRepo --> ServiceImpl : List<Author>
 deactivate IRepo

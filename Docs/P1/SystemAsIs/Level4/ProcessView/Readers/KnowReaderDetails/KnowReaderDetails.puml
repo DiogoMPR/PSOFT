@@ -10,7 +10,6 @@ participant "<<RepositoryImpl>>\nReaderRepositoryImpl" as ReaderRepo
 participant "<<Mapper>>\nReaderViewMapper" as Mapper
 participant "<<ExternalService>>\nApiNinjasService" as ApiNinjas
 participant "<<Domain>>\nReader" as Reader
-database "H2 Database" as DB
 
 -> Ctrl : GET /api/readers/{readerNumber}
 activate Ctrl
@@ -23,10 +22,8 @@ ReaderServiceImpl -> IReaderRepo : findByReaderNumber(readerNumber)
 activate IReaderRepo
 IReaderRepo -> ReaderRepo : findByReaderNumber(readerNumber)
 activate ReaderRepo
-ReaderRepo -> DB : SELECT * FROM readers WHERE reader_number = ?
-activate DB
-DB --> ReaderRepo : ReaderDetails
-deactivate DB
+ReaderRepo -> : SELECT * FROM readers WHERE reader_number = ?
+ReaderRepo <-- : ReaderDetails
 ReaderRepo --> IReaderRepo : ReaderDetails
 deactivate ReaderRepo
 IReaderRepo --> ReaderServiceImpl : ReaderDetails

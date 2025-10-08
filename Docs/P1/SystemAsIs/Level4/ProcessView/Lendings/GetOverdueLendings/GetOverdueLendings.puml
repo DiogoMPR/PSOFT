@@ -7,7 +7,6 @@ participant "<<ServiceImpl>>\nLendingServiceImpl" as ServiceImpl
 participant "<<Repository>>\nILendingRepository" as IRepo
 participant "<<RepositoryImpl>>\nLendingRepositoryImpl" as Repo
 participant "<<Mapper>>\nLendingViewMapper" as Mapper
-database "H2 Database" as DB
 
 -> Ctrl : GET /lendings/overdue
 activate Ctrl
@@ -24,10 +23,8 @@ activate IRepo
 IRepo -> Repo : getOverdue()
 activate Repo
 
-Repo -> DB : SELECT * FROM lendings\nWHERE due_date < CURRENT_DATE\nAND returned = false
-activate DB
-DB --> Repo : List<Lending>
-deactivate DB
+Repo -> : SELECT * FROM lendings\nWHERE due_date < CURRENT_DATE\nAND returned = false
+Repo <-- : List<Lending>
 
 Repo --> IRepo : List<Lending>
 deactivate Repo

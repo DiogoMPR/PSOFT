@@ -6,7 +6,6 @@ title "To Know Top 5 Books Lent"
 actor "Librarian" as L
 participant "REST API" as API
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,11 +15,9 @@ activate L
         API -> BE : getTop5BooksLent()
         activate BE
 
-            BE -> DB : SELECT * FROM books ORDER BY lendings DESC LIMIT 5
-            activate DB
+            BE -> : SELECT * FROM books ORDER BY lendings DESC LIMIT 5
 
-                DB --> BE : List<Book>
-            deactivate DB
+            BE <-- : List<Book>
 
         BE --> API : List<Book>
         deactivate BE

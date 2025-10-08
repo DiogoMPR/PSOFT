@@ -8,7 +8,6 @@ participant "<<ServiceImpl>>\nGenreServiceImpl" as GenreServiceImpl
 participant "<<Repository>>\nIGenreRepository" as IGenreRepo
 participant "<<RepositoryImpl>>\nGenreRepositoryImpl" as GenreRepo
 participant "<<Mapper>>\nGenreViewMapper" as Mapper
-database "H2 Database" as DB
 
 -> Ctrl : GET /lendingsPerMonthLastTwelveMonths
 activate Ctrl
@@ -22,10 +21,8 @@ GenreServiceImpl -> IGenreRepo : getLendingsPerMonthLastYearByGenre()
 activate IGenreRepo
 IGenreRepo -> GenreRepo : getLendingsPerMonthLastYearByGenre()
 activate GenreRepo
-GenreRepo -> DB : SELECT genre, month, COUNT(lending_id)\nFROM lendings JOIN books ON lendings.book_id = books.id\nWHERE date >= NOW() - INTERVAL 12 MONTH\nGROUP BY genre, month
-activate DB
-DB --> GenreRepo : List<GenreLendingsPerMonthDTO>
-deactivate DB
+GenreRepo -> : SELECT ...
+GenreRepo <-- : List<GenreLendingsPerMonthDTO>
 GenreRepo --> IGenreRepo : List<GenreLendingsPerMonthDTO>
 deactivate GenreRepo
 IGenreRepo --> GenreServiceImpl : List<GenreLendingsPerMonthDTO>

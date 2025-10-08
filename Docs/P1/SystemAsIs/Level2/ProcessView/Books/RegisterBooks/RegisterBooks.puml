@@ -6,7 +6,6 @@ title "To Register a Book"
 actor "Anonymous" as L
 participant "REST API" as API
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,11 +15,9 @@ activate L
         API -> BE : createBook(isbn, title, genre, authorNumber, photo?)
         activate BE
 
-            BE -> DB : INSERT INTO Book VALUES(...)
-            activate DB
+            BE -> : INSERT INTO Book VALUES(...)
 
-                DB --> BE : Saved Book
-            deactivate DB
+            BE <-- : Saved Book
 
         BE --> API : Book
         deactivate BE

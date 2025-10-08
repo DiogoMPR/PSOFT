@@ -7,7 +7,6 @@ participant "<<ServiceImpl>>\nGenreServiceImpl" as ServiceImpl
 participant "<<Repository>>\nIGenreRepository" as IRepo
 participant "<<RepositoryImpl>>\nGenreRepositoryImpl" as RepoImpl
 participant "<<Mapper>>\nGenreViewMapper" as Mapper
-database "H2 Database" as DB
 
 -> Ctrl : GET /api/genre/top5
 activate Ctrl
@@ -24,11 +23,8 @@ activate IRepo
 IRepo -> RepoImpl : findTop5GenreByBookCount(PageRequest.of(0,5))
 activate RepoImpl
 
-RepoImpl -> DB : Execute query to retrieve top 5 genres by total number of books
-activate DB
-
-DB --> RepoImpl : Page<GenreBookCountDTO>
-deactivate DB
+RepoImpl -> : Execute query to retrieve top 5 genres by total number of books
+RepoImpl <-- : Page<GenreBookCountDTO>
 
 RepoImpl --> IRepo : Page<GenreBookCountDTO>
 deactivate RepoImpl

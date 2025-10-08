@@ -6,7 +6,6 @@ title "To Get Lendings Per Month and Per Genre"
 actor "Librarian" as L
 participant "REST API" as SYSTEM
 participant "Backend" as BE
-database "H2 Database" as DB
 
 activate L
 
@@ -16,11 +15,9 @@ activate L
         SYSTEM -> BE : getLendingsPerMonthLastYearByGenre()
         activate BE
 
-            BE -> DB : getLendingsPerMonthLastYearByGenre()
-            activate DB
+            BE -> : getLendingsPerMonthLastYearByGenre()
 
-                DB --> BE : List<Genre, Value>
-            deactivate DB
+            BE <-- : List<Genre, Value>
 
             BE --> SYSTEM : List<Genre, Value>
         deactivate BE

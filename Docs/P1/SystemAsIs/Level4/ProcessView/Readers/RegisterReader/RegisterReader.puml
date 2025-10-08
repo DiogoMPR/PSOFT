@@ -15,7 +15,6 @@ participant "<<Repository>>\nIReaderRepository" as IReaderRepo
 participant "<<RepositoryImpl>>\nReaderRepositoryImpl" as ReaderRepo
 participant "<<Mapper>>\nReaderMapper" as Mapper
 participant "<<Mapper>>\nReaderViewMapper" as ReaderViewMapper
-database "H2 Database" as DB
 
 -> Ctrl : POST /api/readers [data]
 activate Ctrl
@@ -29,10 +28,8 @@ ReaderService -> IUserRepo : findByUsername(username)
 activate IUserRepo
 IUserRepo -> UserRepo : findByUsername(username)
 activate UserRepo
-UserRepo -> DB : SELECT * FROM user WHERE username = ?
-activate DB
-DB --> UserRepo : Optional<User>
-deactivate DB
+UserRepo -> : SELECT * FROM user WHERE username = ?
+UserRepo <--: Optional<User>
 UserRepo --> IUserRepo : Optional<User>
 deactivate UserRepo
 IUserRepo --> ReaderService : Optional<User>
@@ -42,10 +39,8 @@ ReaderService -> IForbiddenRepo : findByForbiddenNameIsContained(word)
 activate IForbiddenRepo
 IForbiddenRepo -> ForbiddenRepo : findByForbiddenNameIsContained(word)
 activate ForbiddenRepo
-ForbiddenRepo -> DB : SELECT * FROM forbidden_names WHERE name LIKE ?
-activate DB
-DB --> ForbiddenRepo : List<ForbiddenName>
-deactivate DB
+ForbiddenRepo -> : SELECT * FROM forbidden_names WHERE name LIKE ?
+ForbiddenRepo <-- : List<ForbiddenName>
 ForbiddenRepo --> IForbiddenRepo : List<ForbiddenName>
 deactivate ForbiddenRepo
 IForbiddenRepo --> ReaderService : result
@@ -55,10 +50,8 @@ ReaderService -> IReaderRepo : getCountFromCurrentYear()
 activate IReaderRepo
 IReaderRepo -> ReaderRepo : getCountFromCurrentYear()
 activate ReaderRepo
-ReaderRepo -> DB : SELECT COUNT(*) FROM readers WHERE year = CURRENT_YEAR
-activate DB
-DB --> ReaderRepo : count
-deactivate DB
+ReaderRepo -> : SELECT COUNT(*) FROM readers WHERE year = CURRENT_YEAR
+ReaderRepo <--: count
 ReaderRepo --> IReaderRepo : count
 deactivate ReaderRepo
 IReaderRepo --> ReaderService : count
@@ -78,10 +71,8 @@ ReaderService -> IUserRepo : save(Reader)
 activate IUserRepo
 IUserRepo -> UserRepo : save(Reader)
 activate UserRepo
-UserRepo -> DB : INSERT INTO user (...)
-activate DB
-DB --> UserRepo : saved Reader
-deactivate DB
+UserRepo -> : INSERT INTO user (...)
+UserRepo <-- : saved Reader
 UserRepo --> IUserRepo : saved Reader
 deactivate UserRepo
 IUserRepo --> ReaderService : saved Reader
@@ -91,10 +82,8 @@ ReaderService -> IReaderRepo : save(ReaderDetails)
 activate IReaderRepo
 IReaderRepo -> ReaderRepo : save(ReaderDetails)
 activate ReaderRepo
-ReaderRepo -> DB : INSERT INTO readers (...)
-activate DB
-DB --> ReaderRepo : saved ReaderDetails
-deactivate DB
+ReaderRepo ->  : INSERT INTO readers (...)
+ReaderRepo <--: saved ReaderDetails
 ReaderRepo --> IReaderRepo : saved ReaderDetails
 deactivate ReaderRepo
 IReaderRepo --> ReaderService : saved ReaderDetails
