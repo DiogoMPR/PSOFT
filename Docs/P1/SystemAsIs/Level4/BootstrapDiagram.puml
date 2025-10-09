@@ -1,0 +1,64 @@
+@startuml Library Bootstrap Sequence Diagram
+
+actor "Bootstrapper" as BS
+participant "<<Repository>>\nAuthorRepository" as AR
+participant "<<Repository>>\nGenreRepository" as GR
+participant "<<Repository>>\nBookRepository" as BR
+participant "<<Repository>>\nReaderRepository" as RR
+participant "<<Repository>>\nUserRepository" as UR
+participant "<<Repository>>\nLendingRepository" as LR
+participant "<<Service>>\nForbiddenNameService" as FNS
+participant "<<Entity>>\nAuthor" as A
+participant "<<Entity>>\nGenre" as G
+participant "<<Entity>>\nBook" as B
+participant "<<Entity>>\nReader" as R
+participant "<<Entity>>\nLending" as L
+
+activate BS
+
+BS -> AR : searchByNameName("X")
+alt Author not found
+    BS -> A : new Author("X", description, null)
+    BS -> AR : save(author)
+end
+
+BS -> GR : findByString("Y")
+alt Genre not found
+    BS -> G : new Genre("Y")
+    BS -> GR : save(genre)
+end
+
+BS -> BR : findByIsbn("Z")
+alt Book not found
+    BS -> AR : searchByNameName("X")
+    BS -> GR : findByString("W")
+    BS -> B : new Book("Z", "A", genre, authors)
+    BS -> BR : save(book)
+end
+
+BS -> UR : findByUsername("B")
+alt User not found
+    BS -> R : Reader.newReader("B", "C", "D")
+    BS -> UR : save(reader)
+end
+
+BS -> RR : findByReaderNumber(E)
+alt ReaderDetails not found
+    BS -> GR : findByString("F")
+    BS -> R : new ReaderDetails(1, reader, birthDate, phone, flags, photo, interests)
+    BS -> RR : save(readerDetails)
+end
+
+BS -> FNS : loadDataFromFile("G")
+
+BS -> BR : findByIsbn("Z")
+BS -> RR : findByReaderNumber("M")
+BS -> LR : findByLendingNumber("N")
+alt Lending not found
+    BS -> L : Lending.newBootstrappingLending(book, reader, year, seq, startDate, returnedDate)
+    BS -> LR : save(lending)
+end
+
+deactivate BS
+
+@enduml

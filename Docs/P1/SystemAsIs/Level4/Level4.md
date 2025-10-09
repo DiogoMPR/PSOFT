@@ -25,7 +25,7 @@ Illustrates the **mapping between logical models and their concrete implementati
 
 ---
 
-## 🔹 Process View (Optional)
+## 🔹 Process View
 If needed, represents **runtime execution and deployment** details at the code level, such as:
 - How the code executes (threads, processes)
 - Deployment configurations (containers, servers, services)
@@ -33,3 +33,7 @@ If needed, represents **runtime execution and deployment** details at the code l
 
 
 ---
+
+## 🔹 Bootstrap
+
+![Bootstrap.png](BootstrapDiagram.png)
