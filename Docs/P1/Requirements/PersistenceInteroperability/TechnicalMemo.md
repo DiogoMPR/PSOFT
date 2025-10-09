@@ -1,4 +1,4 @@
-# Technical Memo : QAS 16 – Persistence Interoperability
+# Technical Memo : QAS 11 – Persistence Interoperability
 
 ---
 
@@ -72,7 +72,7 @@ This architectural refactor was motivated by the need to:
 - Support **multiple persistence technologies** without modifying business logic.
 - Achieve **testability** and **domain purity** by removing Spring annotations from domain classes.
 - Enable **environment-based configurability** through `.env` files, improving deployment flexibility.
-- Ensure **zero downtime** and **data consistency** during persistence switching.
+- Ensure **data consistency** during persistence switching.
 
 The new design achieves alignment with **Clean Architecture principles**—the domain remains stable while the infrastructure is replaceable.
 

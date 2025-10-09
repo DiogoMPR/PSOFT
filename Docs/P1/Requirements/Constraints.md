@@ -13,7 +13,7 @@
     - Backend: **Java**
     - CI/CD: **Jenkins**
     - Persistence: **SQL+Redis** and **MongoDB+Redis**
-    - Deployment environments: **Local, DEI VM (Ubuntu 24.04), Docker, Cloud (Azure/GCP/AWS)**
+    - Deployment environments: **Local, DEI VM, Docker, Cloud (Azure/GCP/AWS)**
     - Testing: **Unit, integration, mutation testing**
 
 ---
@@ -28,9 +28,8 @@
 - **Response Measure**:
     - CI/CD pipeline includes **build, analysis, testing, deployment**.
     - Automatic rollback on failure ≤ 30s.
-    - Pipeline execution time ≤ 20 minutes.
+    - Pipeline execution time within acceptable time limits.
     - Mutation testing score ≥ 80%.
-    - Runtime reconfiguration without downtime.
 
 ---
 

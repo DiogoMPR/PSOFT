@@ -1,4 +1,4 @@
-# Technical Memo : QAS 8 – Testability
+# Technical Memo : QAS 5 – Testability
 
 ---
 
@@ -28,7 +28,7 @@ The design promotes separation of concerns, dependency injection, and determinis
 - CI/CD integration for automated execution
 - Need for both functional (opaque-box) and structural (transparent-box) testing
 - Dependency isolation for mocking and reproducibility
-- Time constraint: ≤ 15 minutes test execution per pipeline run
+- Time constraint: within acceptable time limits
 - Quality metric: ≥ 80% code coverage, mutation score ≥ 80%
 
 ---

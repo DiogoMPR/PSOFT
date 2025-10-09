@@ -34,7 +34,7 @@ The system must generate **unique identifiers (Ids)** for other entities in diff
 | **Time-bound** | Must be operational by deployment to multi-environment CI/CD pipeline.                        |
 
 ### 2.4 Variation Points
-- **Id formats**: Random Base65 | Timestamp + 6 Hex digits.
+- **Id formats**: Random Base65 | Timestamp + 6 Hexadecimal digits.
 - **Invocation**: Synchronous REST call | Local cached generation.
 
 ### 2.5 Evolution Points

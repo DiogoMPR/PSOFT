@@ -1,4 +1,4 @@
-# Technical Memo : QAS 7 – Runtime Configurability
+# Technical Memo : QAS 10 – Runtime Configurability
 
 ---
 

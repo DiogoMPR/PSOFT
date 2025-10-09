@@ -1,4 +1,4 @@
-# QAS 7 – Runtime Configurability
+# QAS 10 – Runtime Configurability
 
 **Attribute-Driven Design (ADD) Full Documentation**
 
@@ -12,7 +12,7 @@ The goal is to ensure that the system supports **reconfiguration of key componen
 
 ---
 
-## 2. Step 1 – Confirm There Is Sufficient Requirements Information
+## 2. Step 1 – Confirm There Is Sufficient Requirements Informataaion
 
 Before initiating the design, requirements and constraints must be verified to ensure alignment with operational goals.
 

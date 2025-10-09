@@ -1,4 +1,4 @@
-# Technical Memo: QAS 17 – Breaking Dependency on API Ninjas (Part B)
+# Technical Memo: QAS 12 – Breaking Dependency on API Ninjas (Part B)
 
 ---
 

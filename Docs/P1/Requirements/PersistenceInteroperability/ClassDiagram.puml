@@ -1,5 +1,5 @@
 @startuml
-title Persistence Interoperability – Clean Architecture + Composite Pattern
+title Persistence Interoperability
 
 package "Presentation Layer" {
   class Controller {
@@ -7,7 +7,6 @@ package "Presentation Layer" {
     + handleRequest(request)
     + getResponse()
   }
-
 }
 
 package "Application Layer" {
@@ -16,7 +15,6 @@ package "Application Layer" {
     + executeUseCase(input)
     + getEntity(id)
   }
-
 }
 
 package "Domain Layer" {
@@ -30,11 +28,19 @@ package "Domain Layer" {
     + performOperation(entity: DomainEntity)
     + getData(id)
   }
-
 }
 
 package "Adapters Layer" {
+
+  interface IRepository {
+    + save(entity)
+    + findById(id)
+    + findAll()
+    + delete(id)
+  }
+
   class SQLRepository implements IRepository {
+    - mapper: SQLMapper
     + save(entity)
     + findById(id)
     + findAll()
@@ -43,6 +49,7 @@ package "Adapters Layer" {
   }
 
   class MongoRepository implements IRepository {
+    - mapper: MongoMapper
     + save(entity)
     + findById(id)
     + findAll()
@@ -51,6 +58,7 @@ package "Adapters Layer" {
   }
 
   class RedisRepository implements IRepository {
+    - mapper: RedisMapper
     + save(entity)
     + findById(id)
     + findAll()
@@ -58,21 +66,33 @@ package "Adapters Layer" {
     <<Redis Cache Adapter>>
   }
 
-  class CompositeRepository implements IRepository {
-    - repositories: List<IRepository>
-    + add(repo: IRepository)
-    + save(entity)
-    + findById(id)
-    + findAll()
-    + delete(id)
-    <<Composite Adapter>>
-  }
-
   SQLRepository ..|> IRepository
   MongoRepository ..|> IRepository
   RedisRepository ..|> IRepository
-  CompositeRepository ..|> IRepository
-  CompositeRepository o-- IRepository
+}
+
+package "Persistence Models" {
+  class SQLModel {
+    + id
+    + attributes...
+    <<@Entity, @Table>>
+  }
+
+  class MongoModel {
+    + id
+    + attributes...
+    <<@Document>>
+  }
+
+  class RedisModel {
+    + id
+    + attributes...
+    <<@RedisHash>>
+  }
+
+  SQLRepository --> SQLModel : uses
+  MongoRepository --> MongoModel : uses
+  RedisRepository --> RedisModel : uses
 }
 
 package "Configuration Layer" {
@@ -81,7 +101,6 @@ package "Configuration Layer" {
     - envConfig: Environment
   }
 
-  RepositoryFactory --> CompositeRepository : builds composite
   RepositoryFactory --> SQLRepository
   RepositoryFactory --> MongoRepository
   RepositoryFactory --> RedisRepository
@@ -92,11 +111,5 @@ ApplicationService --> DomainService
 DomainService --> IRepository
 RepositoryFactory --> IRepository : returns implementation
 
-note bottom of RepositoryFactory
-  RepositoryFactory reads .env variables to determine persistence setup:
-   - SQL + Redis
-   - MongoDB + Redis
-  It constructs and injects the proper CompositeRepository instance.
-end note
 
 @enduml

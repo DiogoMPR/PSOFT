@@ -1,4 +1,4 @@
-# Technical Memo: QAS 17 – External API Interoperability (Part A)
+# Technical Memo: QAS 12 – External API Interoperability (Part A)
 
 ---
 

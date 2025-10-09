@@ -1,4 +1,4 @@
-# Technical Memo : QAS 8 – Testability
+# Technical Memo : QAS 5 – Testability
 
 **Attribute-Driven Design (ADD) Full Documentation**
 
@@ -20,13 +20,13 @@ Current tests are limited to manual or low-level validation, offering *limited a
 
 ### 2.3 Requirements (SMART)
 
-| Requirement    | Description                                                                        |
-|----------------|------------------------------------------------------------------------------------|
-| **Specific**   | Support multiple test approaches: opaque-box, transparent-box, and mutation tests. |
-| **Measurable** | ≥ 80% code coverage; mutation score ≥ 80%; total test execution time ≤ 15 minutes. |
-| **Attainable** | Achievable via layered testing and modular architecture.                           |
-| **Relevant**   | Supports CI/CD and provides evidence for quality assurance.                        |
-| **Time-bound** | Must be integrated before the final testing milestone.                             |
+| Requirement    | Description                                                                                         |
+|----------------|-----------------------------------------------------------------------------------------------------|
+| **Specific**   | Support multiple test approaches: opaque-box, transparent-box, and mutation tests.                  |
+| **Measurable** | ≥ 80% code coverage; mutation score ≥ 80%; total test execution time within acceptable time limits. |
+| **Attainable** | Achievable via layered testing and modular architecture.                                            |
+| **Relevant**   | Supports CI/CD and provides evidence for quality assurance.                                         |
+| **Time-bound** | Must be integrated before the final testing milestone.                                              |
 
 ### 2.4 Variation Points
 - **Test scope:** class, domain, controller+service+repository/gateways, system

@@ -1,4 +1,4 @@
-# QAS 17 – External API Interoperability
+# QAS 12 – External API Interoperability
 
 **Attribute-Driven Design (ADD) Full Documentation**
 
@@ -30,13 +30,13 @@ Currently, only one API (API Ninjas) is supported. The goal is to make the archi
 
 ### 2.3 Requirements (SMART)
 
-| Requirement    | Description                                                         |
-|----------------|---------------------------------------------------------------------|
-| **Specific**   | Integrate Google Books and ISBNdb APIs for book metadata retrieval. |
-| **Measurable** | Each API integration completed within ≤ 2 weeks.                    |
-| **Attainable** | Using adapters for each external API.                               |
-| **Relevant**   | Improves data accuracy, reduces dependency on a single source.      |
-| **Time-bound** | Implemented by the end of the next sprint.                          |
+| Requirement    | Description                                                           |
+|----------------|-----------------------------------------------------------------------|
+| **Specific**   | Integrate Google Books and ISBNdb APIs for book metadata retrieval.   |
+| **Measurable** | Each API integration completed until the deadline of the Project 1.   |
+| **Attainable** | Using adapters for each external API.                                 |
+| **Relevant**   | Improves data accuracy, reduces dependency on a single source.        |
+| **Time-bound** | Implemented by the end of the next sprint.                            |
 
 ### 2.4 Variation Points
 - External API endpoints.
