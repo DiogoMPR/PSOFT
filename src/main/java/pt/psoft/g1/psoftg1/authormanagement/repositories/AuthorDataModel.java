@@ -2,13 +2,13 @@ package pt.psoft.g1.psoftg1.authormanagement.repositories;
 
 public interface AuthorDataModel {
     Long getAuthorNumber();
-    String getName();
-    String getBio();
-    String getPhotoURI();
-    long getVersion();
     void setAuthorNumber(Long authorNumber);
-    void setName(String name);
-    void setBio(String bio);
-    void setPhotoURI(String photoURI);
+    long getVersion();
     void setVersion(long version);
+    String getName();
+    void setName(String name);
+    String getBio();
+    void setBio(String bio);
+    String getPhotoURI();
+    void setPhotoURI(String photoURI);
 }
