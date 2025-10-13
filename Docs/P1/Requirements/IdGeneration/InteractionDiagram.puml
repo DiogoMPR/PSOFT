@@ -1,25 +1,20 @@
 @startuml
-title "ID Generation Flow in Domain Layer"
+title "ID Generation Flow with YAML-based Strategy Resolution"
 
 actor "Entity Creator" as Creator
 participant "EntityFactory" as Factory
 participant "IdGenerationService" as IdService
-participant "IdGenerationServiceImpl" as Service
 participant "IIdGenerationStrategy" as Strategy
-participant "IdGenerationStrategyImpl" as StrategyImpl
+participant "ConcreteStrategy \n(Base65 / TimestampHex)" as StrategyImpl
 
 activate Creator
-
 Creator -> Factory : create(Object)
 activate Factory
 
 Factory -> IdService : generateId(Object)
 activate IdService
 
-IdService -> Service : delegate generateId(Object)
-activate Service
-
-Service -> Strategy : generate()
+IdService -> Strategy : generate()
 activate Strategy
 
 Strategy -> StrategyImpl : delegate generate()
@@ -28,11 +23,8 @@ activate StrategyImpl
 StrategyImpl --> Strategy : generated Id
 deactivate StrategyImpl
 
-Strategy --> Service : generated Id
+Strategy --> IdService : generated Id
 deactivate Strategy
-
-Service --> IdService : generated Id
-deactivate Service
 
 IdService --> Factory : generated Id
 deactivate IdService
@@ -40,5 +32,12 @@ deactivate IdService
 Factory --> Creator : Object(Id)
 deactivate Factory
 deactivate Creator
+
+note bottom
+The 'application.yml' file defines which ID generation strategy
+(e.g., Base65 or TimestampHex) should be used.
+When modified, the new configuration is applied at the next system startup,
+ensuring flexible runtime behavior without code changes.
+end note
 
 @enduml

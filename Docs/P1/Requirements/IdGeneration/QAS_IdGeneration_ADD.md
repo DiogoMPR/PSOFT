@@ -94,6 +94,8 @@ By decomposing Id creation into a standalone domain service:
 - It becomes easier to integrate new persistence mechanisms or migrate databases without changing domain logic.
 - It supports **deterministic and customizable Id formats**, which the database alone cannot ensure.
 
+---
+
 ## 5. Step 4 – Choose one or more design concepts that satisfy the inputs of the iteration
 
 This phase translates architectural drivers into **concrete design concepts** — patterns, tactics, and reference architectures — that shape how the decomposed element will fulfill its responsibilities.
@@ -115,7 +117,8 @@ This phase translates architectural drivers into **concrete design concepts** �
 - **Domain-Driven Design (DDD)** – domain services encapsulate behavior independent of persistence.
 - **Clean Architecture / Hexagonal Architecture** – separates domain logic from infrastructure (DB, API).
 - **Strategy Pattern** – interchangeable Id generation algorithms.
-- **Factory Pattern** – entities receive Ids at creation time. 
+- **Factory Pattern** – entities receive Ids at creation time.
+- **Configuration via YAML** – defines which strategy to use per environment, maintaining consistency and human readability.
 
 ### 5.3 Architectural Design Alternatives and Rationale
 
@@ -123,7 +126,7 @@ This phase translates architectural drivers into **concrete design concepts** �
 |--------------------------------------------------|----------------------------------------------------------|---------------------------------------------------|----------------------------------------------------------------------|--------------------------|
 | **A1 – Database-generated IDs**                  | Continue using AUTO_INCREMENT or sequences in the DB.    | Simple to implement; handled by DB.               | Tight coupling to DB; breaks portability; violates DDD independence. | ❌ Rejected               |
 | **A2 – Application-layer ID Service (Domain)**   | Generate IDs within the domain service using strategies. | Independent of DB; easily extended; portable.     | Slightly more code; must ensure uniqueness logic.                    | ✅ **Chosen**             |
-| **A3 – Distributed ID Generator (Microservice)** | Centralized service issuing IDs via REST.                | Global uniqueness across systems; cloud-scalable. | Adds network latency; single point of failure if not replicated.     | 🔜 Considered for future |
+| **A3 – Distributed ID Generator (Microservice)** | Centralized service issuing IDs via REST.                | Global uniqueness across systems; cloud-scalable. | Adds network latency; unnecessary within current architecture scope. | ❌ Rejected for now       |
 | **A4 – UUID v4 / v7 Generator**                  | Use built-in UUID libraries.                             | Guaranteed uniqueness; easy to implement.         | Low readability; fixed format (non-customizable).                    | 🟡 Optional fallback     |
 
 ### 5.4 Decision Rationale
@@ -131,7 +134,10 @@ The team selected **Alternative A2 (Domain-level ID Service)** as it:
 - Best aligns with **DDD and Clean Architecture** principles.
 - Supports **multiple formats and extensibility**.
 - Avoids DB-specific dependencies.
+- Integrates directly with **YAML-based configuration**, enabling per-environment strategy selection without code changes.
 - Balances **performance and maintainability** within the current project scope.
+
+---
 
 ## 6. Step 5 – Instantiate Architectural Elements, Allocate Responsibilities, and Define Interfaces
 
@@ -146,6 +152,7 @@ Responsibilities are assigned, and interfaces are defined to ensure clear commun
 | **IIdGenerationStrategy** | Defines contract for Id algorithms.            | `generate(): String`               |
 | **Base65IdStrategy**      | Generates Base65 encoded random IDs.           | Implements `IIdGenerationStrategy` |
 | **TimestampHexStrategy**  | Generates timestamp + 6 hexadecimal digit IDs. | Implements `IIdGenerationStrategy` |
+| **YamlConfigProvider**    | Reads and maps Id strategy definitions.        | `getStrategyConfig(String key)`    |
 | **EntityFactory**         | Creates domain entities with pre-assigned IDs. | `create<T>()`                      |
 
 ---
@@ -166,14 +173,19 @@ The analysis combines **tactic evaluation**, **alternative comparison**, and **s
 | **Decoupling from DB**         | Portability, flexibility     | Slightly higher complexity              |
 | **Extensibility via Strategy** | Easy addition of new formats | Slight increase in abstraction overhead |
 | **Timestamp tactic**           | Guarantees uniqueness        | Slightly longer Id length               |
+| **YAML-based configuration**   | Declarative flexibility      | Slightly slower startup due to parsing  |
 | **Stateless design**           | Scalability, concurrency     | Requires deterministic algorithms       |
 
 ### 7.2 Outcome
 - The applied tactics collectively achieve the desired **modifiability**, **portability**, and **reliability** goals.
+- YAML configuration ensures **clean separation of environment settings** from code.
 - Performance remains within required thresholds (< 5 ms / Id).
-- Architecture is **future-proof** for integration of distributed Id services.
+- Architecture is **ready for future integration** with distributed Id services if scalability demands increase.
+
+---
 
 ## 8. Step 7 – Iteration Closure and Refinement
 
 This iteration of ADD successfully transitioned Id creation from the **infrastructure layer** to the **domain layer**, applying relevant tactics and evaluating architectural options.  
-Future iterations may explore **distributed Id microservices**, **centralized registries**, or **metadata-based Id configuration** to evolve the design further.
+The refined approach using **YAML-based configuration** allows new strategies to be defined declaratively, minimizing coupling and maximizing testability.  
+Future iterations may explore **distributed Id microservices**, **metadata-based Id templates**, or **parallelized generators** to evolve the design further.may explore **distributed Id microservices**, **centralized registries**, or **metadata-based Id configuration** to evolve the design further.
