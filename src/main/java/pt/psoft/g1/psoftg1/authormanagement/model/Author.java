@@ -41,6 +41,11 @@ public class Author extends EntityWithPhoto {
         return authorNumber;
     }
 
+    // Método helper para os mappers
+    public String getPhotoURI() {
+        return this.photo != null ? this.photo.getPhotoFile() : null;
+    }
+
     public Author(String name, String bio, String photoURI) {
         setName(name);
         setBio(bio);
@@ -48,9 +53,8 @@ public class Author extends EntityWithPhoto {
     }
 
     protected Author() {
-        // got ORM only
+        // for ORM only
     }
-
 
     public void applyPatch(final long desiredVersion, final UpdateAuthorRequest request) {
         if (this.version != desiredVersion)
@@ -70,12 +74,22 @@ public class Author extends EntityWithPhoto {
 
         setPhotoInternal(null);
     }
+    
     public String getName() {
         return this.name.toString();
     }
 
     public String getBio() {
         return this.bio.toString();
+    }
+
+    // Métodos para permitir acesso aos mappers
+    public void setAuthorNumber(Long authorNumber) {
+        this.authorNumber = authorNumber;
+    }
+
+    public void setVersion(long version) {
+        this.version = version;
     }
 }
 
