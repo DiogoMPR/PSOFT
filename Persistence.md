@@ -56,6 +56,7 @@ docker run -d --name redis-psoft -p 6379:6379 redis:7-alpine
 docker ps
 ```
 
+
 ### Iniciar container Redis
 ```powershell
 docker start redis-psoft
