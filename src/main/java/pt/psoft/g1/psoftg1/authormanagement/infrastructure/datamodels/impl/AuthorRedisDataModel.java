@@ -7,7 +7,7 @@ import org.springframework.data.redis.core.RedisHash;
 import pt.psoft.g1.psoftg1.authormanagement.repositories.AuthorDataModel;
 
 
-@RedisHash("author")
+@RedisHash(value = "author", timeToLive = 3600) // 1 hora TTL
 @Getter
 @Setter
 public class AuthorRedisDataModel implements AuthorDataModel {

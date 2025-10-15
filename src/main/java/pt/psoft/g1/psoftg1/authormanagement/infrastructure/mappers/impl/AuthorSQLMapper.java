@@ -1,5 +1,6 @@
 package pt.psoft.g1.psoftg1.authormanagement.infrastructure.mappers.impl;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import pt.psoft.g1.psoftg1.authormanagement.infrastructure.datamodels.impl.AuthorSQLDataModel;
@@ -9,6 +10,7 @@ import pt.psoft.g1.psoftg1.authormanagement.repositories.AuthorDataModelMapper;
 
 
 @Component
+@Profile({"jpa", "jpa_redis"})  // Disponível para ambos os profiles
 public class AuthorSQLMapper implements AuthorDataModelMapper {
     
     @Override
