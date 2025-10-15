@@ -44,6 +44,45 @@ docker logs -f mysql-psoft
 
 ---
 
+## 🔴 Comandos Docker Redis
+
+### Criar container Redis (se não existir)
+```powershell
+docker run -d --name redis-psoft -p 6379:6379 redis:7-alpine
+```
+
+### Ver containers a correr
+```powershell
+docker ps
+```
+
+### Iniciar container Redis
+```powershell
+docker start redis-psoft
+```
+
+### Parar container Redis
+```powershell
+docker stop redis-psoft
+```
+
+### Reiniciar container Redis
+```powershell
+docker restart redis-psoft
+```
+
+### Remover container Redis (⚠️ perde cache!)
+```powershell
+docker rm -f redis-psoft
+```
+
+### Ver logs do Redis
+```powershell
+docker logs -f redis-psoft
+```
+
+---
+
 ## 💾 MySQL Console
 
 ### Abrir MySQL console
@@ -84,6 +123,161 @@ DELETE FROM T_USER;
 
 -- Sair do MySQL
 EXIT;
+```
+
+---
+
+## 🔴 Redis CLI (Cache)
+
+### Abrir Redis CLI
+```powershell
+docker exec -it redis-psoft redis-cli
+```
+
+### Comandos Redis úteis (dentro do redis-cli)
+
+#### Ver todas as chaves em cache
+```redis
+KEYS *
+```
+
+#### Ver chaves de um padrão específico
+```redis
+# Ver todas as chaves de autores
+KEYS *Author*
+
+# Ver todas as chaves de livros
+KEYS *Book*
+
+# Ver todas as chaves de géneros
+KEYS *Genre*
+```
+
+#### Ver valor de uma chave específica
+```redis
+# String simples
+GET chave_exemplo
+
+# Hash (estrutura complexa)
+HGETALL author::1
+HGETALL book::123
+
+# Ver tipo de dados da chave
+TYPE author::1
+```
+
+#### Ver informações sobre o cache
+```redis
+# Estatísticas gerais
+INFO stats
+
+# Memória utilizada
+INFO memory
+
+# Número de chaves
+DBSIZE
+
+# Ver configuração
+CONFIG GET maxmemory
+CONFIG GET maxmemory-policy
+```
+
+#### Limpar cache
+```redis
+# Apagar chave específica
+DEL author::1
+
+# Apagar padrão de chaves
+DEL *Author*
+
+# Limpar TODA a base de dados (cuidado!)
+FLUSHDB
+
+# Limpar TODAS as bases de dados (cuidado!)
+FLUSHALL
+```
+
+#### Ver TTL (Time To Live) de chaves
+```redis
+# Ver quanto tempo falta para expirar (em segundos)
+TTL author::1
+
+# -1 = nunca expira
+# -2 = chave não existe
+# número positivo = segundos até expirar
+```
+
+#### Monitorizar operações em tempo real
+```redis
+# Ver todos os comandos executados
+MONITOR
+
+# Para parar: Ctrl+C
+```
+
+#### Ver últimas operações
+```redis
+# Ver slowlog (operações lentas)
+SLOWLOG GET 10
+```
+
+#### Sair do Redis CLI
+```redis
+EXIT
+```
+
+---
+
+## 🔍 Debug de Cache (Exemplos práticos)
+
+### Verificar se um Author está em cache
+```powershell
+# 1. Abrir Redis CLI
+docker exec -it redis-psoft redis-cli
+
+# 2. Ver todas as chaves de autores
+KEYS *Author*
+
+# 3. Ver detalhes de um autor específico
+HGETALL author::1
+
+# 4. Ver quanto tempo até expirar
+TTL author::1
+```
+
+### Limpar cache de Authors para forçar reload da BD
+```powershell
+docker exec -it redis-psoft redis-cli
+
+# Apagar todos os autores em cache
+KEYS *Author* | xargs redis-cli DEL
+
+# Ou apagar tudo
+FLUSHDB
+```
+
+### Monitorizar cache em tempo real
+```powershell
+# Terminal 1: Monitorizar Redis
+docker exec -it redis-psoft redis-cli MONITOR
+
+# Terminal 2: Fazer request no Postman
+# GET http://localhost:8080/api/authors/1
+
+# Terminal 1 vai mostrar:
+# "GET" "author::1"  (cache hit)
+# ou
+# "SET" "author::1" ... (cache miss, gravou em cache)
+```
+
+### Ver estatísticas de hit/miss
+```redis
+docker exec -it redis-psoft redis-cli
+
+INFO stats
+# Procurar por:
+# keyspace_hits: número de vezes que encontrou em cache
+# keyspace_misses: número de vezes que não encontrou
 ```
 
 ---
