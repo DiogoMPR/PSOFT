@@ -17,7 +17,8 @@ public interface SpringDataAuthorRepository extends CrudRepository<AuthorSQLData
     @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.authorNumber = :authorNumber")
     Optional<AuthorSQLDataModel> findByAuthorNumber(Long authorNumber);
 
-    @Query("SELECT new pt.psoft.g1.psoftg1.authormanagement.api.AuthorLendingView(a.name.name, COUNT(l.pk)) " +
+    // Atualizar: a.name é agora String, não mais Name.name
+    @Query("SELECT new pt.psoft.g1.psoftg1.authormanagement.api.AuthorLendingView(a.name, COUNT(l.pk)) " +
             "FROM Book b " +
             "JOIN b.authors a " +
             "JOIN Lending l ON l.book.pk = b.pk " +
@@ -31,10 +32,12 @@ public interface SpringDataAuthorRepository extends CrudRepository<AuthorSQLData
             "AND coAuthor.authorNumber <> :authorNumber")
     List<AuthorSQLDataModel> findCoAuthorsByAuthorNumber(Long authorNumber);
 
-    @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.name.name = :name")
+    // Atualizar: a.name em vez de a.name.name
+    @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.name = :name")
     List<AuthorSQLDataModel> searchByNameName(String name);
 
-    @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.name.name LIKE :name%")
+    // Atualizar: a.name em vez de a.name.name
+    @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.name LIKE :name%")
     List<AuthorSQLDataModel> searchByNameNameStartsWith(String name);
 
     @Query("SELECT a FROM AuthorSQLDataModel a")

@@ -4,9 +4,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import pt.psoft.g1.psoftg1.authormanagement.repositories.AuthorDataModel;
-import pt.psoft.g1.psoftg1.shared.model.Name;
-import pt.psoft.g1.psoftg1.authormanagement.model.Bio;
-
 
 @Entity
 @Table(name = "author")
@@ -22,11 +19,11 @@ public class AuthorSQLDataModel implements AuthorDataModel {
     @Version
     private long version;
 
-    @Embedded
-    private Name name;
+    @Column(name = "NAME", nullable = false, length = 150)
+    private String name;
 
-    @Embedded
-    private Bio bio;
+    @Column(nullable = false, length = 4096)
+    private String bio;
 
     @Column
     private String photoURI;
@@ -35,29 +32,29 @@ public class AuthorSQLDataModel implements AuthorDataModel {
 
     public AuthorSQLDataModel(Long authorNumber, String name, String bio, String photoURI, long version) {
         this.authorNumber = authorNumber;
-        this.name = new Name(name);
-        this.bio = new Bio(bio);
+        this.name = name;
+        this.bio = bio;
         this.photoURI = photoURI;
         this.version = version;
     }
 
     @Override
     public String getName() {
-        return this.name != null ? this.name.toString() : null;
+        return this.name;
     }
 
     @Override
     public void setName(String name) {
-        this.name = new Name(name);
+        this.name = name;
     }
 
     @Override
     public String getBio() {
-        return this.bio != null ? this.bio.toString() : null;
+        return this.bio;
     }
 
     @Override
     public void setBio(String bio) {
-        this.bio = new Bio(bio);
+        this.bio = bio;
     }
 }

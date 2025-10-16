@@ -10,7 +10,7 @@ import pt.psoft.g1.psoftg1.authormanagement.repositories.AuthorDataModelMapper;
 
 
 @Component
-@Profile({"jpa", "jpa_redis"})  // Disponível para ambos os profiles
+@Profile({"jpa", "jpa_redis"})
 public class AuthorSQLMapper implements AuthorDataModelMapper {
     
     @Override
@@ -21,7 +21,7 @@ public class AuthorSQLMapper implements AuthorDataModelMapper {
             author.getAuthorNumber(),
             author.getName(),
             author.getBio(),
-            author.getPhotoURI(),
+            author.getPhotoURI(), 
             author.getVersion() != null ? author.getVersion() : 0L
         );
     }
@@ -32,8 +32,8 @@ public class AuthorSQLMapper implements AuthorDataModelMapper {
         
         Author author = new Author(
             dataModel.getName(),
-            dataModel.getBio(),
-            dataModel.getPhotoURI()
+            dataModel.getBio(), 
+            dataModel.getPhotoURI() 
         );
         
         author.setAuthorNumber(dataModel.getAuthorNumber());
