@@ -7,7 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 import pt.psoft.g1.psoftg1.PsoftG1Application;
-import pt.psoft.g1.psoftg1.configuration.factories.IdGenerationStrategyFactory;
+import pt.psoft.g1.psoftg1.configuration.factories.IdGeneration.IdGenerationStrategyFactory;
 import pt.psoft.g1.psoftg1.shared.services.idGeneration.*;
 
 import static org.junit.jupiter.api.Assertions.*;

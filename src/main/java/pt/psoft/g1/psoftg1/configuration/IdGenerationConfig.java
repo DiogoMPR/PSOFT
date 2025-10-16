@@ -2,8 +2,8 @@ package pt.psoft.g1.psoftg1.configuration;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import pt.psoft.g1.psoftg1.configuration.factories.IdGenerationServiceFactory;
-import pt.psoft.g1.psoftg1.configuration.factories.IdGenerationStrategyFactory;
+import pt.psoft.g1.psoftg1.configuration.factories.IdGeneration.IdGenerationServiceFactory;
+import pt.psoft.g1.psoftg1.configuration.factories.IdGeneration.IdGenerationStrategyFactory;
 import pt.psoft.g1.psoftg1.shared.services.idGeneration.IIdGenerationService;
 import pt.psoft.g1.psoftg1.shared.services.idGeneration.IIdGenerationStrategy;
 

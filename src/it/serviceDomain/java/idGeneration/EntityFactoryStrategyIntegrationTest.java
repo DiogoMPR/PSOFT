@@ -3,7 +3,7 @@ package idGeneration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import pt.psoft.g1.psoftg1.configuration.factories.IdGenerationServiceFactory;
+import pt.psoft.g1.psoftg1.configuration.factories.IdGeneration.IdGenerationServiceFactory;
 import pt.psoft.g1.psoftg1.shared.services.idGeneration.*;
 
 import java.lang.reflect.Field;
