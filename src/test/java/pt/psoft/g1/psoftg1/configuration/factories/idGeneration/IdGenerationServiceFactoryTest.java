@@ -1,4 +1,4 @@
-package pt.psoft.g1.psoftg1.configuration.factories;
+package pt.psoft.g1.psoftg1.configuration.factories.idGeneration;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
