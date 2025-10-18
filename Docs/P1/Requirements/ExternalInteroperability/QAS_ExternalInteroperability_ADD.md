@@ -9,10 +9,10 @@
 This document applies the **Attribute-Driven Design (ADD)** method to the **External API Interoperability** quality attribute scenario (QAS 17).  
 Two distinct architectural problems are analyzed and addressed:
 
-- **Part A:** Adding support for **Google Books** and **ISBNdb** APIs to increase interoperability.
+- **Part A:** Adding support for **Google Books** and **Open Library Search** APIs to increase interoperability.
 - **Part B:** **Breaking dependency** on the **API Ninjas** integration to reduce coupling and improve modifiability.
 
-Each subproblem is treated as a separate ADD iteration.
+Each sub-problem is treated as a separate ADD iteration.
 
 ---
 
@@ -23,20 +23,20 @@ Each subproblem is treated as a separate ADD iteration.
 ## 2. Step 1 – Confirm There Is Sufficient Requirements Information
 
 ### 2.1 Objective
-Allow the system to interoperate with new external APIs (Google Books, ISBNdb) without architectural redesign.
+Allow the system to interoperate with new external APIs (Google Books, Open Library Search) without architectural redesign.
 
 ### 2.2 Problem Statement
 Currently, only one API (API Ninjas) is supported. The goal is to make the architecture flexible enough to add additional APIs for book data retrieval.
 
 ### 2.3 Requirements (SMART)
 
-| Requirement    | Description                                                           |
-|----------------|-----------------------------------------------------------------------|
-| **Specific**   | Integrate Google Books and ISBNdb APIs for book metadata retrieval.   |
-| **Measurable** | Each API integration completed until the deadline of the Project 1.   |
-| **Attainable** | Using adapters for each external API.                                 |
-| **Relevant**   | Improves data accuracy, reduces dependency on a single source.        |
-| **Time-bound** | Implemented by the end of the next sprint.                            |
+| Requirement    | Description                                                                      |
+|----------------|----------------------------------------------------------------------------------|
+| **Specific**   | Integrate Google Books and Open Library Search APIs for book metadata retrieval. |
+| **Measurable** | Each API integration completed until the deadline of the Project 1.              |
+| **Attainable** | Using adapters for each external API.                                            |
+| **Relevant**   | Improves data accuracy, reduces dependency on a single source.                   |
+| **Time-bound** | Implemented by the end of the next sprint.                                       |
 
 ### 2.4 Variation Points
 - External API endpoints.
@@ -44,7 +44,7 @@ Currently, only one API (API Ninjas) is supported. The goal is to make the archi
 - Response formats and data structures.
 
 ### 2.5 Evolution Points
-- Support for additional book APIs (e.g., OpenLibrary).
+- Support for additional book APIs (e.g., ISBNdb).
 - Configurable source priority via environment variables.
 
 ---
@@ -67,25 +67,26 @@ Add new APIs while maintaining compatibility with the existing architecture.
 ## 4. Step 3 – Choose Element(s) of the System to Decompose
 
 ### 4.1 Selected Element
-External API Access Layer — the component responsible for communicating with external services.
+**External ISBN Service Layer** — the layer that mediates communication between the internal book management domain and external ISBN providers.
 
 ### 4.2 Rationale
-All external integrations occur here; isolating it allows adding APIs without changing domain or service logic.
+All external integrations (e.g., Google Books, Open Library Search) are encapsulated in this layer.  
+Decomposing it allows adding or replacing APIs without modifying the service or controller logic.
 
 ### 4.3 Expected Outcome
-- New adapters for Google Books and ISBNdb.
-- Factory to select API implementation.
-- Clean, extensible interface supporting multiple providers.
+- Define a single abstraction `IIsbnApiAdapter`.
+- Implement one adapter per provider (e.g., `GoogleBooksAdapter`, `OpenLibrarySearchAdapter`).
+- Provide a `IsbnApiFactory` for dynamic selection via configuration.
 
 ## 5. Step 4 – Choose Design Concepts That Satisfy the Requirements
 
 ### 5.1 Applied Tactics
 
-| Attribute        | Tactic                | Description                             |
-|------------------|-----------------------|-----------------------------------------|
-| Interoperability | Adapter Pattern       | Encapsulate differences between APIs.   |
-| Extensibility    | Factory Pattern       | Instantiate adapters dynamically.       |
-| Maintainability  | Interface Abstraction | Define common interface `IExternalAPI`. |
+| Attribute        | Tactic                | Description                                              |
+|------------------|-----------------------|----------------------------------------------------------|
+| Interoperability | Adapter Pattern       | Encapsulate provider-specific logic behind an interface. |
+| Extensibility    | Factory Pattern       | Select API implementation based on configuration value.  |
+| Maintainability  | Service Delegation    | Keep service logic independent from external providers.  |
 
 ### 5.2 Reference Architectures and Patterns
 - **Adapter Pattern:** For integrating APIs with different interfaces.
@@ -104,44 +105,46 @@ Adapters allow uniform handling of all APIs while minimizing code duplication.
 
 ### 6.1 Main Components
 
-| Component            | Responsibility                                |
-|----------------------|-----------------------------------------------|
-| `IExternalAPI`       | Common interface for all API integrations.    |
-| `GoogleBooksAdapter` | Retrieves data from Google Books.             |
-| `ISBNdbAdapter`      | Retrieves data from ISBNdb.                   |
-| `ExternalAPIFactory` | Selects and instantiates the correct adapter. |
-| `ExternalAPIService` | Consumes the interface and normalizes data.   |
+| Component                  | Responsibility                                                          |
+|----------------------------|-------------------------------------------------------------------------|
+| `IIsbnApiAdapter`          | Defines the contract for all ISBN API integrations.                     |
+| `GoogleBooksAdapter`       | Connects to Google Books API and retrieves ISBN by title.               |
+| `OpenLibrarySearchAdapter` | Connects to Open Library Search API.                                    |
+| `IsbnApiFactory`           | Reads configuration and instantiates the active adapter implementation. |
+| `IsbnService`              | Consumes the adapter to fetch ISBN data.                                |
 
 ### 6.2 Class Diagram
 
 ![ClassDiagram.png](ClassDiagram.png)
 
-This diagram shows:
-- A single **interface** (`IExternalAPI`) defining the integration contract.
-- **Three adapters** implementing it (`GoogleBooksAdapter`, `ISBNdbAdapter`, `APINinjasAdapter`).
-- A **factory** responsible for selecting the appropriate adapter at runtime using `.env`.
-- A **service** depending only on the abstraction.
-- A simple **DTO** data model shared across all adapters.
+his diagram shows:
+- A single **interface** (`IIsbnApiAdapter`) defining the contract for all ISBN API integrations.
+- **Two adapters** implementing it — one active (`GoogleBooksAdapter`) and one planned (`OpenLibrarySearchAdapter`).
+- A **factory** (`IsbnApiFactory`) responsible for selecting and instantiating the correct adapter at runtime based on the configuration in `application.yml`.
+- A **service** (`IsbnService`) that depends only on the abstraction and remains independent of provider-specific logic.
+- A **mapper** (`IsbnMapper`) that converts raw ISBN data into standardized **DTOs** (`IsbnDTO`) shared across all adapters.
 
 ---
 
 ## 7. Step 6 – Evaluate and Refine the Architecture
 
-| Concern             | Benefit              | Cost                               |
-|---------------------|----------------------|------------------------------------|
-| Adapter Abstraction | Easy to add new APIs | Need to maintain multiple adapters |
-| Factory Selection   | Runtime flexibility  | Slight overhead in configuration   |
+| Concern                   | Benefit                                     | Cost                                    |
+|---------------------------|---------------------------------------------|-----------------------------------------|
+| Adapter Abstraction       | Easy to add or switch API providers         | Need to maintain multiple adapters      |
+| Factory Configuration     | Runtime flexibility and environment control | Slight configuration complexity         |
+| Service Isolation         | No refactor needed when adding new APIs     | Requires careful testing of adapters    |
 
-**Result:** System can consume new APIs with no service changes.
+**Result:**  
+The system can now integrate multiple ISBN providers without altering the `IsbnService` or controller.
 
 ---
 
 ## 8. Step 7 – Iteration Closure
 
 **Outcome:**
-- Google Books and ISBNdb integrations added as independent adapters.
-- API selection handled via `.env`.
-- Interoperability achieved with minimal changes.
+- Google Books integration implemented as `GoogleBooksAdapter`.
+- API selection handled dynamically through `IsbnApiFactory` and `application.yml`.
+- The architecture supports future additions like `OpenLibrarySearchAdapter` with no service refactoring.
 
 ---
 

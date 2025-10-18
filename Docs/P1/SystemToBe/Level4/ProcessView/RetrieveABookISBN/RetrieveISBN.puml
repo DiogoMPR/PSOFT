@@ -1,0 +1,29 @@
+@startuml
+autonumber
+
+title "To Retrieve a Book's ISBN by Title "
+
+actor "Anyone" as L
+participant "REST API" as API
+participant "Backend" as BE
+
+activate L
+
+    L -> API : GET /books/isbn?title={title}
+    activate API
+
+        API -> BE : getIsbnByTitle(title)
+        activate BE
+
+            BE -> : getIsbnByTitle(title)
+
+            BE <-- : ISBN
+
+        BE --> API : ISBN
+        deactivate BE
+
+        API --> L : 200 OK - Book's ISBN
+    deactivate API
+
+deactivate L
+@enduml

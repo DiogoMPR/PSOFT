@@ -8,23 +8,23 @@ The system currently supports only a single external API (API Ninjas), which lim
 ---
 
 ## **Problem**
-How to integrate **multiple external APIs** (Google Books and ISBNdb) to retrieve book data while maintaining **low coupling**, **modifiability**, and **runtime flexibility**.
+How to integrate **multiple external APIs** (Google Books and Open Library Search) to retrieve ISBN data while maintaining **low coupling**, **modifiability**, and **runtime flexibility**.
 
 ---
 
 ## **Summary of Solution**
-Introduce an **Adapter–Factory design architecture** for external APIs:
-- Each API (Google Books, ISBNdb, API Ninjas) implements a common interface (`IExternalAPI`).
-- A **Factory** selects the correct adapter at runtime using `.env` configuration.
-- The **Service Layer** depends only on the abstraction (`IExternalAPI`), enabling new APIs to be added without code changes.
+Introduce an **Adapter–Factory architectural approach** for external API interoperability:
+- Each API (Google Books, Open Library Search, API Ninjas) implements a common interface (`IIsbnApiAdapter`).
+- A **Factory** (`IsbnApiFactory`) selects the correct adapter at runtime based on the configuration in `application.yml`.
+- The **Service Layer** (`IsbnService`) depends only on the abstraction (`IIsbnApiAdapter`), allowing new APIs to be added without changing business logic.
 
 ---
 
 ## **Factors**
-- Different APIs expose **distinct data formats**, **authentication schemes**, and **response structures**.
-- **Future expansion** may require integrating other APIs (e.g., OpenLibrary).
-- **Environment-specific configuration** (e.g., development, testing, production) requires flexibility.
-- System must maintain **compatibility** and **data consistency** across different providers.
+- Different APIs expose **distinct data formats**, **authentication requirements**, and **response structures**.
+- The system must remain **scalable** to include future APIs (e.g., ISBNdb).
+- **Configuration flexibility** is needed to adjust API preferences per environment (development, testing, production).
+- The architecture must preserve **data consistency** and **compatibility** across all adapters.
 
 ---
 
@@ -67,5 +67,5 @@ This approach:
 ---
 
 ## **Conclusion**
-The introduction of Google Books and ISBNdb through the **Adapter–Factory** approach successfully increases **interoperability** while maintaining **low coupling**.  
-This architecture prepares the system for future integrations and decouples it from API Ninjas, ensuring long-term scalability and flexibility.
+The integration of Google Books and Open Library Search using the **Adapter–Factory** approach significantly improves **interoperability** while maintaining **low coupling** and **scalability**.  
+This architecture ensures that the system can easily incorporate additional APIs in the future—such as ISBNdb—without modifying core business or service logic.
