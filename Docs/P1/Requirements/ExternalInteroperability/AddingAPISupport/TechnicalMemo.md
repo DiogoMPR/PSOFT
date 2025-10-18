@@ -3,69 +3,75 @@
 ---
 
 ## **Issue**
-The system currently supports only a single external API (API Ninjas), which limits interoperability and increases the risk of dependency on a single provider.
+The system previously depended solely on **API Ninjas** for event retrieval, creating tight coupling and limiting flexibility for future integrations.
 
 ---
 
 ## **Problem**
-How to integrate **multiple external APIs** (Google Books and Open Library Search) to retrieve ISBN data while maintaining **low coupling**, **modifiability**, and **runtime flexibility**.
+How to **decouple** the system from API Ninjas and enable **interoperability** with multiple event APIs while maintaining **modularity**, **maintainability**, and **runtime configurability**.
 
 ---
 
 ## **Summary of Solution**
-Introduce an **Adapter–Factory architectural approach** for external API interoperability:
-- Each API (Google Books, Open Library Search, API Ninjas) implements a common interface (`IIsbnApiAdapter`).
-- A **Factory** (`IsbnApiFactory`) selects the correct adapter at runtime based on the configuration in `application.yml`.
-- The **Service Layer** (`IsbnService`) depends only on the abstraction (`IIsbnApiAdapter`), allowing new APIs to be added without changing business logic.
+Introduce an **Adapter–Factory–Mapper** architectural approach for event API interoperability:
+- Each API (e.g., API Ninjas, Historical Events API) implements a common interface (`IEventsApiAdapter`).
+- A **Factory** (`EventsApiFactory`) dynamically selects the appropriate adapter based on the configuration in `application.yml`.
+- A **Mapper** (`IEventMapper`) converts provider-specific responses to a standardized internal `EventDTO`.
+- A **Spring Configuration** class (`EventsApiConfig`) exposes the active adapter as a bean, enabling **Dependency Injection**.
+- The **Service Layer** depends only on the abstraction (`IEventsApiAdapter`), ensuring no direct dependency on external APIs.
 
 ---
 
 ## **Factors**
-- Different APIs expose **distinct data formats**, **authentication requirements**, and **response structures**.
-- The system must remain **scalable** to include future APIs (e.g., ISBNdb).
-- **Configuration flexibility** is needed to adjust API preferences per environment (development, testing, production).
-- The architecture must preserve **data consistency** and **compatibility** across all adapters.
-
+- Different event APIs expose **varied endpoints**, **response formats**, and **authentication methods**.
+- Future extensibility to new providers (e.g., Time Machine API, World History API).
+- **Centralized configuration** in `application.yml` to control the active provider.
+- **Mapper layer** ensures internal model consistency across different APIs.
 ---
 
 ## **Solution**
 
 ### **Use Adapter Pattern because:**
-It isolates API-specific logic, allowing new integrations without affecting domain or service logic.
+It encapsulates each API’s logic, providing a unified interface for retrieving events regardless of the provider.
 
 ### **Use Factory Pattern because:**
-It dynamically selects the adapter at runtime based on `.env` configuration, supporting different deployments or API preferences.
+It enables **runtime selection** of the active provider based on configuration, ensuring the system is flexible and environment-independent.
 
-### **Defer Binding because:**
-Adapters are instantiated at startup according to configuration values, avoiding compile-time dependencies.
+### **Use Mapper Pattern because:**
+It standardizes data transformation between external API formats and internal DTOs (`EventDTO`), preserving internal data integrity.
+
+### **Use Spring Configuration because:**
+It centralizes bean creation (`EventsApiConfig`), ensuring adapters are injected cleanly without manual wiring.
 
 ---
 
 ## **Motivation**
 This approach:
-- Promotes **extensibility** by supporting additional APIs without major redesign.
-- Enhances **maintainability** by localizing changes within adapters.
-- Reduces **vendor lock-in** and dependency on API Ninjas.
-- Enables **runtime flexibility** through `.env`-based selection.
+- Ensures **low coupling** and **high cohesion**.
+- Improves **maintainability** by isolating API-specific code.
+- Enables **scalability** to integrate new event APIs with minimal impact.
+- Aligns with **Clean Architecture** and **Dependency Inversion** principles.
 
 ---
 
 ## **Alternatives**
-| Option                                            | Description                                      | Evaluation                                                 |
-|---------------------------------------------------|--------------------------------------------------|------------------------------------------------------------|
-| Direct integration in service layer               | Add API-specific logic directly in the service   | ❌ High coupling and poor scalability                       |
-| Use a single composite adapter                    | Merge all APIs under one adapter class           | ⚠️ Reduces modularity and increases maintenance complexity |
-| Implement independent adapters + factory (chosen) | Create one adapter per API and select at runtime | ✅ Clean, modular, and maintainable                         |
+| Option                                             | Description                                      | Evaluation                                                   |
+|----------------------------------------------------|--------------------------------------------------|--------------------------------------------------------------|
+| Direct integration with API Ninjas                 | Keep current direct dependency                   | ❌ High coupling and poor maintainability                     |
+| Composite adapter for all APIs                     | Merge all APIs under one adapter class           | ⚠️ Reduces modularity and flexibility                        |
+| Independent adapters + factory + mapper (chosen)   | Modular, extendable, and easily configurable     | ✅ Clean, maintainable, and future-proof                      |
+
 
 ---
 
 ## **Pending Issues**
-- Handling **API prioritization** when multiple APIs provide conflicting data.
-- Managing **API authentication keys** securely across environments.
-- Implementing **fallback strategies** when an API is unavailable.
+- Implementing **fallback mechanisms** when the primary API fails.
+- Managing **rate limits** and **authentication tokens** per provider.
+- Adding **logging and tracing** for adapter-level observability.
 
 ---
 
 ## **Conclusion**
-The integration of Google Books and Open Library Search using the **Adapter–Factory** approach significantly improves **interoperability** while maintaining **low coupling** and **scalability**.  
-This architecture ensures that the system can easily incorporate additional APIs in the future—such as ISBNdb—without modifying core business or service logic.
+Decoupling API Ninjas through the **Adapter–Factory–Mapper** architecture eliminates vendor lock-in and introduces **runtime flexibility**.  
+This structure allows seamless integration of future event providers by simply implementing the `IEventsApiAdapter` interface and updating the configuration file.  
+The system now adheres to **Clean Architecture** and supports sustainable growth through a well-defined, modular, and extensible design.

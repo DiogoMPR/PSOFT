@@ -1,0 +1,75 @@
+@startuml
+
+title "To Know a Reader's Details (Decoupled External Events Access)"
+
+participant "<<Controller>>\nReaderController" as Ctrl
+participant "<<Service>>\nIReaderService" as IReaderService
+participant "<<ServiceImpl>>\nReaderServiceImpl" as ReaderServiceImpl
+participant "<<Repository>>\nIReaderRepository" as IReaderRepo
+participant "<<RepositoryImpl>>\nReaderRepositoryImpl" as ReaderRepo
+participant "<<Mapper>>\nReaderViewMapper" as Mapper
+participant "<<Domain>>\nReader" as Reader
+participant "<<Adapter>>\nIEventsApiAdapter" as IEventsAdapter
+participant "<<Factory>>\nEventsApiFactory" as Factory
+participant "<<ExternalAPI>>\nExternal Events Provider\n(e.g., API Ninjas, Historical Events)" as ExternalApi
+participant "<<Mapper>>\nIEventMapper" as EventMapper
+
+-> Ctrl : GET /api/readers/{readerNumber}
+activate Ctrl
+
+Ctrl -> IReaderService : findByReaderNumber(readerNumber)
+activate IReaderService
+IReaderService -> ReaderServiceImpl : findByReaderNumber(readerNumber)
+activate ReaderServiceImpl
+ReaderServiceImpl -> IReaderRepo : findByReaderNumber(readerNumber)
+activate IReaderRepo
+IReaderRepo -> ReaderRepo : findByReaderNumber(readerNumber)
+activate ReaderRepo
+ReaderRepo -> : SELECT * FROM readers WHERE reader_number = ?
+ReaderRepo <-- : ReaderDetails
+ReaderRepo --> IReaderRepo : ReaderDetails
+deactivate ReaderRepo
+IReaderRepo --> ReaderServiceImpl : ReaderDetails
+deactivate IReaderRepo
+ReaderServiceImpl --> IReaderService : ReaderDetails
+deactivate ReaderServiceImpl
+IReaderService --> Ctrl : ReaderDetails
+deactivate IReaderService
+
+Ctrl -> Mapper : toReaderQuoteView(readerDetails)
+activate Mapper
+Mapper --> Ctrl : ReaderQuoteView
+deactivate Mapper
+
+Ctrl -> Reader : getBirthDate()
+activate Reader
+Reader --> Ctrl : birthYear, birthMonth
+deactivate Reader
+
+Ctrl -> IEventsAdapter : getEventByYearMonth(birthYear, birthMonth)
+activate IEventsAdapter
+
+IEventsAdapter -> Factory : getActiveAdapter()
+activate Factory
+Factory --> IEventsAdapter : ActiveAdapter (e.g., NinjasAdapter)
+deactivate Factory
+
+IEventsAdapter -> ExternalApi : fetchEvent(birthYear, birthMonth)
+activate ExternalApi
+ExternalApi --> IEventsAdapter : ExternalEventResponse
+deactivate ExternalApi
+
+IEventsAdapter -> EventMapper : mapToEventDTO(ExternalEventResponse)
+activate EventMapper
+EventMapper --> IEventsAdapter : EventDTO
+deactivate EventMapper
+
+IEventsAdapter --> Ctrl : EventDTO
+deactivate IEventsAdapter
+
+Ctrl -> Ctrl : setQuote(EventDTO.quote)
+
+<-- Ctrl : 200 OK ReaderQuoteView
+deactivate Ctrl
+
+@enduml

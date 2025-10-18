@@ -155,58 +155,58 @@ The system can now integrate multiple ISBN providers without altering the `IsbnS
 ## 2. Step 1 – Confirm There Is Sufficient Requirements Information
 
 ### 2.1 Objective
-Remove tight coupling between the application and API Ninjas.
+Remove tight coupling between the application and API Ninjas as the exclusive events provider.
 
 ### 2.2 Problem Statement
 Currently, the system’s service layer depends directly on API Ninjas.  
-Any API change requires service refactoring, violating modularity and maintainability.
+Any change in that external API requires refactoring internal services, violating modularity and maintainability.
 
 ### 2.3 Requirements (SMART)
 
-| Requirement    | Description                                 |
-|----------------|---------------------------------------------|
-| **Specific**   | Abstract API Ninjas behind an interface.    |
-| **Measurable** | Removal of direct dependencies in ≤ 1 week. |
-| **Attainable** | Through adapter and factory patterns.       |
-| **Relevant**   | Reduces vendor lock-in.                     |
-| **Time-bound** | Completed within current sprint.            |
+| Requirement    | Description                                      |
+|----------------|--------------------------------------------------|
+| **Specific**   | Abstract API Ninjas behind a generic interface.  |
+| **Measurable** | Removal of direct dependencies in ≤ 1 week.      |
+| **Attainable** | Through Adapter, Factory, and DI patterns.       |
+| **Relevant**   | Reduces vendor lock-in and simplifies evolution. |
+| **Time-bound** | Completed within the current sprint.             |
 
 ### 2.4 Variation Points
-- Possible replacement of API Ninjas with other APIs.
+- Possible replacement of API Ninjas with alternative event APIs.
 
 ### 2.5 Evolution Points
-- Allow fallback or composite configuration between APIs.
+- Allow fallback or composite configuration between multiple providers.
 
 ---
 
 ## 3. Step 2 – Establish Goals and Select Inputs for Iteration
 
 ### 3.1 Iteration Goal
-Decouple API Ninjas by encapsulating its logic behind a unified abstraction.
+Decouple API Ninjas by encapsulating its logic behind a unified abstraction for event retrieval.
 
 ### 3.2 Drivers
 
-| Type                  | Description                          |
-|-----------------------|--------------------------------------|
-| **Functional**        | Fetch book data through abstraction. |
-| **Quality Attribute** | Modifiability and maintainability.   |
-| **Constraint**        | Preserve current functionality.      |
+| Type                  | Description                             |
+|-----------------------|-----------------------------------------|
+| **Functional**        | Fetch event data through abstraction.   |
+| **Quality Attribute** | Modifiability and maintainability.      |
+| **Constraint**        | Preserve current event functionality.   |
 
 ---
 
 ## 4. Step 3 – Choose Element(s) of the System to Decompose
 
 ### 4.1 Selected Element
-API Integration Class (currently tied to API Ninjas).
+The external **Events API integration** (currently bound to API Ninjas).
 
 ### 4.2 Rationale
-All API calls are concentrated in this component, making it the primary coupling point.  
+All event-related external calls are concentrated in this component, making it the main coupling point.  
 Decomposing it allows clean separation and future extensibility.
 
 ### 4.3 Expected Outcome
-- Introduce `IExternalAPI` as abstraction.
-- Implement `APINinjasAdapter` conforming to it.
-- Service layer depends only on the interface.
+- Introduce `IEventsApiAdapter` as the unified abstraction.
+- Implement `NinjasAdapter` conforming to that interface.
+- Service layer depends only on `IEventsApiAdapter`, not on API Ninjas directly.
 
 ---
 
@@ -214,22 +214,37 @@ Decomposing it allows clean separation and future extensibility.
 
 ### 5.1 Applied Tactics
 
-| Attribute       | Tactic               | Description                           |
-|-----------------|----------------------|---------------------------------------|
-| Modifiability   | Adapter Pattern      | Wrap API Ninjas logic.                |
-| Maintainability | Dependency Inversion | Use interface instead of direct call. |
-| Extensibility   | Factory Pattern      | Dynamically select provider.          |
+| Attribute       | Tactic                 | Description                                 |
+|-----------------|------------------------|---------------------------------------------|
+| Modifiability   | Adapter Pattern        | Encapsulates API Ninjas logic.              |
+| Maintainability | Dependency Inversion   | Services depend on interface, not adapter.  |
+| Extensibility   | Factory Pattern        | Dynamically selects provider at runtime.    |
+| Maintainability | Dependency Injection   | Managed by Spring `@Configuration` beans.   |
 
 ### 5.2 Reference Architectures and Patterns
 - **Clean Architecture** for dependency inversion.
 - **Adapter + Factory Patterns** for runtime binding.
+- **Spring Boot DI** for component lifecycle management.
 
 ### 5.3 Architectural Design Alternatives and Rationale
-- **Option 1:** Keep API Ninjas integrated directly → ❌ Rejected.
-- **Option 2:** Wrap API Ninjas in adapter → ✅ Chosen.
+
+| Option                                          | Description                        | Decision   |
+|-------------------------------------------------|------------------------------------|------------|
+| **1.** Keep API Ninjas integrated directly      | Simpler initially, tightly coupled | ❌ Rejected |
+| **2.** Wrap API Ninjas behind adapter + factory | Decoupled and extendable           | ✅ Chosen   |
 
 ### 5.4 Decision Rationale
-Encapsulating API Ninjas enables safe replacement or coexistence with others later.
+Encapsulating API Ninjas enables safe replacement or coexistence with other providers later.  
+Selection of the provider is controlled by `application.yml` through the property:
+
+```yaml
+app:
+  events-provider:
+    active: ninja
+    providers:
+      ninja:
+        base-url: https://api.api-ninjas.com/v1/
+```
 
 ---
 
@@ -237,41 +252,53 @@ Encapsulating API Ninjas enables safe replacement or coexistence with others lat
 
 ### 6.1 Main Components
 
-| Component            | Responsibility                 |
-|----------------------|--------------------------------|
-| `IBookExternalAPI`   | Unified contract.              |
-| `APINinjasAdapter`   | Encapsulates API Ninjas logic. |
-| `ExternalAPIFactory` | Chooses the active adapter.    |
-| `ExternalAPIService` | Consumes the abstraction.      |
+| Component             | Responsibility                                                   |
+|-----------------------|------------------------------------------------------------------|
+| `IEventsApiAdapter`   | Unified contract for all external events providers.              |
+| `NinjasAdapter`       | Encapsulates API Ninjas communication logic.                     |
+| `IEventsApiFactory`   | Defines contract for creating adapters based on configuration.   |
+| `EventsApiFactory`    | Chooses and instantiates the correct adapter at runtime.         |
+| `EventsApiConfig`     | Spring configuration exposing the adapter as a bean.             |
+| `WebClientConfig`     | Provides a configured `WebClient` bean for external API calls.   |
+| `IEventMapper`        | Maps API responses to internal DTO objects.                      |
+| `EventDTO`            | Data model used to represent standardized event information.     |
+
+---
 
 ### 6.2 Class Diagram
 
 ![ClassDiagram.png](ClassDiagram.png)
 
 This diagram shows:
-- A single **interface** (`IExternalAPI`) defining the integration contract.
-- **Three adapters** implementing it (`GoogleBooksAdapter`, `ISBNdbAdapter`, `APINinjasAdapter`).
-- A **factory** responsible for selecting the appropriate adapter at runtime using `.env`.
-- A **service** depending only on the abstraction.
-- A simple **DTO** data model shared across all adapters.
+- A single **interface** (`IEventsApiAdapter`) defining the contract for retrieving events.
+- One **adapter** (`NinjasAdapter`) implementing this interface, responsible for interacting with the API Ninjas endpoint.
+- A **factory** (`EventsApiFactory`) that selects the appropriate adapter based on `application.yml`.
+- A **Spring configuration class** (`EventsApiConfig`) that exposes the selected adapter as a Spring bean.
+- Supporting **utility components** (`WebClientConfig`, `IEventMapper`) that handle HTTP communication and mapping respectively.
+- A shared **DTO model** (`EventDTO`) that represents internal standardized event data.
 
 ---
 
 ## 7. Step 6 – Evaluate and Refine the Architecture
 
-| Concern             | Benefit                    | Cost                            |
-|---------------------|----------------------------|---------------------------------|
-| Adapter Layer       | Easy to replace API Ninjas | Requires one-time refactor      |
-| Factory Abstraction | Runtime configurability    | Slight configuration complexity |
+| Concern             | Benefit                                      | Cost                              |
+|---------------------|----------------------------------------------|-----------------------------------|
+| Adapter Layer       | Enables easy replacement of API Ninjas       | Requires initial refactoring      |
+| Factory Abstraction | Allows runtime configurability via YAML file | Slight configuration complexity   |
+| WebClientConfig     | Centralizes HTTP client configuration        | Minimal setup overhead            |
+| Mapper Layer        | Keeps internal data models stable            | Small maintenance for new APIs    |
 
 **Result:**  
-API Ninjas is now **pluggable**, and the system can function even if it’s disabled or replaced.
+API Ninjas is now **modular and replaceable**, and the system can operate even if it’s replaced by a different provider or temporarily unavailable.  
+New providers (e.g., *Historical Events API*, *Time Machine API*) can be integrated simply by implementing `IEventsApiAdapter` and updating the YAML configuration.
 
 ---
 
 ## 8. Step 7 – Iteration Closure
 
 **Outcome:**
-- Dependency on API Ninjas removed.
-- System uses an abstracted interface for all APIs.
-- Prepares foundation for future API additions.
+- Dependency on API Ninjas **fully removed**.
+- The system now interacts with events through the abstract `IEventsApiAdapter` interface.
+- Provider selection is **dynamic**, managed via the `app.events-provider.active` property in `application.yml`.
+- The architecture adheres to **Clean Architecture** and **Dependency Inversion** principles.
+- The implementation establishes a **scalable and future-proof** foundation for adding multiple external event APIs.
