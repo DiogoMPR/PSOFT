@@ -23,7 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
-import pt.psoft.g1.psoftg1.external.service.ApiNinjasService;
+import pt.psoft.g1.psoftg1.external.service.events.IEventsApiService;
 import pt.psoft.g1.psoftg1.lendingmanagement.api.LendingView;
 import pt.psoft.g1.psoftg1.lendingmanagement.api.LendingViewMapper;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
@@ -60,7 +60,7 @@ class ReaderController {
     private final LendingViewMapper lendingViewMapper;
     private final ConcurrencyService concurrencyService;
     private final FileStorageService fileStorageService;
-    private final ApiNinjasService apiNinjasService;
+    private final IEventsApiService eventsApiService;
 
     @Operation(summary = "Gets the reader data if authenticated as Reader or all readers if authenticated as Librarian")
     @ApiResponse(description = "Success", responseCode = "200", content = { @Content(mediaType = "application/json",
@@ -102,7 +102,7 @@ class ReaderController {
         int birthYear = readerDetails.getBirthDate().getBirthDate().getYear();
         int birhMonth = readerDetails.getBirthDate().getBirthDate().getMonthValue();
 
-        readerQuoteView.setQuote(apiNinjasService.getRandomEventFromYearMonth(birthYear, birhMonth));
+        readerQuoteView.setQuote(eventsApiService.getRandomEventFromYearMonth(birthYear, birhMonth));
 
         return ResponseEntity.ok()
                 .eTag(Long.toString(readerDetails.getVersion()))

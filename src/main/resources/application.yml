@@ -2,7 +2,7 @@
 # 🌍 APP CONFIGURATION
 # =====================================================
 app:
-  description: "Main configuration for ISBN provider, and ID generation."
+  description: "Main configuration for ISBN provider ID generation and Events provider"
 
   # -----------------------------------------------------
   # 📚 External ISBN Lookup
@@ -23,3 +23,13 @@ app:
   id-generation:
     format: base65
     #format: timestamp_hex
+
+  # -----------------------------------------------------
+  # 🗓️ External Events API
+  # Choose one of: ninja
+  # -----------------------------------------------------
+  events-provider:
+    active: ninja
+    providers:
+      ninja:
+        base-url: https://api.api-ninjas.com/v1/

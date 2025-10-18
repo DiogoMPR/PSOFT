@@ -1,4 +1,4 @@
-package pt.psoft.g1.psoftg1.external.service;
+package pt.psoft.g1.psoftg1.external.service.events;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
