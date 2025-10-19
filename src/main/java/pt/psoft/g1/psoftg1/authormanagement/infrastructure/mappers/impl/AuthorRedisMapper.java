@@ -14,12 +14,12 @@ public class AuthorRedisMapper implements AuthorDataModelMapper {
     @Override
     public AuthorDataModel toDataModel(Author author) {
         if (author == null) return null;
-        
+
         return new AuthorRedisDataModel(
             author.getAuthorNumber(),
             author.getName() != null ? author.getName() : null,
             author.getBio() != null ? author.getBio() : null,
-            author.getPhoto() != null ? author.getPhoto().toString() : null,
+            author.getPhotoURI(),
             author.getVersion()
         );
     }

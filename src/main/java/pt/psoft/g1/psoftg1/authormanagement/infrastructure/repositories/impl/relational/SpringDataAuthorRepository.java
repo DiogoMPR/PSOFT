@@ -17,27 +17,32 @@ public interface SpringDataAuthorRepository extends CrudRepository<AuthorSQLData
     @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.authorNumber = :authorNumber")
     Optional<AuthorSQLDataModel> findByAuthorNumber(Long authorNumber);
 
-    // Atualizar: a.name é agora String, não mais Name.name
-    @Query("SELECT new pt.psoft.g1.psoftg1.authormanagement.api.AuthorLendingView(a.name, COUNT(l.pk)) " +
-            "FROM Book b " +
-            "JOIN b.authors a " +
-            "JOIN Lending l ON l.book.pk = b.pk " +
-            "GROUP BY a.name " +
-            "ORDER BY COUNT(l) DESC")
+    // native SQL that counts lendings per author by joining BOOK_AUTHORS + LENDING + AUTHOR
+    // retorna projection (AuthorLendingView) — AuthorLendingView must be an interface projection
+    @Query(value =
+        "SELECT a.NAME AS name, COUNT(l.PK) AS lendings " +
+        "FROM author a " +
+        "JOIN BOOK_AUTHORS ba ON a.AUTHOR_NUMBER = ba.AUTHOR_NUMBER " +
+        "JOIN lending l ON ba.BOOK_PK = l.BOOK_PK " +
+        "GROUP BY a.NAME " +
+        "ORDER BY lendings DESC",
+        nativeQuery = true)
     Page<AuthorLendingView> findTopAuthorByLendings(Pageable pageable);
 
-    @Query("SELECT DISTINCT coAuthor FROM Book b " +
-            "JOIN b.authors coAuthor " +
-            "WHERE b IN (SELECT b FROM Book b JOIN b.authors a WHERE a.authorNumber = :authorNumber) " +
-            "AND coAuthor.authorNumber <> :authorNumber")
+    // co-authors via native SQL (returns AuthorSQLDataModel rows)
+    @Query(value =
+        "SELECT a.* FROM author a " +
+        "JOIN BOOK_AUTHORS ba ON a.AUTHOR_NUMBER = ba.AUTHOR_NUMBER " +
+        "WHERE ba.BOOK_PK IN (SELECT BOOK_PK FROM BOOK_AUTHORS WHERE AUTHOR_NUMBER = :authorNumber) " +
+        "AND a.AUTHOR_NUMBER <> :authorNumber",
+        nativeQuery = true)
     List<AuthorSQLDataModel> findCoAuthorsByAuthorNumber(Long authorNumber);
 
-    // Atualizar: a.name em vez de a.name.name
+    // JPQL: equality and prefix search (fixed LIKE syntax)
     @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.name = :name")
     List<AuthorSQLDataModel> searchByNameName(String name);
 
-    // Atualizar: a.name em vez de a.name.name
-    @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.name LIKE :name%")
+    @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.name LIKE CONCAT(:name, '%')")
     List<AuthorSQLDataModel> searchByNameNameStartsWith(String name);
 
     @Query("SELECT a FROM AuthorSQLDataModel a")

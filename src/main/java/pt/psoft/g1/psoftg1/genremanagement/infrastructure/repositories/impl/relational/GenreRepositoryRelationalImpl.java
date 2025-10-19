@@ -1,65 +1,94 @@
-package pt.psoft.g1.psoftg1.genremanagement.infrastructure.repositories.impl;
+package pt.psoft.g1.psoftg1.genremanagement.infrastructure.repositories.impl.relational;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Repository;
+
+import lombok.RequiredArgsConstructor;
+
+import jakarta.validation.constraints.NotNull;
+import jakarta.persistence.criteria.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Tuple;
 import jakarta.persistence.TypedQuery;
-import jakarta.persistence.criteria.*;
-import jakarta.validation.constraints.NotNull;
-import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.CrudRepository;
-import org.springframework.data.repository.query.Param;
-import pt.psoft.g1.psoftg1.bookmanagement.model.Book;
+
+// REPLACED imports: use SQL DataModels instead of *Entity classes
+import pt.psoft.g1.psoftg1.bookmanagement.infrastructure.datamodels.impl.BookSQLDataModel;
+import pt.psoft.g1.psoftg1.lendingmanagement.infrastructure.datamodels.impl.LendingSQLDataModel;
+import pt.psoft.g1.psoftg1.genremanagement.infrastructure.datamodels.impl.GenreSQLDataModel;
+// Mapper -> use SQL mapper that converts between GenreSQLDataModel <-> Genre
+import pt.psoft.g1.psoftg1.genremanagement.infrastructure.mappers.impl.GenreSQLMapper;
+
 import pt.psoft.g1.psoftg1.bookmanagement.services.GenreBookCountDTO;
 import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
 import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreRepository;
 import pt.psoft.g1.psoftg1.genremanagement.services.GenreLendingsDTO;
 import pt.psoft.g1.psoftg1.genremanagement.services.GenreLendingsPerMonthDTO;
-import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
 
-import java.time.LocalDate;
-import java.util.*;
-
-public interface SpringDataGenreRepository extends GenreRepository, GenreRepoCustom, CrudRepository<Genre, Integer> {
-
-    @Query("SELECT g FROM Genre g")
-    List<Genre> findAllGenres();
-
-    @Override
-    @Query("SELECT g FROM Genre g WHERE g.genre = :genreName" )
-    Optional<Genre> findByString(@Param("genreName")@NotNull String genre);
-
-    @Override
-    @Query("SELECT new pt.psoft.g1.psoftg1.bookmanagement.services.GenreBookCountDTO(g.genre, COUNT(b))" +
-            "FROM Genre g " +
-            "JOIN Book b ON b.genre.pk = g.pk " +
-            "GROUP BY g " +
-            "ORDER BY COUNT(b) DESC")
-    Page<GenreBookCountDTO> findTop5GenreByBookCount(Pageable pageable);
-}
-
-
-interface GenreRepoCustom{
-    List<GenreLendingsPerMonthDTO> getLendingsPerMonthLastYearByGenre();
-    List<GenreLendingsDTO> getAverageLendingsInMonth(LocalDate month, pt.psoft.g1.psoftg1.shared.services.Page page);
-    List<GenreLendingsPerMonthDTO> getLendingsAverageDurationPerMonth(LocalDate startDate, LocalDate endDate);
-
-}
-
+@Profile("jpa")
+@Primary
+@Repository
 @RequiredArgsConstructor
-class GenreRepoCustomImpl implements GenreRepoCustom {
-
-    private final EntityManager entityManager;
+public class GenreRepositoryRelationalImpl implements GenreRepository
+{
+    private final SpringDataGenreRepository genreRepo;
+    private final GenreSQLMapper genreSQLMapper;
+     private final EntityManager entityManager;
 
     @Override
-    public List<GenreLendingsPerMonthDTO> getLendingsPerMonthLastYearByGenre(){
+    public Iterable<Genre> findAll()
+    {
+        List<Genre> genres = new ArrayList<>();
+        for (GenreSQLDataModel g: genreRepo.findAll())
+        {
+            genres.add(genreSQLMapper.toModel(g));
+        }
+
+        return genres;
+    }
+
+    @Override
+    public Optional<Genre> findByString(String genreName)
+    {
+        Optional<GenreSQLDataModel> entityOpt = genreRepo.findByString(genreName);
+        return entityOpt.map(genreSQLMapper::toModel);
+    }
+
+    @Override
+    public Genre save(Genre genre)
+    {
+        return genreSQLMapper.toModel(genreRepo.save(genreSQLMapper.toDataModel(genre)));
+    }
+
+    @Override
+    public Page<GenreBookCountDTO> findTop5GenreByBookCount(Pageable pageable)
+    {
+        return genreRepo.findTop5GenreByBookCount(pageable);
+    }
+
+    @Override
+    public void delete(Genre genre)
+    {
+        genreRepo.delete(genreSQLMapper.toDataModel(genre));
+    }
+
+    @Override
+    public List<GenreLendingsPerMonthDTO> getLendingsPerMonthLastYearByGenre()
+    {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<Tuple> cq = cb.createTupleQuery();
-        Root<Lending> lendingRoot = cq.from(Lending.class);
-        Join<Lending, Book> bookJoin = lendingRoot.join("book");
-        Join<Book, Genre> genreJoin = bookJoin.join("genre");
+        Root<LendingSQLDataModel> lendingRoot = cq.from(LendingSQLDataModel.class);
+        Join<LendingSQLDataModel, BookSQLDataModel> bookJoin = lendingRoot.join("book");
+        Join<BookSQLDataModel, GenreSQLDataModel> genreJoin = bookJoin.join("genre");
 
         Expression<Integer> year = cb.function("YEAR", Integer.class, lendingRoot.get("startDate"));
         Expression<Integer> month = cb.function("MONTH", Integer.class, lendingRoot.get("startDate"));
@@ -101,9 +130,9 @@ class GenreRepoCustomImpl implements GenreRepoCustom {
         return getGenreLendingsPerMonthDtos(groupedResults);
     }
 
-
     @Override
-    public List<GenreLendingsDTO> getAverageLendingsInMonth(LocalDate month, pt.psoft.g1.psoftg1.shared.services.Page page){
+    public List<GenreLendingsDTO> getAverageLendingsInMonth(LocalDate month, pt.psoft.g1.psoftg1.shared.services.Page page)
+    {
         int days = month.lengthOfMonth();
         LocalDate firstOfMonth = LocalDate.of(month.getYear(), month.getMonth(), 1);
         LocalDate lastOfMonth = LocalDate.of(month.getYear(), month.getMonth(), days);
@@ -111,9 +140,9 @@ class GenreRepoCustomImpl implements GenreRepoCustom {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<GenreLendingsDTO> cq = cb.createQuery(GenreLendingsDTO.class);
 
-        Root<Lending> lendingRoot = cq.from(Lending.class);
-        Join<Lending, Book> bookJoin = lendingRoot.join("book", JoinType.LEFT);
-        Join<Book, Genre> genreJoin = bookJoin.join("genre", JoinType.LEFT);
+        Root<LendingSQLDataModel> lendingRoot = cq.from(LendingSQLDataModel.class);
+        Join<LendingSQLDataModel, BookSQLDataModel> bookJoin = lendingRoot.join("book", JoinType.LEFT);
+        Join<BookSQLDataModel, GenreSQLDataModel> genreJoin = bookJoin.join("genre", JoinType.LEFT);
 
         Expression<Long> loanCount = cb.count(lendingRoot.get("pk"));
         Expression<Number> dailyAvgLoans = cb.quot(cb.toDouble(loanCount), cb.literal(days));
@@ -136,13 +165,14 @@ class GenreRepoCustomImpl implements GenreRepoCustom {
     }
 
     @Override
-    public List<GenreLendingsPerMonthDTO> getLendingsAverageDurationPerMonth(LocalDate startDate, LocalDate endDate){
+    public List<GenreLendingsPerMonthDTO> getLendingsAverageDurationPerMonth(LocalDate startDate, LocalDate endDate)
+    {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<Tuple> cq = cb.createTupleQuery();
 
-        Root<Lending> lendingRoot = cq.from(Lending.class);
-        Join<Lending, Book> bookJoin = lendingRoot.join("book");
-        Join<Book, Genre> genreJoin = bookJoin.join("genre");
+        Root<LendingSQLDataModel> lendingRoot = cq.from(LendingSQLDataModel.class);
+        Join<LendingSQLDataModel, BookSQLDataModel> bookJoin = lendingRoot.join("book");
+        Join<BookSQLDataModel, GenreSQLDataModel> genreJoin = bookJoin.join("genre");
 
         Expression<Integer> yearExpr = cb.function("YEAR", Integer.class, lendingRoot.get("startDate"));
         Expression<Integer> monthExpr = cb.function("MONTH", Integer.class, lendingRoot.get("startDate"));
@@ -182,7 +212,8 @@ class GenreRepoCustomImpl implements GenreRepoCustom {
     }
 
     @NotNull
-    private List<GenreLendingsPerMonthDTO> getGenreLendingsPerMonthDtos(Map<Integer, Map<Integer, List<GenreLendingsDTO>>> groupedResults) {
+    private List<GenreLendingsPerMonthDTO> getGenreLendingsPerMonthDtos(Map<Integer, Map<Integer, List<GenreLendingsDTO>>> groupedResults)
+    {
         List<GenreLendingsPerMonthDTO> lendingsPerMonth = new ArrayList<>();
         for (Map.Entry<Integer, Map<Integer, List<GenreLendingsDTO>>> yearEntry : groupedResults.entrySet()) {
             int yearValue = yearEntry.getKey();

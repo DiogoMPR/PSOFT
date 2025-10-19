@@ -19,22 +19,19 @@ public class Name {
         setName(name);
     }
 
-    public void setName(String name){
-        if(name == null)
+    public void setName(String name) {
+        if (name == null) {
             throw new IllegalArgumentException("Name cannot be null");
-        if(name.isBlank())
-            throw new IllegalArgumentException("Name cannot be blank, nor only white spaces");
-        if(!StringUtilsCustom.isAlphanumeric(name))
-            throw new IllegalArgumentException("Name can only contain alphanumeric characters");
-
-/*
-        //  Logic moved to UserService.java, ReaderService.java
-        for(String forbidden : forbiddenNames){
-            if(name.contains(forbidden))
-                throw new IllegalArgumentException("Name contains forbidden word");
         }
-*/
-        this.name = name;
+        String trimmed = name.trim();
+        if (trimmed.isEmpty()) {
+            throw new IllegalArgumentException("Name cannot be empty");
+        }
+        // Accept any printable characters; only enforce length to avoid DB issues
+        if (trimmed.length() > 150) {
+            throw new IllegalArgumentException("Name is too long");
+        }
+        this.name = trimmed;
     }
     public String toString() {
         return this.name;
