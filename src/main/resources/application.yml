@@ -33,3 +33,4 @@ app:
     providers:
       ninja:
         base-url: https://api.api-ninjas.com/v1/
+        api-key: 5+r3ZsS7xtYhaB+AlUQ3Ig==p4vqLdDHkRdBehL8

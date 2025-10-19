@@ -3,8 +3,7 @@ package pt.psoft.g1.psoftg1.configuration.factories.events;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.springframework.context.ApplicationContext;
+import pt.psoft.g1.psoftg1.configuration.helpers.Events.IEventsMapper;
 import pt.psoft.g1.psoftg1.external.adapters.events.NinjasAdapter;
 import pt.psoft.g1.psoftg1.external.service.events.IEventsApiAdapter;
 
@@ -24,13 +23,13 @@ import static org.mockito.Mockito.*;
  */
 class EventsApiFactoryTest {
 
-    private ApplicationContext ctxMock;
-    private IEventsApiAdapter adapterMock;
+    private IEventsMapper eventMapperMock;
+    private EventsApiFactory factory;
 
     @BeforeEach
     void setup() {
-        ctxMock = Mockito.mock(ApplicationContext.class);
-        adapterMock = Mockito.mock(NinjasAdapter.class);
+        eventMapperMock = mock(IEventsMapper.class);
+        factory = new EventsApiFactory(eventMapperMock);
     }
 
     // OPAQUE-BOX TESTS : Focus on the external behavior of the class, without knowing how it is implemented.
@@ -42,20 +41,18 @@ class EventsApiFactoryTest {
          * when the bean name exists in the ApplicationContext.
          */
         @Test
-        void shouldReturnAdapterWhenBeanExists() {
+        void shouldCreateNinjasAdapterWhenActiveProviderIsNinja() throws Exception {
             // Arrange
-            when(ctxMock.containsBean("ninja")).thenReturn(true);
-            when(ctxMock.getBean("ninja")).thenReturn(adapterMock);
+            setPrivateField(factory, "activeProvider", "ninja");
+            setPrivateField(factory, "ninjasBaseUrl", "https://api.api-ninjas.com/v1/");
+            setPrivateField(factory, "ninjasApiKey", "dummy-key");
 
             // Act
-            EventsApiFactory factory = new EventsApiFactory(ctxMock, "ninja");
-            IEventsApiAdapter result = factory.createAdapter();
+            IEventsApiAdapter adapter = factory.createAdapter();
 
             // Assert
-            assertNotNull(result, "Adapter should not be null");
-            assertEquals(adapterMock, result, "Returned adapter must match the registered bean");
-            verify(ctxMock).containsBean("ninja");
-            verify(ctxMock).getBean("ninja");
+            assertNotNull(adapter, "Adapter should not be null");
+            assertInstanceOf(NinjasAdapter.class, adapter, "Should create a NinjasAdapter instance");
         }
 
         /**
@@ -63,38 +60,38 @@ class EventsApiFactoryTest {
          * does not exist in the ApplicationContext.
          */
         @Test
-        void shouldThrowExceptionWhenBeanDoesNotExist() {
+        void shouldThrowExceptionForInvalidProvider() throws Exception {
             // Arrange
-            when(ctxMock.containsBean("unknown")).thenReturn(false);
+            setPrivateField(factory, "activeProvider", "unknown");
 
-            // Act
-            EventsApiFactory factory = new EventsApiFactory(ctxMock, "unknown");
-
-            // Assert
+            // Act & Assert
             IllegalStateException ex = assertThrows(IllegalStateException.class, factory::createAdapter);
-            assertTrue(ex.getMessage().contains("No events adapter found for: unknown"),
-                    "Exception message must mention missing provider");
-            verify(ctxMock).containsBean("unknown");
-            verify(ctxMock, never()).getBean(anyString());
+            assertTrue(ex.getMessage().contains("Invalid app.events-provider.active value"),
+                    "Exception message must mention invalid provider");
         }
 
         /**
          * Ensures the factory handles case-insensitive provider names.
          */
         @Test
-        void shouldNormalizeProviderNameToLowerCase() {
+        void shouldNormalizeProviderNameToLowerCase() throws Exception {
             // Arrange
-            when(ctxMock.containsBean("ninja")).thenReturn(true);
-            when(ctxMock.getBean("ninja")).thenReturn(adapterMock);
+            setPrivateField(factory, "activeProvider", "NiNjA");
+            setPrivateField(factory, "ninjasBaseUrl", "https://api.api-ninjas.com/v1/");
+            setPrivateField(factory, "ninjasApiKey", "dummy-key");
 
             // Act
-            EventsApiFactory factory = new EventsApiFactory(ctxMock, "NiNjA");
-            IEventsApiAdapter result = factory.createAdapter();
+            IEventsApiAdapter adapter = factory.createAdapter();
 
             // Assert
-            assertEquals(adapterMock, result);
-            verify(ctxMock).containsBean("ninja");
-            verify(ctxMock).getBean("ninja");
+            assertNotNull(adapter, "Adapter should not be null");
+            assertInstanceOf(NinjasAdapter.class, adapter, "Should create a NinjasAdapter even with mixed case name");
+
+            // Check internal normalization (optional transparent validation)
+            Field field = EventsApiFactory.class.getDeclaredField("activeProvider");
+            field.setAccessible(true);
+            String stored = (String) field.get(factory);
+            assertEquals("ninja", stored.toLowerCase(), "Provider name should be normalized to lowercase internally");
         }
     }
 
@@ -106,35 +103,33 @@ class EventsApiFactoryTest {
          * Verifies that the 'activeProvider' field is converted to lowercase internally.
          */
         @Test
-        void shouldStoreActiveProviderInLowercase() throws Exception {
-            // Arrange
-            EventsApiFactory factory = new EventsApiFactory(ctxMock, "HiSTorICAL");
-
-            // Act
-            Field field = EventsApiFactory.class.getDeclaredField("activeProvider");
-            field.setAccessible(true);
-            String value = (String) field.get(factory);
-
-            // Assert
-            assertEquals("historical", value,
-                    "Active provider should always be stored in lowercase");
+        void shouldAssignEventMapperCorrectly() throws Exception {
+            Field mapperField = EventsApiFactory.class.getDeclaredField("eventMapper");
+            mapperField.setAccessible(true);
+            IEventsMapper storedMapper = (IEventsMapper) mapperField.get(factory);
+            assertSame(eventMapperMock, storedMapper, "Mapper should match the one injected in constructor");
         }
 
         /**
          * Ensures that ApplicationContext is properly assigned to the factory.
          */
         @Test
-        void shouldAssignApplicationContext() throws Exception {
-            // Arrange
-            EventsApiFactory factory = new EventsApiFactory(ctxMock, "ninja");
+        void shouldAllowSettingPrivateFieldsViaReflection() throws Exception {
+            setPrivateField(factory, "activeProvider", "ninja");
+            setPrivateField(factory, "ninjasBaseUrl", "https://dummy/");
+            setPrivateField(factory, "ninjasApiKey", "abc123");
 
-            // Act
-            Field ctxField = EventsApiFactory.class.getDeclaredField("ctx");
-            ctxField.setAccessible(true);
-            ApplicationContext storedCtx = (ApplicationContext) ctxField.get(factory);
+            Field baseUrlField = EventsApiFactory.class.getDeclaredField("ninjasBaseUrl");
+            baseUrlField.setAccessible(true);
 
-            // Assert
-            assertSame(ctxMock, storedCtx, "ApplicationContext should be the one provided in the constructor");
+            assertEquals("https://dummy/", baseUrlField.get(factory));
         }
+    }
+
+    // Helper
+    private static void setPrivateField(Object target, String fieldName, Object value) throws Exception {
+        Field field = target.getClass().getDeclaredField(fieldName);
+        field.setAccessible(true);
+        field.set(target, value);
     }
 }

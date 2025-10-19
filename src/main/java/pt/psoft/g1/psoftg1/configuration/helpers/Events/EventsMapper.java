@@ -8,7 +8,7 @@ import pt.psoft.g1.psoftg1.external.service.events.HistoricalEventsResponse;
  * into internal DTOs used within the application.
  */
 @Component
-public class EventMapper implements IEventMapper {
+public class EventsMapper implements IEventsMapper {
 
     /**
      * Converts a {@link HistoricalEventsResponse} (external API response)

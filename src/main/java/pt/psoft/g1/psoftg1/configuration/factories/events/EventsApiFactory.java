@@ -1,8 +1,9 @@
 package pt.psoft.g1.psoftg1.configuration.factories.events;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClient;
+import pt.psoft.g1.psoftg1.configuration.helpers.Events.IEventsMapper;
 import pt.psoft.g1.psoftg1.external.adapters.events.NinjasAdapter;
 import pt.psoft.g1.psoftg1.external.service.events.IEventsApiAdapter;
 import pt.psoft.g1.psoftg1.external.service.events.IEventsApiService;
@@ -14,13 +15,19 @@ import pt.psoft.g1.psoftg1.external.service.events.IEventsApiService;
 @Component
 public class EventsApiFactory implements IEventsApiFactory {
 
-    private final ApplicationContext ctx;
-    private final String activeProvider;
+    @Value("${app.events-provider.active}")
+    private String activeProvider;
 
-    public EventsApiFactory(ApplicationContext ctx,
-                            @Value("${app.events-provider.active:ninja}") String activeProvider) {
-        this.ctx = ctx;
-        this.activeProvider = activeProvider.toLowerCase();
+    @Value("${app.events-provider.providers.ninja.base-url}")
+    private String ninjasBaseUrl;
+
+    @Value("${app.events-provider.providers.ninja.api-key}")
+    private String ninjasApiKey;
+
+    private final IEventsMapper eventMapper;
+
+    public EventsApiFactory(IEventsMapper eventMapper) {
+        this.eventMapper = eventMapper;
     }
 
     /**
@@ -31,9 +38,16 @@ public class EventsApiFactory implements IEventsApiFactory {
      */
     @Override
     public IEventsApiAdapter createAdapter() {
-        if (ctx.containsBean(activeProvider)) {
-            return (IEventsApiAdapter) ctx.getBean(activeProvider);
-        }
-        throw new IllegalStateException("No events adapter found for: " + activeProvider);
+        return switch (activeProvider.toLowerCase()) {
+            case "ninja" -> new NinjasAdapter(
+                    WebClient.builder()
+                            .baseUrl(ninjasBaseUrl)
+                            .defaultHeader("X-Api-Key", ninjasApiKey)
+                            .build(),
+                    eventMapper
+            );
+            default -> throw new IllegalStateException(
+                    "Invalid app.events-provider.active value: " + activeProvider);
+        };
     }
 }

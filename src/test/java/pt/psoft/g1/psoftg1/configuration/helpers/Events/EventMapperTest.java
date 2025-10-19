@@ -7,7 +7,7 @@ import pt.psoft.g1.psoftg1.external.service.events.HistoricalEventsResponse;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for {@link EventMapper}.
+ * Unit tests for {@link EventsMapper}.
  * <p>
  * These tests validate the correct conversion logic between
  * {@link HistoricalEventsResponse} (external API response)
@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class EventMapperTest {
 
-    private final EventMapper mapper = new EventMapper();
+    private final EventsMapper mapper = new EventsMapper();
 
     // OPAQUE-BOX TESTS : Focus on the external behavior of the class, without knowing how it is implemented.
     @Nested

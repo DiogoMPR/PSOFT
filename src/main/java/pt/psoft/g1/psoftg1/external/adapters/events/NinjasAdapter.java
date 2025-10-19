@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import pt.psoft.g1.psoftg1.configuration.helpers.Events.EventDTO;
-import pt.psoft.g1.psoftg1.configuration.helpers.Events.IEventMapper;
+import pt.psoft.g1.psoftg1.configuration.helpers.Events.IEventsMapper;
 import pt.psoft.g1.psoftg1.external.service.events.HistoricalEventsResponse;
 import pt.psoft.g1.psoftg1.external.service.events.IEventsApiAdapter;
 import java.util.List;
@@ -29,7 +29,7 @@ import java.util.List;
 public class NinjasAdapter implements IEventsApiAdapter {
 
     private final WebClient webClient;
-    private final IEventMapper eventMapper;
+    private final IEventsMapper eventMapper;
 
     /**
      * Retrieves a random historical event from the API Ninjas service

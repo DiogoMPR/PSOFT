@@ -4,13 +4,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import pt.psoft.g1.psoftg1.configuration.helpers.Events.EventDTO;
-import pt.psoft.g1.psoftg1.configuration.helpers.Events.EventMapper;
+import pt.psoft.g1.psoftg1.configuration.helpers.Events.EventsMapper;
 import pt.psoft.g1.psoftg1.external.service.events.HistoricalEventsResponse;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Integration tests for {@link EventMapper} and {@link EventDTO}.
+ * Integration tests for {@link EventsMapper} and {@link EventDTO}.
  *
  * <p>These tests validate the correct conversion from external API
  * response objects ({@link HistoricalEventsResponse}) to internal
@@ -27,11 +27,11 @@ public class EventMapperIntegrationTest {
 
     // SUT: EventMapper + EventDTO
 
-    private EventMapper eventMapper;
+    private EventsMapper eventMapper;
 
     @BeforeEach
     void setUp() {
-        eventMapper = new EventMapper();
+        eventMapper = new EventsMapper();
     }
 
     // OPAQUE-BOX TESTS : Focus on the external behavior of the class, without knowing how it is implemented.

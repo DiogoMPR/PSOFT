@@ -12,7 +12,7 @@ import pt.psoft.g1.psoftg1.external.service.events.HistoricalEventsResponse;
  * data from {@link HistoricalEventsResponse} into {@link EventDTO}.
  * </p>
  */
-public interface IEventMapper {
+public interface IEventsMapper {
 
     /**
      * Converts a {@link HistoricalEventsResponse} (external API response)
