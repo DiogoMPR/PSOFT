@@ -23,7 +23,6 @@ public class LendingSQLDataModel implements LendingDataModel {
     @Version
     private long version;
 
-    // store LendingNumber as string
     @Column(name = "lending_number", unique = true, nullable = false, length = 32)
     private String lendingNumber;
 

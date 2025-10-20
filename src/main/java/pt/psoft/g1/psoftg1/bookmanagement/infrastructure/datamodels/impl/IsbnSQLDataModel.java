@@ -11,14 +11,9 @@ import java.io.Serializable;
 
 @Profile("jpa")
 @Primary
-@Entity
 @Embeddable
 @EqualsAndHashCode
 public class IsbnSQLDataModel implements Serializable {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long isbnId;
 
     @NotNull
     @Size(min = 10, max = 13)
@@ -39,5 +34,10 @@ public class IsbnSQLDataModel implements Serializable {
     // Setters
     private void setIsbn(String isbn) {
         this.isbn = isbn;
+    }
+
+    @Override
+    public String toString() {
+        return isbn;
     }
 }

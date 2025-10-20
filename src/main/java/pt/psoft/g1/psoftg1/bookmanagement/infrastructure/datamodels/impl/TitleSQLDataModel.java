@@ -12,16 +12,11 @@ import java.io.Serializable;
 
 @Profile("jpa")
 @Primary
-@Entity
 @Embeddable
 @EqualsAndHashCode
 public class TitleSQLDataModel implements Serializable {
 
     private static final int TITLE_MAX_LENGTH = 128;
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long titleId;
 
     @NotBlank(message = "Title cannot be blank")
     @Size(min = 1, max = TITLE_MAX_LENGTH)
