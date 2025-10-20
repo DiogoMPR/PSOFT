@@ -37,8 +37,70 @@ public class LendingSQLMapper implements LendingDataModelMapper {
 
     @Override
     public Lending toDomain(LendingDataModel dataModel) {
-        // construçao completa do domain exige Book e Reader agregados — tratado pela implementação de repositório
-        return null;
+        if (dataModel == null) return null;
+        LendingSQLDataModel dm = (LendingSQLDataModel) dataModel;
+
+        try {
+            // create Lending instance via reflection
+            java.lang.reflect.Constructor<? extends Lending> ctor =
+                    (java.lang.reflect.Constructor<? extends Lending>) Lending.class.getDeclaredConstructor();
+            ctor.setAccessible(true);
+            Lending lending = ctor.newInstance();
+
+            // set primitive/simple fields
+            try { java.lang.reflect.Field f = Lending.class.getDeclaredField("pk"); f.setAccessible(true); f.set(lending, dm.getPk()); } catch (Exception ignored) {}
+            try { java.lang.reflect.Field f = Lending.class.getDeclaredField("version"); f.setAccessible(true); f.setLong(lending, dm.getVersion()); } catch (Exception ignored) {}
+            try { java.lang.reflect.Field f = Lending.class.getDeclaredField("lendingNumber"); f.setAccessible(true); f.set(lending, dm.getLendingNumber()); } catch (Exception ignored) {}
+            try { java.lang.reflect.Field f = Lending.class.getDeclaredField("startDate"); f.setAccessible(true); f.set(lending, dm.getStartDate()); } catch (Exception ignored) {}
+            try { java.lang.reflect.Field f = Lending.class.getDeclaredField("limitDate"); f.setAccessible(true); f.set(lending, dm.getLimitDate()); } catch (Exception ignored) {}
+            try { java.lang.reflect.Field f = Lending.class.getDeclaredField("returnedDate"); f.setAccessible(true); f.set(lending, dm.getReturnedDate()); } catch (Exception ignored) {}
+            try { java.lang.reflect.Field f = Lending.class.getDeclaredField("fineValuePerDayInCents"); f.setAccessible(true); f.setInt(lending, dm.getFineValuePerDayInCents()); } catch (Exception ignored) {}
+            try { java.lang.reflect.Field f = Lending.class.getDeclaredField("commentary"); f.setAccessible(true); f.set(lending, dm.getCommentary()); } catch (Exception ignored) {}
+
+            // create minimal Book proxy if bookPk present
+            if (dm.getBookPk() != null) {
+                try {
+                    Class<?> bookCls = Class.forName("pt.psoft.g1.psoftg1.bookmanagement.model.Book");
+                    java.lang.reflect.Constructor<?> bctor = bookCls.getDeclaredConstructor();
+                    bctor.setAccessible(true);
+                    Object book = bctor.newInstance();
+                    try {
+                        java.lang.reflect.Field bpk = bookCls.getDeclaredField("pk"); bpk.setAccessible(true); bpk.set(book, dm.getBookPk());
+                    } catch (Exception ignored) {}
+                    try {
+                        java.lang.reflect.Field fb = Lending.class.getDeclaredField("book"); fb.setAccessible(true); fb.set(lending, book);
+                    } catch (Exception ignored) {}
+                } catch (ClassNotFoundException ignored) {
+                    // book model class not available — ignore
+                }
+            }
+
+            // create minimal ReaderDetails proxy if readerPk present
+            if (dm.getReaderPk() != null) {
+                try {
+                    Class<?> readerCls = Class.forName("pt.psoft.g1.psoftg1.readermanagement.model.ReaderDetails");
+                    java.lang.reflect.Constructor<?> rctor = readerCls.getDeclaredConstructor();
+                    rctor.setAccessible(true);
+                    Object reader = rctor.newInstance();
+                    try {
+                        java.lang.reflect.Field rpk = readerCls.getDeclaredField("pk"); rpk.setAccessible(true); rpk.set(reader, dm.getReaderPk());
+                    } catch (Exception ignored) {}
+                    try {
+                        java.lang.reflect.Field fr = Lending.class.getDeclaredField("readerDetails"); fr.setAccessible(true); fr.set(lending, reader);
+                    } catch (Exception ignored) {}
+                } catch (ClassNotFoundException ignored) {
+                    // reader model class not available — ignore
+                }
+            }
+
+            return lending;
+        } catch (Exception e) {
+            // se falhar, loga e devolve null (mantém comportamento seguro)
+            // usa logger se já tens um; caso contrário imprime stack
+            // (não propagamos para manter compatibilidade com callers que lidam com Optional.empty)
+            System.err.println("LendingSQLMapper.toDomain failed: " + e.getMessage());
+            return null;
+        }
     }
 
     // Reflection helpers (try getter then field)
