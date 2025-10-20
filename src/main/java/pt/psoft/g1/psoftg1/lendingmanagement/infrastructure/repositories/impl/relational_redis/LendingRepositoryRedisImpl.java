@@ -44,7 +44,7 @@ public class LendingRepositoryRedisImpl implements LendingRepository {
                         if (byId.isPresent()) {
                             Lending lending = sqlMapper.toDomain(byId.get());
                             log.debug("Cache hit for lendingNumber {}, pk {}", lendingNumber, rdm.getPk());
-                            return Optional.of(lending);
+                            return Optional.ofNullable(lending);
                         }
                         // if SQL doesn't have it, continue to SQL lookup below (will return empty)
                     } catch (Exception e) {
@@ -72,7 +72,7 @@ public class LendingRepositoryRedisImpl implements LendingRepository {
                 log.warn("Cache write failed for lending {}: {}", lendingNumber, e.getMessage());
             }
 
-            return Optional.of(lending);
+            return Optional.ofNullable(lending);
         }
 
         return Optional.empty();
@@ -122,12 +122,16 @@ public class LendingRepositoryRedisImpl implements LendingRepository {
 
         try {
             LendingRedisDataModel redisData = (LendingRedisDataModel) redisMapper.toDataModel(savedLending);
-            redisRepo.save(redisData);
-            // try to log pk if available
-            try {
-                Object pk = savedLending.getClass().getMethod("getPk").invoke(savedLending);
-                log.debug("Cache updated after save for lending pk: {}", pk);
-            } catch (Exception ignored) {}
+            if (redisData == null) {
+                log.warn("LendingRedisMapper returned null for lending pk={}, skipping cache write",
+                        tryGetPk(savedLending));
+            } else if (redisData.getPk() == null) {
+                log.warn("LendingRedisMapper returned Redis DM with null pk for lending pk={}, skipping cache write",
+                        tryGetPk(savedLending));
+            } else {
+                redisRepo.save(redisData);
+                log.debug("Cache updated after save for lending pk: {}", redisData.getPk());
+            }
         } catch (Exception e) {
             log.warn("Cache write failed for lending: {}", e.getMessage());
         }
@@ -187,5 +191,13 @@ public class LendingRepositoryRedisImpl implements LendingRepository {
             lendings.add(sqlMapper.toDomain(sqlData));
         }
         return lendings;
+    }
+
+    // helper para logging/segurança
+    private Object tryGetPk(Object obj) {
+        if (obj == null) return null;
+        try { return obj.getClass().getMethod("getPk").invoke(obj); } catch (Exception ignored) {}
+        try { java.lang.reflect.Field f = obj.getClass().getDeclaredField("pk"); f.setAccessible(true); return f.get(obj); } catch (Exception ignored) {}
+        return null;
     }
 }

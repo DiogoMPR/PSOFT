@@ -2,6 +2,7 @@ package pt.psoft.g1.psoftg1.readermanagement.infraestructure.mappers.impl;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import lombok.extern.slf4j.Slf4j;
 import pt.psoft.g1.psoftg1.readermanagement.infraestructure.datamodels.impl.*;
 import pt.psoft.g1.psoftg1.readermanagement.model.*;
 import pt.psoft.g1.psoftg1.readermanagement.repositories.ReaderDetailsDataModelMapper;
@@ -15,6 +16,7 @@ import java.util.List;
 
 @Component
 @Profile({"jpa", "jpa_redis"})
+@Slf4j
 public class ReaderDetailsSQLMapper implements ReaderDetailsDataModelMapper {
 
     @Override
@@ -203,7 +205,9 @@ public class ReaderDetailsSQLMapper implements ReaderDetailsDataModelMapper {
 
             return rd;
         } catch (Exception e) {
-            return null;
+            log.error("ReaderDetailsSQLMapper.toDomain failed for ReaderDetailsSQLDataModel pk={}", 
+                      dataModel == null ? null : dataModel.getPk(), e);
+            throw new RuntimeException("Failed to map ReaderDetailsSQLDataModel -> domain", e);
         }
     }
 

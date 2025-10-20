@@ -41,14 +41,40 @@ public class ReaderRepositoryRedisImpl implements ReaderRepository {
     public Optional<ReaderDetails> findByReaderNumber(String readerNumber) {
         Optional<ReaderDetailsSQLDataModel> fromSqlData = sqlRepo.findByReaderNumber(readerNumber);
         if (fromSqlData.isPresent()) {
-            ReaderDetails rd = sqlMapper.toDomain(fromSqlData.get());
+            // diagnostic logs
+            log.debug("ReaderRepositoryRedisImpl.findByReaderNumber: found SQL DM pk={}, sqlDM.class={}, sqlMapper.class={}",
+                    fromSqlData.get().getPk(),
+                    fromSqlData.get().getClass().getName(),
+                    sqlMapper == null ? "null" : sqlMapper.getClass().getName());
+
+            ReaderDetails rd = null;
+            try {
+                rd = sqlMapper.toDomain(fromSqlData.get());
+            } catch (Throwable t) {
+                log.warn("Exception while mapping ReaderDetailsSQLDataModel -> domain for readerNumber {} (pk={}): {}",
+                        readerNumber, fromSqlData.get().getPk(), t.toString());
+                log.debug("Full stack:", t);
+                return Optional.empty();
+            }
+
+            if (rd == null) {
+                log.warn("Failed to map ReaderDetailsSQLDataModel -> domain for readerNumber {} (pk={}) — mapper returned null. DM content: {}",
+                        readerNumber, fromSqlData.get().getPk(), fromSqlData.get().toString());
+                return Optional.empty();
+            }
+
+            // update redis cache as before (kept unchanged)
             try {
                 ReaderDataModel dm = redisMapper.toDataModel(rd);
-                redisRepo.save((ReaderRedisDataModel) dm);
+                if (dm != null) {
+                    redisRepo.save((ReaderRedisDataModel) dm);
+                } else {
+                    log.warn("ReaderRedisMapper returned null for readerNumber {}, skipping cache update", readerNumber);
+                }
             } catch (Exception e) {
                 log.warn("Failed to update reader cache for readerNumber {}: {}", readerNumber, e.getMessage());
             }
-            return Optional.ofNullable(rd);
+            return Optional.of(rd);
         }
         return Optional.empty();
     }

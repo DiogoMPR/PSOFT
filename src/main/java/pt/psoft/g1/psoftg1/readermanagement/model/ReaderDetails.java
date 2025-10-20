@@ -153,8 +153,9 @@ public class ReaderDetails extends EntityWithPhoto {
 
     public String getPhoneNumber() { return this.phoneNumber.toString();}
 
-    protected ReaderDetails() {
-        // for domain / tests only
+    // Construtor público sem-args necessário para mappers/reflection
+    public ReaderDetails() {
+        // vazio — usado por frameworks / mappers
     }
 
     // added explicit getter for version (was removed previously)
