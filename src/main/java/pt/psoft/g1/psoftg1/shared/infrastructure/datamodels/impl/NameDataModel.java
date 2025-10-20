@@ -22,6 +22,11 @@ public class NameDataModel {
     public NameDataModel(String name) {
         this.name = name;
     }
+
+    @Override
+    public String toString() {
+        return name;
+    }
 }
 
 

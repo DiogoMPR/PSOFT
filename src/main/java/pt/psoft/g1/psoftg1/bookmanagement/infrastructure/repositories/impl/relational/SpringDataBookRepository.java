@@ -16,10 +16,10 @@ import java.util.Optional;
 @Repository
 public interface SpringDataBookRepository extends CrudRepository<BookSQLDataModel, Long> {
 
-    @Query("SELECT b FROM BookSQLDataModel b WHERE b.isbn = :isbn")
+    @Query("SELECT DISTINCT b FROM BookSQLDataModel b JOIN FETCH b.genre LEFT JOIN FETCH b.authorNumbers WHERE b.isbn = :isbn")
     Optional<BookSQLDataModel> findByIsbn(@Param("isbn") String isbn);
 
-    @Query("SELECT b FROM BookSQLDataModel b WHERE b.genre LIKE CONCAT('%', :genre, '%')")
+    @Query("SELECT b FROM BookSQLDataModel b WHERE b.genre.genre LIKE CONCAT('%', :genre, '%')")
     List<BookSQLDataModel> findByGenre(@Param("genre") String genre);
 
     @Query("SELECT b FROM BookSQLDataModel b WHERE b.title LIKE CONCAT('%', :title, '%')")

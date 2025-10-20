@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import pt.psoft.g1.psoftg1.bookmanagement.repositories.BookDataModel;
+import pt.psoft.g1.psoftg1.genremanagement.infrastructure.datamodels.impl.GenreSQLDataModel;
+import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreDataModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,8 +33,9 @@ public class BookSQLDataModel implements BookDataModel {
     @Column(name = "DESCRIPTION", length = 4096)
     private String description;
 
-    @Column(name = "GENRE", nullable = false)
-    private String genre;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "GENRE_PK", nullable = false)
+    private GenreSQLDataModel genre;
 
     @ElementCollection
     @CollectionTable(name = "BOOK_AUTHORS", joinColumns = @JoinColumn(name = "BOOK_PK"))
@@ -45,7 +48,7 @@ public class BookSQLDataModel implements BookDataModel {
     protected BookSQLDataModel() {}
 
     public BookSQLDataModel(Long pk, String isbn, String title, String description,
-                            String genre, List<Long> authorNumbers, String photoURI, long version) {
+                            GenreSQLDataModel genre, List<Long> authorNumbers, String photoURI, long version) {
         this.pk = pk;
         this.isbn = isbn;
         this.title = title;
@@ -54,5 +57,15 @@ public class BookSQLDataModel implements BookDataModel {
         this.authorNumbers = authorNumbers != null ? authorNumbers : new ArrayList<>();
         this.photoURI = photoURI;
         this.version = version;
+    }
+
+    @Override
+    public GenreDataModel getGenre() {
+        return this.genre;
+    }
+
+    @Override
+    public void setGenre(GenreDataModel genre) {
+        this.genre = (GenreSQLDataModel) genre;
     }
 }

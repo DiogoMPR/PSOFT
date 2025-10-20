@@ -1,14 +1,12 @@
 package pt.psoft.g1.psoftg1.usermanagement.infrastructure.datamodels.impl;
 
-import org.springframework.context.annotation.Primary;
-import org.springframework.context.annotation.Profile;
-
+import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
+
 import pt.psoft.g1.psoftg1.usermanagement.model.Role;
 
 @Entity
-@Profile("jpa")
-@Primary
+@DiscriminatorValue("Librarian")
 public class LibrarianSQLDataModel extends UserSQLDataModel
 {
     protected LibrarianSQLDataModel()

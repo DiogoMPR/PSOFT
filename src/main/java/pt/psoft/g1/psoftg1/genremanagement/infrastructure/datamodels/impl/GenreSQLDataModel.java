@@ -7,12 +7,13 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
+import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreDataModel;
 
 @Profile("jpa")
 @Primary
 @Entity
 @Table(name = "Genre")
-public class GenreSQLDataModel {
+public class GenreSQLDataModel implements GenreDataModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -32,5 +33,6 @@ public class GenreSQLDataModel {
 
     public Long getPk() { return pk; }
 
-    private void setGenre(String genre) { this.genre = genre; }
+    // tornar público para cumprir a interface
+    public void setGenre(String genre) { this.genre = genre; }
 }

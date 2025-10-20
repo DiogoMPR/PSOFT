@@ -5,6 +5,8 @@ import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.redis.core.RedisHash;
 import pt.psoft.g1.psoftg1.bookmanagement.repositories.BookDataModel;
+import pt.psoft.g1.psoftg1.genremanagement.infrastructure.datamodels.impl.GenreSQLDataModel;
+import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreDataModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +22,7 @@ public class BookRedisDataModel implements BookDataModel {
     private String isbn;
     private String title;
     private String description;
+    // mantemos string para cache, mas expomos a API via GenreDataModel
     private String genre;
     private List<Long> authorNumbers = new ArrayList<>();
     private String photoURI;
@@ -37,5 +40,18 @@ public class BookRedisDataModel implements BookDataModel {
         this.authorNumbers = authorNumbers != null ? authorNumbers : new ArrayList<>();
         this.photoURI = photoURI;
         this.version = version;
+    }
+
+    // adaptar a API do BookDataModel -> converte entre String e GenreDataModel
+    @Override
+    public GenreDataModel getGenre() {
+        if (this.genre == null) return null;
+        // devolve um objecto leve que implementa GenreDataModel (reaproveita GenreSQLDataModel ctor)
+        return new GenreSQLDataModel(this.genre);
+    }
+
+    @Override
+    public void setGenre(GenreDataModel genreDm) {
+        this.genre = genreDm == null ? null : genreDm.getGenre();
     }
 }

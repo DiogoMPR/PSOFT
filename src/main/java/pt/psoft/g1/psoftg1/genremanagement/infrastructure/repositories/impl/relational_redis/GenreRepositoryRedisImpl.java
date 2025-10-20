@@ -18,7 +18,6 @@ import pt.psoft.g1.psoftg1.genremanagement.infrastructure.datamodels.impl.GenreS
 import pt.psoft.g1.psoftg1.genremanagement.infrastructure.mappers.impl.GenreRedisMapper;
 import pt.psoft.g1.psoftg1.genremanagement.infrastructure.mappers.impl.GenreSQLMapper;
 import pt.psoft.g1.psoftg1.genremanagement.infrastructure.repositories.impl.relational.SpringDataGenreRepository;
-import pt.psoft.g1.psoftg1.genremanagement.infrastructure.repositories.impl.relational.GenreRepositoryRelationalImpl;
 import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
 import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreRepository;
 import pt.psoft.g1.psoftg1.genremanagement.services.GenreLendingsDTO;
@@ -35,7 +34,6 @@ public class GenreRepositoryRedisImpl implements GenreRepository {
     private final RedisGenreSpringRepo redisRepo;
     private final GenreSQLMapper sqlMapper;
     private final GenreRedisMapper redisMapper;
-    private final GenreRepositoryRelationalImpl relationalImpl;
 
     @Override
     public Optional<Genre> findByString(String genreName) {
@@ -115,19 +113,29 @@ public class GenreRepositoryRedisImpl implements GenreRepository {
         return sqlRepo.findTop5GenreByBookCount(pageable);
     }
 
-    // Delegar queries complexas para a implementação relacional (mantém a lógica com EntityManager)
+    // NOTE:
+    // These methods previously delegated to GenreRepositoryRelationalImpl (EntityManager based).
+    // That concrete bean is not available under the jpa_redis profile. To keep the Redis impl
+    // self-contained (like AuthorRepositoryRedisImpl), we do not inject the relational implementation.
+    // Currently we return empty lists and log a warning so application does not fail.
+    // If you need the original complex queries, either:
+    //  - add "jpa" to active profiles (so relational impl beans are registered), or
+    //  - implement equivalent queries in SpringDataGenreRepository and call them here.
     @Override
     public List<GenreLendingsPerMonthDTO> getLendingsPerMonthLastYearByGenre() {
-        return relationalImpl.getLendingsPerMonthLastYearByGenre();
+        log.warn("Relational implementation for lendings per month is not available under 'jpa_redis'. Returning empty list.");
+        return new ArrayList<>();
     }
 
     @Override
     public List<GenreLendingsDTO> getAverageLendingsInMonth(java.time.LocalDate month, pt.psoft.g1.psoftg1.shared.services.Page page) {
-        return relationalImpl.getAverageLendingsInMonth(month, page);
+        log.warn("Relational implementation for average lendings is not available under 'jpa_redis'. Returning empty list.");
+        return new ArrayList<>();
     }
 
     @Override
     public List<GenreLendingsPerMonthDTO> getLendingsAverageDurationPerMonth(java.time.LocalDate startDate, java.time.LocalDate endDate) {
-        return relationalImpl.getLendingsAverageDurationPerMonth(startDate, endDate);
+        log.warn("Relational implementation for average duration per month is not available under 'jpa_redis'. Returning empty list.");
+        return new ArrayList<>();
     }
 }

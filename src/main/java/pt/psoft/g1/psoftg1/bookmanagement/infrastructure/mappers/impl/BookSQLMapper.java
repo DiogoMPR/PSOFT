@@ -11,6 +11,8 @@ import pt.psoft.g1.psoftg1.bookmanagement.repositories.BookDataModel;
 import pt.psoft.g1.psoftg1.bookmanagement.repositories.BookDataModelMapper;
 import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
 import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreRepository;
+import pt.psoft.g1.psoftg1.genremanagement.infrastructure.mappers.impl.GenreSQLMapper;
+import pt.psoft.g1.psoftg1.genremanagement.infrastructure.datamodels.impl.GenreSQLDataModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +25,7 @@ public class BookSQLMapper implements BookDataModelMapper {
 
     private final GenreRepository genreRepository;
     private final AuthorRepository authorRepository;
+    private final GenreSQLMapper genreSQLMapper;
 
     @Override
     public BookDataModel toDataModel(Book book) {
@@ -40,12 +43,14 @@ public class BookSQLMapper implements BookDataModelMapper {
         Long versionObj = book.getVersion();
         long version = versionObj == null ? 0L : versionObj;
 
+        GenreSQLDataModel genreDm = genreSQLMapper.toDataModel(book.getGenre());
+
         return new BookSQLDataModel(
                 book.getPk(),
                 book.getIsbn(),
                 book.getTitle().toString(),
                 book.getDescription(),
-                book.getGenre().toString(),
+                genreDm,
                 authorNumbers,
                 photoUri,
                 version
@@ -56,8 +61,9 @@ public class BookSQLMapper implements BookDataModelMapper {
     public Book toDomain(BookDataModel dataModel) {
         if (dataModel == null) return null;
 
-        Genre genre = genreRepository.findByString(dataModel.getGenre())
-                .orElseThrow(() -> new IllegalArgumentException("Genre not found: " + dataModel.getGenre()));
+        // converter GenreSQLDataModel -> Genre (domain)
+        GenreSQLDataModel genreDm = (GenreSQLDataModel) dataModel.getGenre();
+        Genre genre = genreSQLMapper.toModel(genreDm);
 
         List<Author> authors = new ArrayList<>();
         if (dataModel.getAuthorNumbers() != null) {
@@ -65,6 +71,12 @@ public class BookSQLMapper implements BookDataModelMapper {
                 authorRepository.findByAuthorNumber(authorNumber)
                         .ifPresent(authors::add);
             }
+        }
+
+        // Se não houver autores resolvidos, não construir o Book (evita IllegalArgumentException)
+        if (authors.isEmpty()) {
+            // devolve null e deixa o repositório decidir o que fazer (opcional: log)
+            return null;
         }
 
         Book book = new Book(

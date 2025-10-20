@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 @Component
-@Profile("jpa")
+@Profile({"jpa", "jpa_redis"})
 public class UserSQLDataModelFactory {
 
     @ObjectFactory

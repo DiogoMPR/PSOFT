@@ -1,6 +1,7 @@
 package pt.psoft.g1.psoftg1.bookmanagement.repositories;
 
 import java.util.List;
+import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreDataModel;
 
 public interface BookDataModel {
     Long getPk();
@@ -15,8 +16,9 @@ public interface BookDataModel {
     String getDescription();
     void setDescription(String description);
 
-    String getGenre();
-    void setGenre(String genre);
+    // trocar String por GenreDataModel
+    GenreDataModel getGenre();
+    void setGenre(GenreDataModel genre);
 
     List<Long> getAuthorNumbers();
     void setAuthorNumbers(List<Long> authorNumbers);

@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import pt.psoft.g1.psoftg1.shared.infrastructure.mappers.impl.PhotoEntityMapper;
 import pt.psoft.g1.psoftg1.shared.repositories.PhotoRepository;
 
-@Profile("jpa")
+@Profile({"jpa","jpa_redis"})
 @Primary
 @RequiredArgsConstructor
 @Repository

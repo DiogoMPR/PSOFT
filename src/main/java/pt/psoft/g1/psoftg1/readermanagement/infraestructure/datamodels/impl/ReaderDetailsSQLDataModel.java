@@ -10,15 +10,10 @@ import pt.psoft.g1.psoftg1.usermanagement.infrastructure.datamodels.impl.ReaderS
 
 import java.util.List;
 
-import org.springframework.context.annotation.Primary;
-import org.springframework.context.annotation.Profile;
-
-@Entity
-@Table(name = "READER_DETAILS")
-@Profile("jpa")
-@Primary
 @Getter
 @Setter
+@Entity
+@Table(name = "READER_DETAILS")
 public class ReaderDetailsSQLDataModel extends EntityWithPhotoDataModel {
 
     @Id

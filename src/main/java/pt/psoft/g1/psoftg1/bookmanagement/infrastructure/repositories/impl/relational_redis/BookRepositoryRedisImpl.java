@@ -36,21 +36,18 @@ public class BookRepositoryRedisImpl implements BookRepository {
 
     @Override
     public Optional<Book> findByIsbn(String isbn) {
-        log.debug("Finding book by ISBN: {}", isbn);
-        Optional<BookSQLDataModel> fromSql = sqlRepo.findByIsbn(isbn);
-        
-        if (fromSql.isPresent()) {
-            Book book = sqlMapper.toDomain(fromSql.get());
-            try {
-                BookRedisDataModel redisData = (BookRedisDataModel) redisMapper.toDataModel(book);
-                redisRepo.save(redisData);
-                log.debug("Cache updated for book pk: {}", book.getPk());
-            } catch (Exception e) {
-                log.warn("Cache write failed for book {}: {}", isbn, e.getMessage());
+        try {
+            var dataModelOpt = sqlRepo.findByIsbn(isbn);
+            if (dataModelOpt.isEmpty()) return Optional.empty();
+            Book book = sqlMapper.toDomain(dataModelOpt.get());
+            if (book == null) {
+                return Optional.empty();
             }
             return Optional.of(book);
+        } catch (Exception e) {
+            log.warn("Failed to map Book for ISBN {}: {}", isbn, e.getMessage());
+            return Optional.empty();
         }
-        return Optional.empty();
     }
 
     @Override

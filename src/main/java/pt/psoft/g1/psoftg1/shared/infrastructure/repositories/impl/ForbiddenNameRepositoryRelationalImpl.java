@@ -14,7 +14,7 @@ import pt.psoft.g1.psoftg1.shared.model.ForbiddenName;
 import pt.psoft.g1.psoftg1.shared.infrastructure.datamodels.impl.ForbiddenNameDataModel;
 import pt.psoft.g1.psoftg1.shared.repositories.ForbiddenNameRepository;
 
-@Profile("jpa")
+@Profile({"jpa","jpa_redis"})
 @Primary
 @RequiredArgsConstructor
 @Repository

@@ -40,6 +40,7 @@ import pt.psoft.g1.psoftg1.genremanagement.services.GenreLendingsPerMonthDTO;
 @RequiredArgsConstructor
 public class GenreRepositoryRelationalImpl implements GenreRepository
 {
+
     private final SpringDataGenreRepository genreRepo;
     private final GenreSQLMapper genreSQLMapper;
      private final EntityManager entityManager;
