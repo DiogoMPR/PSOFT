@@ -6,8 +6,9 @@ import pt.psoft.g1.psoftg1.usermanagement.infrastructure.datamodels.impl.UserRed
 import pt.psoft.g1.psoftg1.usermanagement.model.Librarian;
 import pt.psoft.g1.psoftg1.usermanagement.model.Reader;
 import pt.psoft.g1.psoftg1.usermanagement.model.User;
-import pt.psoft.g1.psoftg1.usermanagement.model.Role;
-import pt.psoft.g1.psoftg1.shared.model.Name;
+import pt.psoft.g1.psoftg1.usermanagement.repositories.UserDataModel;
+import pt.psoft.g1.psoftg1.usermanagement.repositories.UserMapper;
+import pt.psoft.g1.psoftg1.shared.infrastructure.datamodels.impl.NameDataModel;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -15,31 +16,21 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Mapper simples Redis <-> Domain.
- *
- * Ajustado para usar reflexão quando o domínio não expõe getters/setters para id/version/createdAt.
- */
 @Component
 @Profile({"redis", "jpa_redis", "mongodb_redis"})
-public class UserRedisMapper {
+public class UserRedisMapper implements UserMapper {
 
-    public UserRedisDataModel toDataModel(User user) {
+    // concrete converter returning concrete Redis datamodel
+    public UserRedisDataModel toRedisDataModel(User user) {
         if (user == null) return null;
-
         Set<String> roles = new HashSet<>();
         try {
             if (user.getAuthorities() != null) {
                 user.getAuthorities().forEach(a -> {
-                    if (a instanceof Role) {
-                        try { roles.add(((Role) a).getAuthority()); } catch (Throwable t) { roles.add(a.getAuthority()); }
-                    } else {
-                        roles.add(a.getAuthority());
-                    }
+                    try { roles.add(a.getAuthority()); } catch (Throwable t) { if (a != null) roles.add(a.toString()); }
                 });
             }
         } catch (Throwable ignored) {
-            // fallback: tentar via reflexão procurar campo "roles" / "authorities"
             Object rolesField = extractFieldValue(user, "roles", "authorities");
             if (rolesField instanceof Iterable) {
                 for (Object o : (Iterable<?>) rolesField) {
@@ -67,7 +58,7 @@ public class UserRedisMapper {
         String password = null;
         try { password = user.getPassword(); } catch (Throwable ignored) { Object p = extractFieldValue(user, "password"); if (p != null) password = p.toString(); }
 
-        UserRedisDataModel dm = new UserRedisDataModel(
+        return new UserRedisDataModel(
                 id,
                 username,
                 password,
@@ -78,16 +69,14 @@ public class UserRedisMapper {
                 version,
                 null
         );
-
-        return dm;
     }
 
-    public User toDomain(UserRedisDataModel dm) {
+    // concrete Redis -> domain
+    public User toDomainFromRedis(UserRedisDataModel dm) {
         if (dm == null) return null;
-
         final String username = dm.getUsername();
         final String password = dm.getPassword();
-        final String name = dm.getName();
+        final String name = dm.getName() != null ? dm.getName().getName() : null;
 
         User u;
         if (dm.getRoles() != null && dm.getRoles().stream().anyMatch(r -> r.toUpperCase().contains("LIBRARIAN"))) {
@@ -106,7 +95,6 @@ public class UserRedisMapper {
             }
         }
 
-        // preencher campos opcionais apenas se os setters existirem (reflexão segura)
         if (dm.getId() != null) {
             invokeSetterIfExists(u, "setId", dm.getId());
             invokeSetterIfExists(u, "setPk", dm.getId());
@@ -122,7 +110,37 @@ public class UserRedisMapper {
         return u;
     }
 
-    // --- helpers: extração segura de campos via reflexão ---
+    // ----- interface methods (bridges) -----
+    @Override
+    public User toDomain(UserDataModel dataModel) {
+        if (dataModel == null) return null;
+        if (dataModel instanceof UserRedisDataModel) {
+            return toDomainFromRedis((UserRedisDataModel) dataModel);
+        }
+        // fallback: try to build a Redis DM and convert
+        try {
+            UserRedisDataModel dm = new UserRedisDataModel();
+            safeInvokeSetter(dm, "setId", call(dataModel, "getId"));
+            safeInvokeSetter(dm, "setUsername", call(dataModel, "getUsername"));
+            safeInvokeSetter(dm, "setPassword", call(dataModel, "getPassword"));
+            // map NameDataModel -> nameValue
+            Object nameObj = call(dataModel, "getName");
+            if (nameObj instanceof NameDataModel) dm.setName((NameDataModel) nameObj);
+            safeInvokeSetter(dm, "setRoles", call(dataModel, "getRoles"));
+            safeInvokeSetter(dm, "setEnabled", call(dataModel, "isEnabled"));
+            safeInvokeSetter(dm, "setCreatedAt", call(dataModel, "getCreatedAt"));
+            safeInvokeSetter(dm, "setVersion", call(dataModel, "getVersion"));
+            return toDomainFromRedis(dm);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    @Override
+    public UserRedisDataModel toDataModel(User user) {
+        return toRedisDataModel(user);
+    }
+
     private Object extractFieldValue(Object target, String... names) {
         if (target == null) return null;
         for (String n : names) {
@@ -255,5 +273,50 @@ public class UserRedisMapper {
         if (wrapper == Float.class) return float.class;
         if (wrapper == Double.class) return double.class;
         return null;
+    }
+
+    // reflection helper usado por esta classe e esperado pelas delegações/bridges
+    private Object call(Object target, String method) {
+        if (target == null) return null;
+        try {
+            Method m = target.getClass().getMethod(method);
+            return m.invoke(target);
+        } catch (Throwable ignored) { }
+        return null;
+    }
+
+    // overload público para chamadas com a interface (evita erro de método inexistente)
+    public Object call(UserDataModel target, String method) {
+        return call((Object) target, method);
+    }
+
+    // safeInvokeSetter: invoca setter por reflexão (compatível com a restante implementação)
+    private void safeInvokeSetter(Object target, String setterName, Object value) {
+        if (target == null || setterName == null) return;
+        try {
+            Method[] methods = target.getClass().getMethods();
+            for (Method m : methods) {
+                if (!m.getName().equals(setterName) || m.getParameterCount() != 1) continue;
+                Class<?> param = m.getParameterTypes()[0];
+                if (value == null && param.isPrimitive()) continue;
+                try {
+                    if (value != null && !param.isAssignableFrom(value.getClass())) {
+                        if ((param == long.class || param == Long.class) && value instanceof Number) {
+                            m.invoke(target, ((Number) value).longValue());
+                            return;
+                        }
+                        if ((param == int.class || param == Integer.class) && value instanceof Number) {
+                            m.invoke(target, ((Number) value).intValue());
+                            return;
+                        }
+                        m.invoke(target, value.toString());
+                        return;
+                    } else {
+                        m.invoke(target, value);
+                        return;
+                    }
+                } catch (Throwable ignored) {}
+            }
+        } catch (Throwable ignored) {}
     }
 }
