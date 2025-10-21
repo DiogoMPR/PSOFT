@@ -82,5 +82,196 @@ class AuthorTest {
         assertNotNull(photo);
         assertEquals("photoTest.jpg", photo.getPhotoFile());
     }
+
+    @Test
+    void ensureNameCannotBeEmpty() {
+        // Transparent-box: valida regra de negócio
+        assertThrows(IllegalArgumentException.class, () -> new Author("", validBio, null));
+    }
+
+    @Test
+    void ensureNameCannotBeBlank() {
+        // Transparent-box: valida regra de negócio
+        assertThrows(IllegalArgumentException.class, () -> new Author("   ", validBio, null));
+    }
+
+    @Test
+    void ensureApplyPatchUpdatesNameWhenProvided() {
+        // Transparent-box: testa lógica interna de patch
+        Author author = new Author(validName, validBio, null);
+        author.setVersion(1L);
+
+        UpdateAuthorRequest request = new UpdateAuthorRequest();
+        request.setName("New Name");
+
+        author.applyPatch(1L, request);
+
+        assertEquals("New Name", author.getName());
+        assertEquals(validBio, author.getBio()); // Bio não muda
+    }
+
+    @Test
+    void ensureApplyPatchUpdatesBioWhenProvided() {
+        // Transparent-box: testa lógica interna de patch
+        Author author = new Author(validName, validBio, null);
+        author.setVersion(1L);
+
+        UpdateAuthorRequest request = new UpdateAuthorRequest();
+        request.setBio("New bio");
+
+        author.applyPatch(1L, request);
+
+        assertEquals(validName, author.getName()); // Nome não muda
+        assertEquals("New bio", author.getBio());
+    }
+
+    @Test
+    void ensureApplyPatchUpdatesPhotoWhenProvided() {
+        // Transparent-box: testa lógica interna de patch de foto
+        Author author = new Author(validName, validBio, "old.jpg");
+        author.setVersion(1L);
+
+        UpdateAuthorRequest request = new UpdateAuthorRequest();
+        request.setPhotoURI("new.jpg");
+
+        author.applyPatch(1L, request);
+
+        assertEquals("new.jpg", author.getPhotoURI());
+    }
+
+    @Test
+    void ensureApplyPatchDoesNotChangeFieldsWhenNull() {
+        // Transparent-box: testa patch parcial
+        Author author = new Author(validName, validBio, "photo.jpg");
+        author.setVersion(1L);
+
+        UpdateAuthorRequest request = new UpdateAuthorRequest();
+        request.setName(null); // Não muda
+        request.setBio(null);  // Não muda
+        request.setPhotoURI(null); // Não muda
+
+        author.applyPatch(1L, request);
+
+        assertEquals(validName, author.getName());
+        assertEquals(validBio, author.getBio());
+        assertEquals("photo.jpg", author.getPhotoURI());
+    }
+
+    @Test
+    void ensureMultipleSequentialPatches() {
+        // Transparent-box: testa estado após múltiplas mudanças
+        Author author = new Author(validName, validBio, null);
+        author.setVersion(1L);
+
+        UpdateAuthorRequest request1 = new UpdateAuthorRequest();
+        request1.setName("First Update");
+        author.applyPatch(1L, request1);
+
+        author.setVersion(2L);
+        UpdateAuthorRequest request2 = new UpdateAuthorRequest();
+        request2.setBio("Second Update Bio");
+        author.applyPatch(2L, request2);
+
+        assertEquals("First Update", author.getName());
+        assertEquals("Second Update Bio", author.getBio());
+    }
+
+    @Test
+    void ensureRemovePhotoWithValidVersion() {
+        // Transparent-box: testa remoção de foto
+        Author author = new Author(validName, validBio, "photo.jpg");
+        author.setVersion(2L);
+
+        author.removePhoto(2L);
+
+        assertNull(author.getPhoto());
+    }
+
+    @Test
+    void ensureRemovePhotoThrowsExceptionWithStaleVersion() {
+        // Transparent-box: testa controle de versão na remoção
+        Author author = new Author(validName, validBio, "photo.jpg");
+        author.setVersion(5L);
+
+        assertThrows(Exception.class, () -> author.removePhoto(3L));
+    }
+
+    @Test
+    void ensureAuthorNumberPersistence() {
+        // Transparent-box: testa estado interno
+        Author author = new Author(validName, validBio, null);
+        author.setAuthorNumber(123L);
+
+        assertEquals(123L, author.getAuthorNumber());
+        assertEquals(123L, author.getId());
+    }
+
+    @Test
+    void ensureVersionConsistency() {
+        // Transparent-box: testa estado interno de versão
+        Author author = new Author(validName, validBio, null);
+        author.setVersion(10L);
+
+        assertEquals(10L, author.getVersion());
+    }
+
+    @Test
+    void ensureGetNameReturnsCorrectValue() {
+        // Transparent-box: testa conversão interna Name -> String
+        Author author = new Author(validName, validBio, null);
+        assertEquals(validName, author.getName());
+    }
+
+    @Test
+    void ensureGetBioReturnsCorrectValue() {
+        // Transparent-box: testa conversão interna Bio -> String
+        Author author = new Author(validName, validBio, null);
+        assertEquals(validBio, author.getBio());
+    }
+
+    @Test
+    void ensureSetNameUpdatesValue() {
+        // Transparent-box: testa mutação do nome
+        Author author = new Author(validName, validBio, null);
+        author.setName("New Name");
+        assertEquals("New Name", author.getName());
+    }
+
+    @Test
+    void ensureSetBioUpdatesValue() {
+        // Transparent-box: testa mutação da bio
+        Author author = new Author(validName, validBio, null);
+        author.setBio("New bio text");
+        assertEquals("New bio text", author.getBio());
+    }
+
+    @Test
+    void ensureApplyPatchWithVersionMismatchDoesNotModify() {
+        // Transparent-box: testa que estado não muda em caso de erro
+        Author author = new Author(validName, validBio, null);
+        author.setVersion(3L);
+
+        UpdateAuthorRequest request = new UpdateAuthorRequest();
+        request.setName("Should not change");
+
+        assertThrows(StaleObjectStateException.class,
+            () -> author.applyPatch(2L, request));
+
+        assertEquals(validName, author.getName()); // Nome não mudou
+    }
+
+    @Test
+    void ensureGetPhotoURIReturnsNullWhenNoPhoto() {
+        // Transparent-box: testa lógica interna de acesso à foto
+        Author author = new Author(validName, validBio, null);
+        assertNull(author.getPhotoURI());
+    }
+
+    @Test
+    void ensureGetPhotoURIReturnsCorrectValueWhenPhotoExists() {
+        // Transparent-box: testa lógica interna de acesso à foto
+        Author author = new Author(validName, validBio, "test.jpg");
+        assertEquals("test.jpg", author.getPhotoURI());
+    }
 }
 
