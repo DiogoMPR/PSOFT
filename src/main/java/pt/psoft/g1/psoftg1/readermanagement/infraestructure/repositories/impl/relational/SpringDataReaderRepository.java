@@ -14,15 +14,14 @@ import org.springframework.util.StringUtils;
 import pt.psoft.g1.psoftg1.readermanagement.infraestructure.datamodels.impl.ReaderDetailsSQLDataModel;
 import pt.psoft.g1.psoftg1.readermanagement.services.ReaderBookCountDTO;
 import pt.psoft.g1.psoftg1.readermanagement.services.SearchReadersQuery;
-import pt.psoft.g1.psoftg1.lendingmanagement.infrastructure.datamodels.impl.LendingSQLDataModel;
-import pt.psoft.g1.psoftg1.bookmanagement.infrastructure.datamodels.impl.BookSQLDataModel;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-
+/**
+ * Spring Data repository for ReaderDetailsSQLDataModel + custom Criteria fragment.
+ */
 @Repository
 public interface SpringDataReaderRepository extends CrudRepository<ReaderDetailsSQLDataModel, Long>, ReaderDetailsRepoCustom {
 
@@ -38,7 +37,6 @@ public interface SpringDataReaderRepository extends CrudRepository<ReaderDetails
     @Query("SELECT r FROM ReaderDetailsSQLDataModel r WHERE r.reader.id = :userId")
     Optional<ReaderDetailsSQLDataModel> findByUserId(@Param("userId") Long userId);
 
-
     @Query("SELECT COUNT(r) " +
             "FROM ReaderDetailsSQLDataModel r " +
             "JOIN r.reader u " +
@@ -53,7 +51,6 @@ public interface SpringDataReaderRepository extends CrudRepository<ReaderDetails
            "ORDER BY COUNT(l.pk) DESC")
     Page<ReaderDetailsSQLDataModel> findTopReaders(Pageable pageable);
 
-    // DTO query: top readers optionally filtered by genre and date range
     @Query("SELECT new pt.psoft.g1.psoftg1.readermanagement.services.ReaderBookCountDTO(r.reader.username, COUNT(l.pk)) " +
            "FROM pt.psoft.g1.psoftg1.lendingmanagement.infrastructure.datamodels.impl.LendingSQLDataModel l, " +
            "     pt.psoft.g1.psoftg1.bookmanagement.infrastructure.datamodels.impl.BookSQLDataModel b, " +
@@ -70,12 +67,19 @@ public interface SpringDataReaderRepository extends CrudRepository<ReaderDetails
                                            @Param("endDate") java.time.LocalDate endDate);
 }
 
+/**
+ * Custom repository fragment contract (Criteria-based search).
+ */
 interface ReaderDetailsRepoCustom {
-
     List<ReaderDetailsSQLDataModel> searchReaderDetails(pt.psoft.g1.psoftg1.shared.services.Page page, SearchReadersQuery query);
 }
 
+/**
+ * Implementation of the custom fragment using Criteria API.
+ * Must be in same package so Spring Data will pick it up.
+ */
 @RequiredArgsConstructor
+@Repository
 class ReaderDetailsRepoCustomImpl implements ReaderDetailsRepoCustom {
 
     private final EntityManager em;
@@ -86,32 +90,35 @@ class ReaderDetailsRepoCustomImpl implements ReaderDetailsRepoCustom {
         final CriteriaBuilder cb = em.getCriteriaBuilder();
         final CriteriaQuery<ReaderDetailsSQLDataModel> cq = cb.createQuery(ReaderDetailsSQLDataModel.class);
         final Root<ReaderDetailsSQLDataModel> readerDetailsRoot = cq.from(ReaderDetailsSQLDataModel.class);
+
+        // join with reader (ReaderSQLDataModel)
         final Join<?, ?> readerJoin = readerDetailsRoot.join("reader");
 
         cq.select(readerDetailsRoot);
 
         final List<Predicate> where = new ArrayList<>();
-        if (StringUtils.hasText(query.getName())) { //'contains' type search
-            where.add(cb.like(cb.lower(readerJoin.get("name")), "%" + query.getName().toLowerCase() + "%"));
-            cq.orderBy(cb.asc(readerJoin.get("name")));
+        if (StringUtils.hasText(query.getName())) {
+            // name is an embeddable (NameDataModel) — access inner 'name' string property
+            Expression<String> readerNameExpr = readerJoin.get("name").get("name");
+            where.add(cb.like(cb.lower(readerNameExpr), "%" + query.getName().toLowerCase() + "%"));
+            cq.orderBy(cb.asc(readerNameExpr));
         }
-        if (StringUtils.hasText(query.getEmail())) { //'exact' type search
+        if (StringUtils.hasText(query.getEmail())) {
             where.add(cb.equal(readerJoin.get("username"), query.getEmail()));
             cq.orderBy(cb.asc(readerJoin.get("username")));
-
         }
-        if (StringUtils.hasText(query.getPhoneNumber())) { //'exact' type search
+        if (StringUtils.hasText(query.getPhoneNumber())) {
             where.add(cb.equal(readerDetailsRoot.get("phoneNumber").get("phoneNumber"), query.getPhoneNumber()));
             cq.orderBy(cb.asc(readerDetailsRoot.get("phoneNumber").get("phoneNumber")));
         }
 
-        // search using OR
         if (!where.isEmpty()) {
             cq.where(cb.or(where.toArray(new Predicate[0])));
         }
 
         final TypedQuery<ReaderDetailsSQLDataModel> q = em.createQuery(cq);
-        q.setFirstResult((page.getNumber() - 1) * page.getLimit());
+        int first = Math.max(0, (page.getNumber() - 1) * page.getLimit());
+        q.setFirstResult(first);
         q.setMaxResults(page.getLimit());
 
         return q.getResultList();

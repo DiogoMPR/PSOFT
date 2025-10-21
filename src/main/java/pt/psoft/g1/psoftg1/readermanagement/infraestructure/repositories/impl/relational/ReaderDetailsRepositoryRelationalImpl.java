@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.lang.reflect.Method;
+import java.lang.reflect.Field;
 
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
@@ -31,30 +33,67 @@ public class ReaderDetailsRepositoryRelationalImpl implements ReaderRepository {
 
     private final SpringDataReaderRepository sqlRepo;
     private final ReaderDetailsDataModelMapper sqlMapper;
+    
+    // helper: cria um Reader domain básico a partir do ReaderSQLDataModel (usado no momento da resposta)
+    private pt.psoft.g1.psoftg1.usermanagement.model.Reader buildReaderDomainFromDataModel(pt.psoft.g1.psoftg1.usermanagement.infrastructure.datamodels.impl.ReaderSQLDataModel readerDm) {
+        if (readerDm == null) return null;
+        try {
+            pt.psoft.g1.psoftg1.usermanagement.model.Reader r = pt.psoft.g1.psoftg1.usermanagement.model.Reader.class.getDeclaredConstructor().newInstance();
+            try { String uname = readerDm.getUsername(); if (uname != null) r.setUsername(uname); } catch (Exception ignored) {}
+            try {
+                Object nameObj = readerDm.getName();
+                if (nameObj != null) {
+                    try { Method m = nameObj.getClass().getMethod("getName"); Object inn = m.invoke(nameObj); if (inn != null) r.setName(inn.toString()); }
+                    catch (NoSuchMethodException ns) { r.setName(nameObj.toString()); }
+                }
+            } catch (Exception ignored) {}
+            try { Long id = readerDm.getId(); if (id != null) { try { r.getClass().getMethod("setId", Long.class).invoke(r, id); } catch (NoSuchMethodException ns) { try { Field fid = r.getClass().getDeclaredField("id"); fid.setAccessible(true); fid.set(r, id); } catch (Exception ignored) {} } } } catch (Exception ignored) {}
+            return r;
+        } catch (Exception e) {
+            return null;
+        }
+    }
 
     @Override
     public Optional<ReaderDetails> findByReaderNumber(@NotNull String readerNumber) {
         return sqlRepo.findByReaderNumber(readerNumber)
-                .map(sqlMapper::toDomain);
+                .map(dm -> {
+                    ReaderDetails rd = sqlMapper.toDomain(dm);
+                    try {
+                        var readerDm = dm.getReader();
+                        if (readerDm != null) rd.setReader(buildReaderDomainFromDataModel(readerDm));
+                    } catch (Exception ignored) {}
+                    return rd;
+                });
     }
 
     @Override
     public List<ReaderDetails> findByPhoneNumber(@NotNull String phoneNumber) {
         List<ReaderDetails> result = new ArrayList<>();
         for (var d : sqlRepo.findByPhoneNumber(phoneNumber)) {
-            result.add(sqlMapper.toDomain(d));
+            ReaderDetails rd = sqlMapper.toDomain(d);
+            try { if (d.getReader() != null) rd.setReader(buildReaderDomainFromDataModel(d.getReader())); } catch (Exception ignored) {}
+            result.add(rd);
         }
         return result;
     }
 
     @Override
     public Optional<ReaderDetails> findByUsername(@NotNull String username) {
-        return sqlRepo.findByUsername(username).map(sqlMapper::toDomain);
+        return sqlRepo.findByUsername(username).map(dm -> {
+            ReaderDetails rd = sqlMapper.toDomain(dm);
+            try { if (dm.getReader() != null) rd.setReader(buildReaderDomainFromDataModel(dm.getReader())); } catch (Exception ignored) {}
+            return rd;
+        });
     }
 
     @Override
     public Optional<ReaderDetails> findByUserId(@NotNull Long userId) {
-        return sqlRepo.findByUserId(userId).map(sqlMapper::toDomain);
+        return sqlRepo.findByUserId(userId).map(dm -> {
+            ReaderDetails rd = sqlMapper.toDomain(dm);
+            try { if (dm.getReader() != null) rd.setReader(buildReaderDomainFromDataModel(dm.getReader())); } catch (Exception ignored) {}
+            return rd;
+        });
     }
 
     @Override
@@ -66,13 +105,19 @@ public class ReaderDetailsRepositoryRelationalImpl implements ReaderRepository {
     public ReaderDetails save(ReaderDetails readerDetails) {
         ReaderDetailsSQLDataModel dm = sqlMapper.toDataModel(readerDetails);
         ReaderDetailsSQLDataModel saved = sqlRepo.save(dm);
-        return sqlMapper.toDomain(saved);
+        ReaderDetails rd = sqlMapper.toDomain(saved);
+        try { if (saved.getReader() != null) rd.setReader(buildReaderDomainFromDataModel(saved.getReader())); } catch (Exception ignored) {}
+        return rd;
     }
 
     @Override
     public Iterable<ReaderDetails> findAll() {
         List<ReaderDetails> out = new ArrayList<>();
-        for (var d : sqlRepo.findAll()) out.add(sqlMapper.toDomain(d));
+        for (var d : sqlRepo.findAll()) {
+            ReaderDetails rd = sqlMapper.toDomain(d);
+            try { if (d.getReader() != null) rd.setReader(buildReaderDomainFromDataModel(d.getReader())); } catch (Exception ignored) {}
+            out.add(rd);
+        }
         return out;
     }
 
@@ -101,7 +146,9 @@ public class ReaderDetailsRepositoryRelationalImpl implements ReaderRepository {
         List<ReaderDetails> out = new ArrayList<>();
         List<ReaderDetailsSQLDataModel> found = sqlRepo.searchReaderDetails(page, query);
         for (var d : found) {
-            out.add(sqlMapper.toDomain(d));
+            ReaderDetails rd = sqlMapper.toDomain(d);
+            try { if (d.getReader() != null) rd.setReader(buildReaderDomainFromDataModel(d.getReader())); } catch (Exception ignored) {}
+            out.add(rd);
         }
         return out;
     }

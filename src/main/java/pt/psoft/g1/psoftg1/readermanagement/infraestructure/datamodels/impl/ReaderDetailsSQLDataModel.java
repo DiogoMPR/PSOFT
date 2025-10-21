@@ -21,6 +21,7 @@ public class ReaderDetailsSQLDataModel extends EntityWithPhotoDataModel {
     private Long pk;
 
     @OneToOne
+    @JoinColumn(name = "reader_user_id")
     private ReaderSQLDataModel reader;
 
     @Embedded

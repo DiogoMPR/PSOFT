@@ -37,12 +37,49 @@ public class BookRepositoryRedisImpl implements BookRepository {
     @Override
     public Optional<Book> findByIsbn(String isbn) {
         try {
+            // 1) try redis first
+            try {
+                var redisOpt = redisRepo.findByIsbn(isbn);
+                if (redisOpt.isPresent()) {
+                    BookRedisDataModel redisDm = redisOpt.get();
+                    log.debug("Cache hit for ISBN {} (pk={})", isbn, redisDm.getPk());
+
+                    // load full object from SQL by pk to guarantee complete domain reconstruction
+                    try {
+                        var sqlById = sqlRepo.findById(redisDm.getPk());
+                        if (sqlById.isPresent()) {
+                            Book book = sqlMapper.toDomain(sqlById.get());
+                            if (book != null) return Optional.of(book);
+                        } else {
+                            log.debug("Cache entry exists but SQL by pk {} not found, falling back to SQL by ISBN", redisDm.getPk());
+                        }
+                    } catch (Exception e) {
+                        log.debug("Failed to load SQL by pk from cache entry: {}", e.getMessage());
+                    }
+                    // if we reached here, try SQL by ISBN below (fallback)
+                }
+            } catch (Exception e) {
+                log.debug("Redis lookup failed for ISBN {}: {}", isbn, e.getMessage());
+            }
+
+            // 2) fallback: query SQL by ISBN
             var dataModelOpt = sqlRepo.findByIsbn(isbn);
             if (dataModelOpt.isEmpty()) return Optional.empty();
+
             Book book = sqlMapper.toDomain(dataModelOpt.get());
-            if (book == null) {
-                return Optional.empty();
+            if (book == null) return Optional.empty();
+
+            // 3) populate cache (best-effort)
+            try {
+                BookRedisDataModel redisData = (BookRedisDataModel) redisMapper.toDataModel(book);
+                if (redisData != null) {
+                    redisRepo.save(redisData);
+                    log.debug("Cache populated for ISBN {} (pk={})", isbn, redisData.getPk());
+                }
+            } catch (Exception e) {
+                log.warn("Cache write failed for book {}: {}", isbn, e.getMessage());
             }
+
             return Optional.of(book);
         } catch (Exception e) {
             log.warn("Failed to map Book for ISBN {}: {}", isbn, e.getMessage());
