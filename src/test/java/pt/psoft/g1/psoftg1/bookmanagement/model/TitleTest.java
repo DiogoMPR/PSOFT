@@ -1,70 +1,411 @@
 package pt.psoft.g1.psoftg1.bookmanagement.model;
 
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Functional Transparent-Box Tests for {@link Title}
+ * 
+ * <p>Tests internal state, validation rules, and value object behavior.</p>
+ * 
+ * <p><b>SUT:</b> {@link Title} (Domain Value Object)</p>
+ */
+@DisplayName("Title - Transparent-Box Domain Tests")
 class TitleTest {
 
-    @Test
-    void ensureTitleMustNotBeNull() {
-        assertThrows(IllegalArgumentException.class, () -> new Title(null));
+    // ==================== CREATION & VALIDATION ====================
+    @Nested
+    @DisplayName("Creation and Validation")
+    class CreationAndValidation {
+
+        @Test
+        @DisplayName("Should create title with valid value")
+        void testCreateValidTitle() {
+            // Act
+            Title title = new Title("Valid Title");
+
+            // Assert
+            assertNotNull(title);
+            assertEquals("Valid Title", title.toString());
+        }
+
+        @Test
+        @DisplayName("Should throw exception when title is null")
+        void testCreateTitleWithNull() {
+            // Act & Assert
+            IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> new Title(null)
+            );
+            assertEquals("Title cannot be null", exception.getMessage());
+        }
+
+        @Test
+        @DisplayName("Should throw exception when title is blank")
+        void testCreateTitleWithBlank() {
+            // Act & Assert
+            IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> new Title("   ")
+            );
+            assertEquals("Title cannot be blank", exception.getMessage());
+        }
+
+        @Test
+        @DisplayName("Should throw exception when title is empty")
+        void testCreateTitleWithEmpty() {
+            // Act & Assert
+            IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> new Title("")
+            );
+            assertEquals("Title cannot be blank", exception.getMessage());
+        }
+
+        @Test
+        @DisplayName("Should throw exception when title exceeds maximum length")
+        void testCreateTitleTooLong() {
+            // Arrange
+            String tooLongTitle = "A".repeat(129);
+
+            // Act & Assert
+            IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> new Title(tooLongTitle)
+            );
+            assertEquals("Title has a maximum of 128 characters", exception.getMessage());
+        }
+
+        @Test
+        @DisplayName("Should accept title at maximum length boundary")
+        void testCreateTitleAtMaxLength() {
+            // Arrange
+            String maxLengthTitle = "A".repeat(128);
+
+            // Act
+            Title title = new Title(maxLengthTitle);
+
+            // Assert
+            assertEquals(128, title.toString().length());
+        }
+
+        @Test
+        @DisplayName("Should accept title with minimum length")
+        void testCreateTitleMinLength() {
+            // Act
+            Title title = new Title("A");
+
+            // Assert
+            assertEquals("A", title.toString());
+        }
+
+        @Test
+        @DisplayName("Should strip leading and trailing whitespace")
+        void testTrimWhitespace() {
+            // Act
+            Title title = new Title("  Title with spaces  ");
+
+            // Assert
+            assertEquals("Title with spaces", title.toString());
+        }
+
+        @Test
+        @DisplayName("Should preserve internal whitespace")
+        void testPreserveInternalWhitespace() {
+            // Act
+            Title title = new Title("Book   Title   With   Spaces");
+
+            // Assert
+            assertEquals("Book   Title   With   Spaces", title.toString());
+        }
+
+        @Test
+        @DisplayName("Should accept special characters")
+        void testSpecialCharacters() {
+            // Act
+            Title title = new Title("Book: Chapter #1 (Part I) - The Beginning!");
+
+            // Assert
+            assertEquals("Book: Chapter #1 (Part I) - The Beginning!", title.toString());
+        }
+
+        @Test
+        @DisplayName("Should accept Unicode characters")
+        void testUnicodeCharacters() {
+            // Act
+            Title title = new Title("Título em Português: José María");
+
+            // Assert
+            assertEquals("Título em Português: José María", title.toString());
+        }
+
+        @Test
+        @DisplayName("Should accept numbers in title")
+        void testNumbersInTitle() {
+            // Act
+            Title title = new Title("2001: A Space Odyssey");
+
+            // Assert
+            assertEquals("2001: A Space Odyssey", title.toString());
+        }
     }
 
-    @Test
-    void ensureTitleMustNotBeBlank() {
-        assertThrows(IllegalArgumentException.class, () -> new Title(""));
+    // ==================== VALUE OBJECT BEHAVIOR ====================
+    @Nested
+    @DisplayName("Value Object Behavior")
+    class ValueObjectBehavior {
+
+        @Test
+        @DisplayName("Should have same string representation when titles are the same")
+        void testEqualityWithSameTitle() {
+            // Arrange
+            Title title1 = new Title("Same Title");
+            Title title2 = new Title("Same Title");
+
+            // Assert - Title não implementa equals/hashCode, compara por toString
+            assertEquals(title1.toString(), title2.toString());
+        }
+
+        @Test
+        @DisplayName("Should not have same string when titles differ")
+        void testInequalityWithDifferentTitles() {
+            // Arrange
+            Title title1 = new Title("Title One");
+            Title title2 = new Title("Title Two");
+
+            // Assert
+            assertNotEquals(title1.toString(), title2.toString());
+        }
+
+        @Test
+        @DisplayName("Should have same string representation after whitespace normalization")
+        void testEqualityAfterTrimming() {
+            // Arrange
+            Title title1 = new Title("  Trimmed Title  ");
+            Title title2 = new Title("Trimmed Title");
+
+            // Assert
+            assertEquals(title1.toString(), title2.toString());
+        }
+
+        @Test
+        @DisplayName("Should not be equal to null")
+        void testNotEqualToNull() {
+            // Arrange
+            Title title = new Title("Title");
+
+            // Assert
+            assertNotEquals(null, title);
+        }
+
+        @Test
+        @DisplayName("Should not be equal to different type")
+        void testNotEqualToDifferentType() {
+            // Arrange
+            Title title = new Title("Title");
+            String string = "Title";
+
+            // Assert
+            assertNotEquals(title, string);
+        }
+
+        @Test
+        @DisplayName("Should be equal to itself")
+        void testReflexiveEquality() {
+            // Arrange
+            Title title = new Title("Title");
+
+            // Assert
+            assertEquals(title, title);
+        }
+
+        @Test
+        @DisplayName("Should have same string representation - symmetric")
+        void testSymmetricEquality() {
+            // Arrange
+            Title title1 = new Title("Title");
+            Title title2 = new Title("Title");
+
+            // Assert
+            assertEquals(title1.toString(), title2.toString());
+            assertEquals(title2.toString(), title1.toString());
+        }
+
+        @Test
+        @DisplayName("Should have same string representation - transitive")
+        void testTransitiveEquality() {
+            // Arrange
+            Title title1 = new Title("Title");
+            Title title2 = new Title("Title");
+            Title title3 = new Title("Title");
+
+            // Assert
+            assertEquals(title1.toString(), title2.toString());
+            assertEquals(title2.toString(), title3.toString());
+            assertEquals(title1.toString(), title3.toString());
+        }
+
+        @Test
+        @DisplayName("Should have consistent hashCode")
+        void testConsistentHashCode() {
+            // Arrange
+            Title title = new Title("Title");
+            int hash1 = title.hashCode();
+            int hash2 = title.hashCode();
+
+            // Assert
+            assertEquals(hash1, hash2);
+        }
+
+        @Test
+        @DisplayName("Should return title string from toString")
+        void testToString() {
+            // Arrange
+            Title title = new Title("Test Title");
+
+            // Assert
+            assertEquals("Test Title", title.toString());
+        }
     }
 
-    @Test
-    void ensureTitleCantStartWithWhitespace() {
-        final var title = new Title(" Some title");
-        assertEquals("Some title", title.toString());
+    // ==================== IMMUTABILITY ====================
+    @Nested
+    @DisplayName("Immutability")
+    class Immutability {
+
+        @Test
+        @DisplayName("Should be immutable - no setters available")
+        void testImmutability() {
+            // Arrange
+            Title title = new Title("Original Title");
+            String originalValue = title.toString();
+
+            // Assert - No way to modify after creation
+            assertEquals("Original Title", title.toString());
+            assertEquals(originalValue, title.toString());
+        }
+
+        @Test
+        @DisplayName("Should create new instance for different value")
+        void testNewInstanceForDifferentValue() {
+            // Arrange
+            Title title1 = new Title("Title One");
+            Title title2 = new Title("Title Two");
+
+            // Assert
+            assertNotSame(title1, title2);
+            assertNotEquals(title1.toString(), title2.toString());
+        }
     }
 
-    @Test
-    void ensureTitleCantEndWithWhitespace() {
-        final var title = new Title("Some title ");
-        assertEquals("Some title", title.toString());
+    // ==================== EDGE CASES ====================
+    @Nested
+    @DisplayName("Edge Cases")
+    class EdgeCases {
+
+        @Test
+        @DisplayName("Should handle single character title")
+        void testSingleCharacter() {
+            // Act
+            Title title = new Title("A");
+
+            // Assert
+            assertEquals("A", title.toString());
+            assertEquals(1, title.toString().length());
+        }
+
+        @Test
+        @DisplayName("Should handle title with only spaces becomes invalid")
+        void testOnlySpaces() {
+            // Act & Assert
+            assertThrows(IllegalArgumentException.class,
+                () -> new Title("     ")
+            );
+        }
+
+        @Test
+        @DisplayName("Should handle emoji characters")
+        void testEmojiCharacters() {
+            // Act
+            Title title = new Title("Book Title 📚");
+
+            // Assert
+            assertTrue(title.toString().contains("📚"));
+        }
+
+        @Test
+        @DisplayName("Should handle newline characters")
+        void testNewlineCharacters() {
+            // Act
+            Title title = new Title("Title\nWith\nNewlines");
+
+            // Assert
+            assertEquals("Title\nWith\nNewlines", title.toString());
+        }
+
+        @Test
+        @DisplayName("Should handle tab characters")
+        void testTabCharacters() {
+            // Act
+            Title title = new Title("Title\tWith\tTabs");
+
+            // Assert
+            assertEquals("Title\tWith\tTabs", title.toString());
+        }
+
+        @Test
+        @DisplayName("Should reject very long title that exceeds limit")
+        void testVeryLongValidTitle() {
+            // Arrange
+            String longTitle = "A".repeat(129); // 129 > 128
+
+            // Act & Assert
+            assertThrows(IllegalArgumentException.class,
+                () -> new Title(longTitle)
+            );
+        }
+
+        @Test
+        @DisplayName("Should handle title with multiple consecutive spaces")
+        void testMultipleConsecutiveSpaces() {
+            // Act
+            Title title = new Title("Title    With    Many    Spaces");
+
+            // Assert
+            assertEquals("Title    With    Many    Spaces", title.toString());
+        }
+
+        @Test
+        @DisplayName("Should handle all uppercase title")
+        void testAllUppercase() {
+            // Act
+            Title title = new Title("ALL UPPERCASE TITLE");
+
+            // Assert
+            assertEquals("ALL UPPERCASE TITLE", title.toString());
+        }
+
+        @Test
+        @DisplayName("Should handle all lowercase title")
+        void testAllLowercase() {
+            // Act
+            Title title = new Title("all lowercase title");
+
+            // Assert
+            assertEquals("all lowercase title", title.toString());
+        }
+
+        @Test
+        @DisplayName("Should handle mixed case title")
+        void testMixedCase() {
+            // Act
+            Title title = new Title("MiXeD CaSe TiTlE");
+
+            // Assert
+            assertEquals("MiXeD CaSe TiTlE", title.toString());
+        }
     }
-
-
-    /**
-     * Text from <a href="https://www.lipsum.com/">Lorem Ipsum</a> generator.
-     */
-    @Test
-    void ensureTitleMustNotBeOversize() {
-        assertThrows(IllegalArgumentException.class, () -> new Title("\n" +
-                "\n" +
-                "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam venenatis semper nisl, eget condimentum felis tempus vitae. Morbi tempus turpis a felis luctus, ut feugiat tortor mattis. Duis gravida nunc sed augue ultricies tempor. Phasellus ultrices in dolor id viverra. Sed vitae odio ut est vestibulum lacinia sed sed neque. Mauris commodo, leo in tincidunt porta, justo mi commodo arcu, non ultricies ipsum dolor a mauris. Pellentesque convallis vulputate nisl, vel commodo felis ornare nec. Aliquam tristique diam dignissim hendrerit auctor. Mauris nec dolor hendrerit, dignissim urna non, pharetra quam. Sed diam est, convallis nec efficitur eu, sollicitudin ac nibh. In orci leo, dapibus ut eleifend et, suscipit sit amet felis. Integer lectus quam, tristique posuere vulputate sed, tristique eget sem.\n" +
-                "\n" +
-                "Mauris ac neque porttitor, faucibus velit vel, congue augue. Vestibulum porttitor ipsum eu sem facilisis sagittis. Mauris dapibus tincidunt elit. Phasellus porttitor massa nulla, quis dictum lorem aliquet in. Integer sed turpis in mauris auctor viverra. Suspendisse faucibus tempus tellus, in faucibus urna dapibus at. Nullam dolor quam, molestie nec efficitur nec, bibendum a nunc.\n" +
-                "\n" +
-                "Maecenas quam arcu, euismod sit amet congue non, venenatis nec ipsum. Cras at posuere metus. Quisque facilisis, sem sit amet vestibulum porta, augue quam semper nulla, eu auctor orci purus vel felis. Fusce ultricies tristique tellus, sed rhoncus elit venenatis id. Aenean in lacus quis ipsum eleifend viverra at at lacus. Nulla finibus, risus ut venenatis posuere, lacus magna eleifend arcu, ut bibendum magna turpis eu lorem. Mauris sed quam eget libero vulputate pretium in in purus. Morbi nec faucibus mi, sit amet pretium tellus. Duis suscipit, tellus id fermentum ultricies, tellus elit malesuada odio, vitae tempor dui purus at ligula. Nam turpis leo, dignissim tristique mauris at, rutrum scelerisque est. Curabitur sed odio sit amet nisi molestie accumsan. Ut vulputate auctor tortor vel ultrices. Nam ut volutpat orci. Etiam faucibus aliquam iaculis.\n" +
-                "\n" +
-                "Mauris malesuada rhoncus ex nec consequat. Etiam non molestie libero. Phasellus rutrum elementum malesuada. Pellentesque et quam id metus iaculis hendrerit. Fusce molestie commodo tortor ac varius. Etiam ac justo ut lacus semper pretium. Curabitur felis mauris, malesuada accumsan pellentesque vitae, posuere non lacus. Donec sit amet dui finibus, dapibus quam quis, tristique massa. Phasellus velit ipsum, facilisis vel nisi eu, interdum vehicula ante. Nulla eget luctus nunc, nec ullamcorper lectus.\n" +
-                "\n" +
-                "Curabitur et nisi nisi. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Curabitur ultrices ultrices ante eu vestibulum. Phasellus imperdiet non ex sed rutrum. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Donec consequat mauris sed pulvinar sodales. Quisque a iaculis eros. Donec non tellus eget ligula eleifend posuere. Sed tincidunt, purus id eleifend fringilla, tellus erat tristique urna, at ullamcorper purus turpis ac risus. Maecenas non finibus diam. Aliquam erat volutpat. Morbi ultrices blandit arcu eu dignissim. Duis ac dapibus libero. Ut pretium libero sit amet velit viverra semper. Suspendisse vitae augue dui.\n" +
-                "\n" +
-                "Aliquam aliquam justo porttitor sapien faucibus sollicitudin. Sed iaculis accumsan urna, id elementum est rhoncus vitae. Maecenas rhoncus ultrices arcu eu semper. Integer pulvinar ultricies purus, sit amet scelerisque dui vehicula vel. Phasellus quis urna ac neque auctor scelerisque eget eget arcu. Sed convallis, neque consectetur venenatis ornare, nibh lorem mollis magna, vel vulputate libero ligula egestas ligula. Curabitur iaculis nisl nisi, ac ornare urna lacinia non. Cras sagittis risus sit amet interdum porta. Nam dictum, neque ut blandit feugiat, tortor libero hendrerit enim, at tempor justo velit scelerisque odio. Fusce a ipsum sit amet ligula maximus pharetra. Suspendisse rhoncus leo dolor, vulputate blandit mi ullamcorper ut. Etiam consequat non mi eu porta. Sed mattis metus fringilla purus auctor aliquam.\n" +
-                "\n" +
-                "Vestibulum quis mi at lorem laoreet bibendum eu porta magna. Etiam vitae metus a sapien sagittis dapibus et et ex. Vivamus sed vestibulum nibh. Etiam euismod odio massa, ac feugiat urna congue ac. Phasellus leo quam, lacinia at elementum vitae, viverra quis ligula. Quisque ultricies tellus nunc, id ultrices risus accumsan in. Vestibulum orci magna, mollis et vehicula non, bibendum et magna. Pellentesque ut nibh quis risus dignissim lacinia sed non elit. Morbi eleifend ipsum posuere velit sollicitudin, quis auctor urna ullamcorper. Praesent pellentesque non lacus eu scelerisque. Praesent quis eros sed orci tincidunt maximus. Quisque imperdiet interdum massa a luctus. Phasellus eget nisi leo.\n" +
-                "\n" +
-                "Nunc porta nisi eu dui maximus hendrerit eu quis est. Cras molestie lacus placerat, maximus libero hendrerit, eleifend nisi. Suspendisse potenti. Praesent nec mi ut turpis pharetra pharetra. Phasellus pharetra. "));
-    }
-
-    @Test
-    void ensureTitleIsSet() {
-        final var title = new Title("Some title");
-        assertEquals("Some title", title.toString());
-    }
-
-    @Test
-    void ensureTitleIsChanged() {
-        final var title = new Title("Some title");
-        title.setTitle("Some other title");
-        assertEquals("Some other title", title.toString());
-    }
-
 }

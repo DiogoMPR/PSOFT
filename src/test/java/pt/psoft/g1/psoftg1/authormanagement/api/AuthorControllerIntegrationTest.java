@@ -1,6 +1,6 @@
 package pt.psoft.g1.psoftg1.authormanagement.api;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+//import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,8 +40,8 @@ public class AuthorControllerIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
-    private ObjectMapper objectMapper;
+    //@Autowired
+    //private ObjectMapper objectMapper;
 
     @MockBean
     private AuthorService authorService;
