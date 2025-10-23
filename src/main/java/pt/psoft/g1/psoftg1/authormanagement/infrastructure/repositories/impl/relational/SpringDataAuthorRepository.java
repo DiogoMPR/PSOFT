@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 import pt.psoft.g1.psoftg1.authormanagement.api.AuthorLendingView;
-import pt.psoft.g1.psoftg1.authormanagement.infrastructure.datamodels.impl.AuthorSQLDataModel;
+import pt.psoft.g1.psoftg1.authormanagement.infrastructure.datamodels.impl.Relational.AuthorSQLDataModel;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,8 +17,7 @@ public interface SpringDataAuthorRepository extends CrudRepository<AuthorSQLData
     @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.authorNumber = :authorNumber")
     Optional<AuthorSQLDataModel> findByAuthorNumber(Long authorNumber);
 
-    // native SQL that counts lendings per author by joining BOOK_AUTHORS + LENDING + AUTHOR
-    // retorna projection (AuthorLendingView) — AuthorLendingView must be an interface projection
+    // Native SQL para contagem de empréstimos por autor
     @Query(value =
         "SELECT a.NAME AS name, COUNT(l.PK) AS lendings " +
         "FROM author a " +
@@ -29,7 +28,7 @@ public interface SpringDataAuthorRepository extends CrudRepository<AuthorSQLData
         nativeQuery = true)
     Page<AuthorLendingView> findTopAuthorByLendings(Pageable pageable);
 
-    // co-authors via native SQL (returns AuthorSQLDataModel rows)
+    // Co-autores via native SQL
     @Query(value =
         "SELECT a.* FROM author a " +
         "JOIN BOOK_AUTHORS ba ON a.AUTHOR_NUMBER = ba.AUTHOR_NUMBER " +
@@ -38,11 +37,11 @@ public interface SpringDataAuthorRepository extends CrudRepository<AuthorSQLData
         nativeQuery = true)
     List<AuthorSQLDataModel> findCoAuthorsByAuthorNumber(Long authorNumber);
 
-    // JPQL: equality and prefix search (fixed LIKE syntax)
-    @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.name = :name")
+    // JPQL: busca por nome usando embedded field
+    @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.name.name = :name")
     List<AuthorSQLDataModel> searchByNameName(String name);
 
-    @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.name LIKE CONCAT(:name, '%')")
+    @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.name.name LIKE CONCAT(:name, '%')")
     List<AuthorSQLDataModel> searchByNameNameStartsWith(String name);
 
     @Query("SELECT a FROM AuthorSQLDataModel a")

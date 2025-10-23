@@ -2,84 +2,65 @@ package pt.psoft.g1.psoftg1.usermanagement.infrastructure.mappers.impl;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
-import pt.psoft.g1.psoftg1.usermanagement.infrastructure.datamodels.impl.UserRedisDataModel;
+
+import pt.psoft.g1.psoftg1.usermanagement.infrastructure.datamodels.impl.Redis.*;
 import pt.psoft.g1.psoftg1.usermanagement.model.Librarian;
 import pt.psoft.g1.psoftg1.usermanagement.model.Reader;
 import pt.psoft.g1.psoftg1.usermanagement.model.User;
-import pt.psoft.g1.psoftg1.usermanagement.repositories.UserDataModel;
-import pt.psoft.g1.psoftg1.usermanagement.repositories.UserMapper;
-import pt.psoft.g1.psoftg1.shared.infrastructure.datamodels.impl.NameDataModel;
+import pt.psoft.g1.psoftg1.shared.infrastructure.datamodels.impl.NameRedisDataModel;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 @Profile({"redis", "jpa_redis", "mongodb_redis"})
-public class UserRedisMapper implements UserMapper {
+public class UserRedisMapper {
 
-    // concrete converter returning concrete Redis datamodel
-    public UserRedisDataModel toRedisDataModel(User user) {
+    // Converter domínio -> RedisDataModel
+    public UserRedisDataModel toDataModel(User user) {
         if (user == null) return null;
-        Set<String> roles = new HashSet<>();
-        try {
-            if (user.getAuthorities() != null) {
-                user.getAuthorities().forEach(a -> {
-                    try { roles.add(a.getAuthority()); } catch (Throwable t) { if (a != null) roles.add(a.toString()); }
-                });
-            }
-        } catch (Throwable ignored) {
-            Object rolesField = extractFieldValue(user, "roles", "authorities");
-            if (rolesField instanceof Iterable) {
-                for (Object o : (Iterable<?>) rolesField) {
-                    if (o == null) continue;
-                    roles.add(o.toString());
-                }
-            }
-        }
 
-        String nameVal = null;
-        try {
-            if (user.getName() != null) nameVal = user.getName().toString();
-        } catch (Throwable ignored) {
-            Object n = extractFieldValue(user, "name");
-            if (n != null) nameVal = n.toString();
-        }
+        // Extrair roles como RoleRedisDataModel
+        Set<RoleRedisDataModel> roles = extractRoles(user).stream()
+                .map(RoleRedisDataModel::new)
+                .collect(Collectors.toSet());
 
-        Long id = extractLong(user, "id", "pk", "userId");
-        Long version = extractLong(user, "version");
-        LocalDateTime createdAt = extractLocalDateTime(user, "createdAt", "created");
+        // Extrair password como PasswordRedisDataModel
+        PasswordRedisDataModel password = null;
+        String pwd = extractString(user, "password");
+        if (pwd != null) password = new PasswordRedisDataModel(pwd);
 
-        String username = null;
-        try { username = user.getUsername(); } catch (Throwable ignored) { Object u = extractFieldValue(user, "username"); if (u != null) username = u.toString(); }
-
-        String password = null;
-        try { password = user.getPassword(); } catch (Throwable ignored) { Object p = extractFieldValue(user, "password"); if (p != null) password = p.toString(); }
+        // Extrair name como NameRedisDataModel
+        NameRedisDataModel name = null;
+        String n = extractName(user);
+        if (n != null) name = new NameRedisDataModel(n);
 
         return new UserRedisDataModel(
-                id,
-                username,
+                extractLong(user, "id", "pk", "userId"),
+                extractString(user, "username"),
                 password,
-                nameVal,
+                name,
                 roles,
                 safeIsEnabled(user),
-                createdAt,
-                version,
+                extractLocalDateTime(user, "createdAt", "created"),
+                extractLong(user, "version"),
                 null
         );
     }
 
-    // concrete Redis -> domain
-    public User toDomainFromRedis(UserRedisDataModel dm) {
+    // Converter RedisDataModel -> domínio
+    public User toDomain(UserRedisDataModel dm) {
         if (dm == null) return null;
         final String username = dm.getUsername();
-        final String password = dm.getPassword();
-        final String name = dm.getName() != null ? dm.getName().getName() : null;
+        final String password = dm.getPassword() != null ? dm.getPassword().toString() : null;
+        final String name = dm.getName() != null ? dm.getName().toString() : null;
 
         User u;
-        if (dm.getRoles() != null && dm.getRoles().stream().anyMatch(r -> r.toUpperCase().contains("LIBRARIAN"))) {
+        if (dm.getRoles() != null && dm.getRoles().stream().anyMatch(r -> r.getAuthority().toUpperCase().contains("LIBRARIAN"))) {
             try {
                 u = Librarian.newLibrarian(username, password, name);
             } catch (Exception ex) {
@@ -107,39 +88,17 @@ public class UserRedisMapper implements UserMapper {
         }
         invokeSetterIfExists(u, "setEnabled", dm.isEnabled());
 
+        // Roles (caso o domínio suporte setRoles/setAuthorities)
+        if (dm.getRoles() != null && !dm.getRoles().isEmpty()) {
+            Set<String> roleStrings = dm.getRoles().stream().map(RoleRedisDataModel::getAuthority).collect(Collectors.toSet());
+            invokeSetterIfExists(u, "setRoles", roleStrings);
+            invokeSetterIfExists(u, "setAuthorities", roleStrings);
+        }
+
         return u;
     }
 
-    // ----- interface methods (bridges) -----
-    @Override
-    public User toDomain(UserDataModel dataModel) {
-        if (dataModel == null) return null;
-        if (dataModel instanceof UserRedisDataModel) {
-            return toDomainFromRedis((UserRedisDataModel) dataModel);
-        }
-        // fallback: try to build a Redis DM and convert
-        try {
-            UserRedisDataModel dm = new UserRedisDataModel();
-            safeInvokeSetter(dm, "setId", call(dataModel, "getId"));
-            safeInvokeSetter(dm, "setUsername", call(dataModel, "getUsername"));
-            safeInvokeSetter(dm, "setPassword", call(dataModel, "getPassword"));
-            // map NameDataModel -> nameValue
-            Object nameObj = call(dataModel, "getName");
-            if (nameObj instanceof NameDataModel) dm.setName((NameDataModel) nameObj);
-            safeInvokeSetter(dm, "setRoles", call(dataModel, "getRoles"));
-            safeInvokeSetter(dm, "setEnabled", call(dataModel, "isEnabled"));
-            safeInvokeSetter(dm, "setCreatedAt", call(dataModel, "getCreatedAt"));
-            safeInvokeSetter(dm, "setVersion", call(dataModel, "getVersion"));
-            return toDomainFromRedis(dm);
-        } catch (Throwable ignored) {
-            return null;
-        }
-    }
-
-    @Override
-    public UserRedisDataModel toDataModel(User user) {
-        return toRedisDataModel(user);
-    }
+    // --- Métodos auxiliares (iguais ao teu original, mas adaptados para os novos tipos) ---
 
     private Object extractFieldValue(Object target, String... names) {
         if (target == null) return null;
@@ -149,7 +108,6 @@ public class UserRedisMapper implements UserMapper {
                 f.setAccessible(true);
                 return f.get(target);
             } catch (NoSuchFieldException e) {
-                // tentar superclasse
                 try {
                     Field f2 = target.getClass().getSuperclass().getDeclaredField(n);
                     f2.setAccessible(true);
@@ -168,14 +126,49 @@ public class UserRedisMapper implements UserMapper {
         return null;
     }
 
+    private String extractString(Object target, String... names) {
+        Object v = extractFieldValue(target, names);
+        if (v == null) return null;
+        return v.toString();
+    }
+
     private LocalDateTime extractLocalDateTime(Object target, String... names) {
         Object v = extractFieldValue(target, names);
         if (v == null) return null;
         if (v instanceof LocalDateTime) return (LocalDateTime) v;
-        // se for String, tenta parse (opcional)
         try {
             return LocalDateTime.parse(v.toString());
         } catch (Throwable ignored) {}
+        return null;
+    }
+
+    private Set<String> extractRoles(User user) {
+        Set<String> roles = new HashSet<>();
+        try {
+            if (user.getAuthorities() != null) {
+                user.getAuthorities().forEach(a -> {
+                    try { roles.add(a.getAuthority()); } catch (Throwable t) { if (a != null) roles.add(a.toString()); }
+                });
+            }
+        } catch (Throwable ignored) {
+            Object rolesField = extractFieldValue(user, "roles", "authorities");
+            if (rolesField instanceof Iterable) {
+                for (Object o : (Iterable<?>) rolesField) {
+                    if (o == null) continue;
+                    roles.add(o.toString());
+                }
+            }
+        }
+        return roles;
+    }
+
+    private String extractName(User user) {
+        try {
+            if (user.getName() != null) return user.getName().toString();
+        } catch (Throwable ignored) {
+            Object n = extractFieldValue(user, "name");
+            if (n != null) return n.toString();
+        }
         return null;
     }
 
@@ -194,11 +187,9 @@ public class UserRedisMapper implements UserMapper {
             m.invoke(u, name);
             return;
         } catch (Throwable ignored) {}
-        // fallback reflection to field
         try {
             Field f = u.getClass().getDeclaredField("name");
             f.setAccessible(true);
-            // se o tipo for Name, tentar criar; caso contrário, set string
             if (f.getType().getSimpleName().equals("Name")) {
                 try {
                     Class<?> nameCls = Class.forName("pt.psoft.g1.psoftg1.shared.model.Name");
@@ -213,7 +204,6 @@ public class UserRedisMapper implements UserMapper {
         } catch (Throwable ignored) {}
     }
 
-    // --- reflection setter invoker ---
     private void invokeSetterIfExists(Object target, String setterName, Object value) {
         if (target == null || setterName == null) return;
         try {
@@ -227,9 +217,7 @@ public class UserRedisMapper implements UserMapper {
                     return;
                 }
             }
-        } catch (Throwable ignore) {
-            // não falhar mapeamento por falta de setter
-        }
+        } catch (Throwable ignore) {}
     }
 
     private boolean isParameterCompatible(Class<?> param, Object value) {
@@ -273,50 +261,5 @@ public class UserRedisMapper implements UserMapper {
         if (wrapper == Float.class) return float.class;
         if (wrapper == Double.class) return double.class;
         return null;
-    }
-
-    // reflection helper usado por esta classe e esperado pelas delegações/bridges
-    private Object call(Object target, String method) {
-        if (target == null) return null;
-        try {
-            Method m = target.getClass().getMethod(method);
-            return m.invoke(target);
-        } catch (Throwable ignored) { }
-        return null;
-    }
-
-    // overload público para chamadas com a interface (evita erro de método inexistente)
-    public Object call(UserDataModel target, String method) {
-        return call((Object) target, method);
-    }
-
-    // safeInvokeSetter: invoca setter por reflexão (compatível com a restante implementação)
-    private void safeInvokeSetter(Object target, String setterName, Object value) {
-        if (target == null || setterName == null) return;
-        try {
-            Method[] methods = target.getClass().getMethods();
-            for (Method m : methods) {
-                if (!m.getName().equals(setterName) || m.getParameterCount() != 1) continue;
-                Class<?> param = m.getParameterTypes()[0];
-                if (value == null && param.isPrimitive()) continue;
-                try {
-                    if (value != null && !param.isAssignableFrom(value.getClass())) {
-                        if ((param == long.class || param == Long.class) && value instanceof Number) {
-                            m.invoke(target, ((Number) value).longValue());
-                            return;
-                        }
-                        if ((param == int.class || param == Integer.class) && value instanceof Number) {
-                            m.invoke(target, ((Number) value).intValue());
-                            return;
-                        }
-                        m.invoke(target, value.toString());
-                        return;
-                    } else {
-                        m.invoke(target, value);
-                        return;
-                    }
-                } catch (Throwable ignored) {}
-            }
-        } catch (Throwable ignored) {}
     }
 }

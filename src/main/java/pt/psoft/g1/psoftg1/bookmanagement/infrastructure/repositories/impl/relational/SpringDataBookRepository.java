@@ -16,13 +16,17 @@ import java.util.Optional;
 @Repository
 public interface SpringDataBookRepository extends CrudRepository<BookSQLDataModel, Long> {
 
-    @Query("SELECT DISTINCT b FROM BookSQLDataModel b JOIN FETCH b.genre LEFT JOIN FETCH b.authorNumbers WHERE b.isbn = :isbn")
+    @Query("SELECT DISTINCT b FROM BookSQLDataModel b JOIN FETCH b.genre LEFT JOIN FETCH b.authors WHERE b.isbn.isbn = :isbn")
     Optional<BookSQLDataModel> findByIsbn(@Param("isbn") String isbn);
+
+    // Novo: carregar por PK com relações (para uso no Redis impl)
+    @Query("SELECT DISTINCT b FROM BookSQLDataModel b JOIN FETCH b.genre LEFT JOIN FETCH b.authors WHERE b.pk = :pk")
+    Optional<BookSQLDataModel> findByPkWithRelations(@Param("pk") Long pk);
 
     @Query("SELECT b FROM BookSQLDataModel b WHERE b.genre.genre LIKE CONCAT('%', :genre, '%')")
     List<BookSQLDataModel> findByGenre(@Param("genre") String genre);
 
-    @Query("SELECT b FROM BookSQLDataModel b WHERE b.title LIKE CONCAT('%', :title, '%')")
+    @Query("SELECT b FROM BookSQLDataModel b WHERE b.title.title LIKE CONCAT('%', :title, '%')")
     List<BookSQLDataModel> findByTitle(@Param("title") String title);
 
     @Query(value = "SELECT b.* FROM book b " +
@@ -37,8 +41,8 @@ public interface SpringDataBookRepository extends CrudRepository<BookSQLDataMode
     List<BookSQLDataModel> findBooksByAuthorNumber(@Param("authorNumber") Long authorNumber);
 
     @Query("SELECT new pt.psoft.g1.psoftg1.bookmanagement.services.BookCountDTO(b, COUNT(l.pk)) " +
-           "FROM LendingSQLDataModel l, BookSQLDataModel b " +
-           "WHERE l.bookPk = b.pk AND l.startDate > :oneYearAgo " +
+           "FROM LendingSQLDataModel l JOIN l.book b " +
+           "WHERE l.startDate > :oneYearAgo " +
            "GROUP BY b " +
            "ORDER BY COUNT(l.pk) DESC")
     Page<BookCountDTO> findTop5BooksLent(@Param("oneYearAgo") LocalDate oneYearAgo, Pageable pageable);

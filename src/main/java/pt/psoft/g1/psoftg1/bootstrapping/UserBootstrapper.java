@@ -54,7 +54,7 @@ public class UserBootstrapper implements CommandLineRunner {
 
             String dateFormat = LocalDateTime.of(2024,1,20,0,0,0,0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
             // Remove PUBLIC. para funcionar em MySQL também
-            String query = String.format("UPDATE T_USER SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, manuel.getUsername());
+            String query = String.format("UPDATE t_user SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, manuel.getUsername());
             queriesToExecute.add(query);
 
             Optional<ReaderDetails> readerDetails1= readerRepository.findByReaderNumber(LocalDate.now().getYear() + "/1");
@@ -89,7 +89,7 @@ public class UserBootstrapper implements CommandLineRunner {
             final Reader joao = Reader.newReader("joao@gmail.com", "Joaoratao!123", "João Ratao");
             userRepository.save(joao);
             String dateFormat = LocalDateTime.of(2024, 3, 20, 0, 0, 0, 0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
-            String query = String.format("UPDATE T_USER SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, joao.getUsername());
+            String query = String.format("UPDATE t_user SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, joao.getUsername());
             queriesToExecute.add(query);
 
 
@@ -114,7 +114,7 @@ public class UserBootstrapper implements CommandLineRunner {
             final Reader pedro = Reader.newReader("pedro@gmail.com", "Pedrodascenas!123", "Pedro Das Cenas");
             userRepository.save(pedro);
             String dateFormat = LocalDateTime.of(2024, 1, 20, 0, 0, 0, 0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
-            String query = String.format("UPDATE T_USER SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, pedro.getUsername());
+            String query = String.format("UPDATE t_user SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, pedro.getUsername());
             queriesToExecute.add(query);
             Optional<ReaderDetails> readerDetails3 = readerRepository.findByReaderNumber(LocalDate.now().getYear() + "/3");
             if (readerDetails3.isEmpty()) {
@@ -137,7 +137,7 @@ public class UserBootstrapper implements CommandLineRunner {
             final Reader catarina = Reader.newReader("catarina@gmail.com", "Catarinamartins!123", "Catarina Martins");
             userRepository.save(catarina);
             String dateFormat = LocalDateTime.of(2024, 3, 20, 0, 0, 0, 0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
-            String query = String.format("UPDATE T_USER SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, catarina.getUsername());
+            String query = String.format("UPDATE t_user SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, catarina.getUsername());
             queriesToExecute.add(query);
             Optional<ReaderDetails> readerDetails4 = readerRepository.findByReaderNumber(LocalDate.now().getYear() + "/4");
             if (readerDetails4.isEmpty()) {
@@ -160,7 +160,7 @@ public class UserBootstrapper implements CommandLineRunner {
             final Reader marcelo = Reader.newReader("marcelo@gmail.com", "Marcelosousa!123", "Marcelo Rebelo de Sousa");
             userRepository.save(marcelo);
             String dateFormat = LocalDateTime.of(2024, 1, 20, 0, 0, 0, 0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
-            String query = String.format("UPDATE T_USER SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, marcelo.getUsername());
+            String query = String.format("UPDATE t_user SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, marcelo.getUsername());
             queriesToExecute.add(query);
             Optional<ReaderDetails> readerDetails5 = readerRepository.findByReaderNumber(LocalDate.now().getYear() + "/5");
             if (readerDetails5.isEmpty()) {
@@ -183,7 +183,7 @@ public class UserBootstrapper implements CommandLineRunner {
             final Reader luis = Reader.newReader("luis@gmail.com", "Luismontenegro!123", "Luís Montenegro");
             userRepository.save(luis);
             String dateFormat = LocalDateTime.of(2024, 3, 20, 0, 0, 0, 0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
-            String query = String.format("UPDATE T_USER SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, luis.getUsername());
+            String query = String.format("UPDATE t_user SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, luis.getUsername());
             queriesToExecute.add(query);
             Optional<ReaderDetails> readerDetails5 = readerRepository.findByReaderNumber(LocalDate.now().getYear() + "/6");
             if (readerDetails5.isEmpty()) {
@@ -206,7 +206,7 @@ public class UserBootstrapper implements CommandLineRunner {
             final Reader antonio = Reader.newReader("antonio@gmail.com", "Antoniocosta!123", "António Costa");
             userRepository.save(antonio);
             String dateFormat = LocalDateTime.of(2024, 6, 20, 0, 0, 0, 0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
-            String query = String.format("UPDATE T_USER SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, antonio.getUsername());
+            String query = String.format("UPDATE t_user SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, antonio.getUsername());
             queriesToExecute.add(query);
             Optional<ReaderDetails> readerDetails5 = readerRepository.findByReaderNumber(LocalDate.now().getYear() + "/7");
             if (readerDetails5.isEmpty()) {
@@ -229,7 +229,7 @@ public class UserBootstrapper implements CommandLineRunner {
             final Reader andre = Reader.newReader("andre@gmail.com", "Andreventura!123", "André Ventura");
             userRepository.save(andre);
             String dateFormat = LocalDateTime.of(2024, 5, 20, 0, 0, 0, 0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
-            String query = String.format("UPDATE T_USER SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, andre.getUsername());
+            String query = String.format("UPDATE t_user SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, andre.getUsername());
             queriesToExecute.add(query);
             Optional<ReaderDetails> readerDetails5 = readerRepository.findByReaderNumber(LocalDate.now().getYear() + "/8");
             if (readerDetails5.isEmpty()) {

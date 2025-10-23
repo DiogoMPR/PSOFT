@@ -1,38 +1,48 @@
 package pt.psoft.g1.psoftg1.genremanagement.infrastructure.datamodels.impl;
 
-import org.springframework.context.annotation.Primary;
-import org.springframework.context.annotation.Profile;
-
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
-import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
-import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreDataModel;
 
-@Profile("jpa")
-@Primary
 @Entity
-@Table(name = "Genre")
-public class GenreSQLDataModel implements GenreDataModel {
+@Table
+public class GenreSQLDataModel {
+    @Transient
+    private final int GENRE_MAX_LENGTH = 100;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy= GenerationType.AUTO)
+    @Getter
     private Long pk;
 
-    @Size(min = 1, max = Genre.GENRE_MAX_LENGTH, message = "Genre name must be between 1 and 100 characters")
-    @Column(unique = true, nullable = false, length = Genre.GENRE_MAX_LENGTH)
+    @Size(min = 1, max = GENRE_MAX_LENGTH, message = "Genre name must be between 1 and 100 characters")
+    @Column(unique=true, nullable=false, length = GENRE_MAX_LENGTH)
     @Getter
     private String genre;
 
-    protected GenreSQLDataModel() { }
+    protected GenreSQLDataModel(){}
 
-    public GenreSQLDataModel(String genre) { setGenre(genre); }
+    public GenreSQLDataModel(String genre) {
+        setGenre(genre);
+    }
 
-    // setter used by mapper when converting back
-    public void setPk(Long pk) { this.pk = pk; }
+    public GenreSQLDataModel(Long pk, String genre) {
+        this.pk = pk;
+        setGenre(genre);
+    }
 
-    public Long getPk() { return pk; }
+    public void setGenre(String genre) {
+        if(genre == null)
+            throw new IllegalArgumentException("Genre cannot be null");
+        if(genre.isBlank())
+            throw new IllegalArgumentException("Genre cannot be blank");
+        if(genre.length() > GENRE_MAX_LENGTH)
+            throw new IllegalArgumentException("Genre has a maximum of 100 characters");
+        this.genre = genre;
+    }
 
-    // tornar público para cumprir a interface
-    public void setGenre(String genre) { this.genre = genre; }
+    @Override
+    public String toString() {
+        return genre;
+    }
 }

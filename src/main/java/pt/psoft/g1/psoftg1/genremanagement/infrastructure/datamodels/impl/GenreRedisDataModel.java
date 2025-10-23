@@ -4,31 +4,40 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.redis.core.RedisHash;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @RedisHash("Genre")
 @NoArgsConstructor
+@Getter
+@Setter
 public class GenreRedisDataModel {
 
     @Id
-    @Getter
     private String id; // redis key
 
-    @Getter
     private Long pk;
 
-    @Getter
     private String genre;
 
     public GenreRedisDataModel(Long pk, String genre) {
-        this.pk = pk;
+        setPk(pk);
+        setGenre(genre);
+        this.id = pk != null ? String.valueOf(pk) : null;
+    }
+
+    public void setGenre(String genre) {
+        int GENRE_MAX_LENGTH = 100;
+        if (genre == null)
+            throw new IllegalArgumentException("Genre cannot be null");
+        if (genre.isBlank())
+            throw new IllegalArgumentException("Genre cannot be blank");
+        if (genre.length() > GENRE_MAX_LENGTH)
+            throw new IllegalArgumentException("Genre has a maximum of 100 characters");
         this.genre = genre;
-        this.id = pk != null ? String.valueOf(pk) : null;
     }
 
-    public void setPk(Long pk) {
-        this.pk = pk;
-        this.id = pk != null ? String.valueOf(pk) : null;
+    @Override
+    public String toString() {
+        return genre;
     }
-
-    public void setGenre(String genre) { this.genre = genre; }
 }

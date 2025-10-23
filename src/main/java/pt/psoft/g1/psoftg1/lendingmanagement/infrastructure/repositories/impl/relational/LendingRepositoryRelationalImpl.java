@@ -18,8 +18,8 @@ import pt.psoft.g1.psoftg1.lendingmanagement.infrastructure.mappers.impl.Lending
 import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
 import pt.psoft.g1.psoftg1.lendingmanagement.infrastructure.datamodels.impl.LendingSQLDataModel;
 import pt.psoft.g1.psoftg1.bookmanagement.infrastructure.datamodels.impl.BookSQLDataModel;
-import pt.psoft.g1.psoftg1.readermanagement.infraestructure.datamodels.impl.ReaderDetailsSQLDataModel;
 import pt.psoft.g1.psoftg1.lendingmanagement.repositories.LendingRepository;
+import pt.psoft.g1.psoftg1.readermanagement.infrastructure.datamodels.impl.Relational.ReaderDetailsSQLDataModel;
 import pt.psoft.g1.psoftg1.shared.services.Page;
 
 @Profile("jpa")
@@ -188,15 +188,15 @@ public class LendingRepositoryRelationalImpl implements LendingRepository
     public Lending save(Lending lending)
     {
         // map to data model, save, map back via mapper
-        pt.psoft.g1.psoftg1.lendingmanagement.repositories.LendingDataModel dm = lendingSQLMapper.toDataModel(lending);
-        LendingSQLDataModel saved = lendingRepo.save((LendingSQLDataModel) dm);
+        LendingSQLDataModel dm = lendingSQLMapper.toDataModel(lending);
+        LendingSQLDataModel saved = lendingRepo.save(dm);
         return lendingSQLMapper.toDomain(saved);
     }
 
     @Override
     public void delete(Lending lending)
     {
-        pt.psoft.g1.psoftg1.lendingmanagement.repositories.LendingDataModel dm = lendingSQLMapper.toDataModel(lending);
+        LendingSQLDataModel dm = lendingSQLMapper.toDataModel(lending);
         try {
             Long pk = dm.getPk();
             if (pk != null) lendingRepo.deleteById(pk);

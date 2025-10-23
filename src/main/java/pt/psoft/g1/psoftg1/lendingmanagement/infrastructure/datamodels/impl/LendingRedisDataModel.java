@@ -5,7 +5,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.redis.core.RedisHash;
-import pt.psoft.g1.psoftg1.lendingmanagement.repositories.LendingDataModel;
+import pt.psoft.g1.psoftg1.bookmanagement.infrastructure.datamodels.impl.BookRedisDataModel;
+import pt.psoft.g1.psoftg1.readermanagement.infrastructure.datamodels.impl.Redis.ReaderDetailsRedisDataModel;
 
 import java.time.LocalDate;
 
@@ -13,24 +14,24 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Getter
 @Setter
-public class LendingRedisDataModel implements LendingDataModel {
+public class LendingRedisDataModel {
 
     @Id
     private Long pk;
 
     private long version;
-    private String lendingNumber;
+    private LendingNumberRedisDataModel lendingNumber;
     private LocalDate startDate;
     private LocalDate limitDate;
     private LocalDate returnedDate;
     private int fineValuePerDayInCents;
     private String commentary;
-    private Long bookPk;
-    private Long readerPk;
+    private BookRedisDataModel book;
+    private ReaderDetailsRedisDataModel reader;
 
-    public LendingRedisDataModel(Long pk, String lendingNumber, LocalDate startDate, LocalDate limitDate,
+    public LendingRedisDataModel(Long pk, LendingNumberRedisDataModel lendingNumber, LocalDate startDate, LocalDate limitDate,
                                  LocalDate returnedDate, int fineValuePerDayInCents, String commentary,
-                                 Long bookPk, Long readerPk, long version) {
+                                 BookRedisDataModel book, ReaderDetailsRedisDataModel reader, long version) {
         this.pk = pk;
         this.lendingNumber = lendingNumber;
         this.startDate = startDate;
@@ -38,8 +39,12 @@ public class LendingRedisDataModel implements LendingDataModel {
         this.returnedDate = returnedDate;
         this.fineValuePerDayInCents = fineValuePerDayInCents;
         this.commentary = commentary;
-        this.bookPk = bookPk;
-        this.readerPk = readerPk;
+        this.book = book;
+        this.reader = reader;
         this.version = version;
+    }
+
+    public String getLendingNumberString() {
+        return lendingNumber != null ? lendingNumber.toString() : null;
     }
 }

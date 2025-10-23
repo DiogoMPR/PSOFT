@@ -1,71 +1,85 @@
 package pt.psoft.g1.psoftg1.bookmanagement.infrastructure.datamodels.impl;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
-import lombok.Setter;
-import pt.psoft.g1.psoftg1.bookmanagement.repositories.BookDataModel;
+import pt.psoft.g1.psoftg1.authormanagement.infrastructure.datamodels.impl.Relational.AuthorSQLDataModel;
 import pt.psoft.g1.psoftg1.genremanagement.infrastructure.datamodels.impl.GenreSQLDataModel;
-import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreDataModel;
+import pt.psoft.g1.psoftg1.shared.model.EntityWithPhoto;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "book")
-@Getter
-@Setter
-public class BookSQLDataModel implements BookDataModel {
-
+@Table(name = "Book", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_book_isbn", columnNames = {"ISBN"})
+})
+public class BookSQLDataModel extends EntityWithPhoto {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    @Column(name = "PK")
-    private Long pk;
+    @GeneratedValue(strategy= GenerationType.AUTO)
+    @Getter
+    Long pk;
 
     @Version
-    private long version;
+    @Getter
+    private Long version;
 
-    @Column(name = "ISBN", nullable = false, unique = true, length = 16)
-    private String isbn;
+    @Embedded
+    IsbnSQLDataModel isbn;
 
-    @Column(name = "TITLE", nullable = false, length = 128)
-    private String title;
+    @Getter
+    @Embedded
+    @NotNull
+    TitleSQLDataModel title;
 
-    @Column(name = "DESCRIPTION", length = 4096)
-    private String description;
+    @Getter
+    @ManyToOne
+    @NotNull
+    GenreSQLDataModel genre;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "GENRE_PK", nullable = false)
-    private GenreSQLDataModel genre;
+    @Getter
+    @ManyToMany
+    private List<AuthorSQLDataModel> authors = new ArrayList<>();
 
-    @ElementCollection
-    @CollectionTable(name = "BOOK_AUTHORS", joinColumns = @JoinColumn(name = "BOOK_PK"))
-    @Column(name = "AUTHOR_NUMBER")
-    private List<Long> authorNumbers = new ArrayList<>();
+    @Embedded
+    DescriptionSQLDataModel description;
 
-    @Column(name = "PHOTO_URI")
-    private String photoURI;
+    private void setTitle(String title) {this.title = new TitleSQLDataModel(title);}
 
-    protected BookSQLDataModel() {}
-
-    public BookSQLDataModel(Long pk, String isbn, String title, String description,
-                            GenreSQLDataModel genre, List<Long> authorNumbers, String photoURI, long version) {
-        this.pk = pk;
-        this.isbn = isbn;
-        this.title = title;
-        this.description = description;
-        this.genre = genre;
-        this.authorNumbers = authorNumbers != null ? authorNumbers : new ArrayList<>();
-        this.photoURI = photoURI;
-        this.version = version;
+    private void setIsbn(String isbn) {
+        this.isbn = new IsbnSQLDataModel(isbn);
     }
 
-    @Override
-    public GenreDataModel getGenre() {
-        return this.genre;
+    private void setDescription(String description) {this.description = new DescriptionSQLDataModel(description); }
+
+    private void setGenre(GenreSQLDataModel genre) {this.genre = genre; }
+
+    private void setAuthors(List<AuthorSQLDataModel> authors) {this.authors = authors; }
+
+    public String getDescription(){ return this.description.toString(); }
+
+    public BookSQLDataModel(String isbn, String title, String description, GenreSQLDataModel genre, List<AuthorSQLDataModel> authors, String photoURI) {
+        setTitle(title);
+        setIsbn(isbn);
+        if(description != null)
+            setDescription(description);
+        if(genre==null)
+            throw new IllegalArgumentException("Genre cannot be null");
+        setGenre(genre);
+        if(authors == null)
+            throw new IllegalArgumentException("Author list is null");
+        if(authors.isEmpty())
+            throw new IllegalArgumentException("Author list is empty");
+
+        setAuthors(authors);
+        setPhotoInternal(photoURI);
     }
 
-    @Override
-    public void setGenre(GenreDataModel genre) {
-        this.genre = (GenreSQLDataModel) genre;
+    protected BookSQLDataModel() {
+        // got ORM only
+    }
+
+    public String getIsbn(){
+        return this.isbn.toString();
     }
 }

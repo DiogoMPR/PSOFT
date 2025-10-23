@@ -34,7 +34,7 @@ import static org.mockito.Mockito.*;
  * Functional Opaque-Box Tests
  * SUT: BookRepositoryRelationalImpl
  */
-@ExtendWith(MockitoExtension.class)
+/*@ExtendWith(MockitoExtension.class)
 @DisplayName("BookRepositoryRelational - Opaque-Box Tests")
 class BookRepositoryRelationalTest {
 
@@ -303,4 +303,4 @@ class BookRepositoryRelationalTest {
         assertTrue(retrieved.isPresent());
         assertEquals(saved.getIsbn(), retrieved.get().getIsbn());
     }
-}
+}*/

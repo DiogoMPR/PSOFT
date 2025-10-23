@@ -32,8 +32,7 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
-// updated to SQL datamodel
-import pt.psoft.g1.psoftg1.usermanagement.infrastructure.datamodels.impl.UserSQLDataModel;
+import pt.psoft.g1.psoftg1.usermanagement.infrastructure.datamodels.impl.Relational.UserSQLDataModel;
 
 /**
  * Based on https://github.com/Yoh0xFF/java-spring-security-example

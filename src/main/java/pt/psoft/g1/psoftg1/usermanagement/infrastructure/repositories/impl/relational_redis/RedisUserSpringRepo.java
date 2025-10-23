@@ -2,7 +2,8 @@ package pt.psoft.g1.psoftg1.usermanagement.infrastructure.repositories.impl.rela
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.repository.CrudRepository;
-import pt.psoft.g1.psoftg1.usermanagement.infrastructure.datamodels.impl.UserRedisDataModel;
+
+import pt.psoft.g1.psoftg1.usermanagement.infrastructure.datamodels.impl.Redis.UserRedisDataModel;
 
 @Profile({"redis", "jpa_redis", "mongodb_redis"})
 public interface RedisUserSpringRepo extends CrudRepository<UserRedisDataModel, Long> {

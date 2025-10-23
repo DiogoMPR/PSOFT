@@ -6,9 +6,10 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import pt.psoft.g1.psoftg1.bookmanagement.infrastructure.datamodels.impl.BookSQLDataModel;
+import pt.psoft.g1.psoftg1.bookmanagement.infrastructure.mappers.impl.BookSQLMapper;
 import pt.psoft.g1.psoftg1.bookmanagement.model.Book;
-import pt.psoft.g1.psoftg1.bookmanagement.repositories.BookDataModelMapper;
 import pt.psoft.g1.psoftg1.bookmanagement.repositories.BookRepository;
 import pt.psoft.g1.psoftg1.bookmanagement.services.BookCountDTO;
 import pt.psoft.g1.psoftg1.bookmanagement.services.SearchBooksQuery;
@@ -25,14 +26,16 @@ import java.util.stream.Collectors;
 public class BookRepositoryRelationalImpl implements BookRepository {
     
     private final SpringDataBookRepository repo;
-    private final BookDataModelMapper mapper;
+    private final BookSQLMapper mapper;
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<Book> findByIsbn(String isbn) {
         return repo.findByIsbn(isbn).map(mapper::toDomain);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Book> findByGenre(String genre) {
         return repo.findByGenre(genre).stream()
                 .map(mapper::toDomain)
@@ -40,6 +43,7 @@ public class BookRepositoryRelationalImpl implements BookRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Book> findByTitle(String title) {
         return repo.findByTitle(title).stream()
                 .map(mapper::toDomain)
@@ -47,6 +51,7 @@ public class BookRepositoryRelationalImpl implements BookRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Book> findByAuthorName(String authorName) {
         return repo.findByAuthorName(authorName).stream()
                 .map(mapper::toDomain)
@@ -54,6 +59,7 @@ public class BookRepositoryRelationalImpl implements BookRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Book> findBooksByAuthorNumber(Long authorNumber) {
         return repo.findBooksByAuthorNumber(authorNumber).stream()
                 .map(mapper::toDomain)
@@ -74,6 +80,7 @@ public class BookRepositoryRelationalImpl implements BookRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<BookCountDTO> findTop5BooksLent(LocalDate oneYearAgo, Pageable pageable) {
         return repo.findTop5BooksLent(oneYearAgo, pageable);
     }

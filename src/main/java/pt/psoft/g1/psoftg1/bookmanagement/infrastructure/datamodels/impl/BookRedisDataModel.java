@@ -4,9 +4,10 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.redis.core.RedisHash;
-import pt.psoft.g1.psoftg1.bookmanagement.repositories.BookDataModel;
-import pt.psoft.g1.psoftg1.genremanagement.infrastructure.datamodels.impl.GenreSQLDataModel;
-import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreDataModel;
+import org.springframework.data.redis.core.index.Indexed;
+
+import pt.psoft.g1.psoftg1.authormanagement.infrastructure.datamodels.impl.Redis.AuthorRedisDataModel;
+import pt.psoft.g1.psoftg1.genremanagement.infrastructure.datamodels.impl.GenreRedisDataModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,44 +15,44 @@ import java.util.List;
 @RedisHash(value = "book", timeToLive = 3600)
 @Getter
 @Setter
-public class BookRedisDataModel implements BookDataModel {
+public class BookRedisDataModel {
 
     @Id
     private Long pk;
 
-    private String isbn;
-    private String title;
-    private String description;
-    // mantemos string para cache, mas expomos a API via GenreDataModel
-    private String genre;
-    private List<Long> authorNumbers = new ArrayList<>();
+    @Indexed
+    private IsbnRedisDataModel isbn;
+
+    private TitleRedisDataModel title;
+    private DescriptionRedisDataModel description;
+
+    private GenreRedisDataModel genre;
+
+    private List<AuthorRedisDataModel> authors = new ArrayList<>();
+
     private String photoURI;
-    private long version;
+    private Long version;
 
     protected BookRedisDataModel() {}
 
-    public BookRedisDataModel(Long pk, String isbn, String title, String description,
-                              String genre, List<Long> authorNumbers, String photoURI, long version) {
+    public BookRedisDataModel(Long pk, IsbnRedisDataModel isbn, TitleRedisDataModel title, DescriptionRedisDataModel description,
+                              GenreRedisDataModel genre, List<AuthorRedisDataModel> authors, String photoURI, Long version) {
         this.pk = pk;
         this.isbn = isbn;
         this.title = title;
         this.description = description;
         this.genre = genre;
-        this.authorNumbers = authorNumbers != null ? authorNumbers : new ArrayList<>();
+        this.authors = authors != null ? authors : new ArrayList<>();
         this.photoURI = photoURI;
-        this.version = version;
+        this.version = version != null ? version : 0L;
     }
 
-    // adaptar a API do BookDataModel -> converte entre String e GenreDataModel
-    @Override
-    public GenreDataModel getGenre() {
-        if (this.genre == null) return null;
-        // devolve um objecto leve que implementa GenreDataModel (reaproveita GenreSQLDataModel ctor)
-        return new GenreSQLDataModel(this.genre);
+    // Métodos auxiliares para interface comum
+    public String getTitle() {
+        return title != null ? title.toString() : null;
     }
 
-    @Override
-    public void setGenre(GenreDataModel genreDm) {
-        this.genre = genreDm == null ? null : genreDm.getGenre();
+    public String getDescription() {
+        return description != null ? description.toString() : null;
     }
 }

@@ -40,10 +40,9 @@ import pt.psoft.g1.psoftg1.genremanagement.services.GenreLendingsPerMonthDTO;
 @RequiredArgsConstructor
 public class GenreRepositoryRelationalImpl implements GenreRepository
 {
-
     private final SpringDataGenreRepository genreRepo;
     private final GenreSQLMapper genreSQLMapper;
-     private final EntityManager entityManager;
+    private final EntityManager entityManager;
 
     @Override
     public Iterable<Genre> findAll()
@@ -51,9 +50,8 @@ public class GenreRepositoryRelationalImpl implements GenreRepository
         List<Genre> genres = new ArrayList<>();
         for (GenreSQLDataModel g: genreRepo.findAll())
         {
-            genres.add(genreSQLMapper.toModel(g));
+            genres.add(genreSQLMapper.toDomain(g));
         }
-
         return genres;
     }
 
@@ -61,13 +59,15 @@ public class GenreRepositoryRelationalImpl implements GenreRepository
     public Optional<Genre> findByString(String genreName)
     {
         Optional<GenreSQLDataModel> entityOpt = genreRepo.findByString(genreName);
-        return entityOpt.map(genreSQLMapper::toModel);
+        return entityOpt.map(genreSQLMapper::toDomain);
     }
 
     @Override
     public Genre save(Genre genre)
     {
-        return genreSQLMapper.toModel(genreRepo.save(genreSQLMapper.toDataModel(genre)));
+        GenreSQLDataModel dataModel = genreSQLMapper.toDataModel(genre);
+        GenreSQLDataModel saved = genreRepo.save(dataModel);
+        return genreSQLMapper.toDomain(saved);
     }
 
     @Override

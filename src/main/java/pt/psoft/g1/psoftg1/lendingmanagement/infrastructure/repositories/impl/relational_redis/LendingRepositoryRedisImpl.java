@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+
 import pt.psoft.g1.psoftg1.lendingmanagement.infrastructure.datamodels.impl.LendingRedisDataModel;
 import pt.psoft.g1.psoftg1.lendingmanagement.infrastructure.datamodels.impl.LendingSQLDataModel;
 import pt.psoft.g1.psoftg1.lendingmanagement.infrastructure.mappers.impl.LendingRedisMapper;
@@ -116,12 +117,12 @@ public class LendingRepositoryRedisImpl implements LendingRepository {
     @Override
     public Lending save(Lending lending) {
         log.debug("Saving lending");
-        LendingSQLDataModel sqlData = (LendingSQLDataModel) sqlMapper.toDataModel(lending);
+        LendingSQLDataModel sqlData = sqlMapper.toDataModel(lending);
         LendingSQLDataModel saved = sqlRepo.save(sqlData);
         Lending savedLending = sqlMapper.toDomain(saved);
 
         try {
-            LendingRedisDataModel redisData = (LendingRedisDataModel) redisMapper.toDataModel(savedLending);
+            LendingRedisDataModel redisData = redisMapper.toDataModel(savedLending);
             if (redisData == null) {
                 log.warn("LendingRedisMapper returned null for lending pk={}, skipping cache write",
                         tryGetPk(savedLending));
@@ -141,7 +142,7 @@ public class LendingRepositoryRedisImpl implements LendingRepository {
     @Override
     public void delete(Lending lending) {
         log.debug("Deleting lending");
-        LendingSQLDataModel sqlData = (LendingSQLDataModel) sqlMapper.toDataModel(lending);
+        LendingSQLDataModel sqlData = sqlMapper.toDataModel(lending);
         sqlRepo.delete(sqlData);
 
         try {

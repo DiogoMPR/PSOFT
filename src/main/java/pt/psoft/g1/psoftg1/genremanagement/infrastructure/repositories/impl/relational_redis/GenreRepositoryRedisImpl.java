@@ -39,24 +39,29 @@ public class GenreRepositoryRedisImpl implements GenreRepository {
     public Optional<Genre> findByString(String genreName) {
         log.debug("Finding genre by name: {}", genreName);
 
-        // 1) tenta procurar no cache (varrer entries do Redis)
+        // 1) Procura no cache Redis
         try {
             for (GenreRedisDataModel r : redisRepo.findAll()) {
                 if (r.getGenre() != null && r.getGenre().equalsIgnoreCase(genreName)) {
-                    return Optional.of(redisMapper.toModel(r));
+                    Genre cached = redisMapper.toDomain(r);
+                    log.debug("Genre {} found in Redis cache", genreName);
+                    return Optional.of(cached);
                 }
             }
         } catch (Exception e) {
             log.warn("Redis read failed (findByString): {}", e.getMessage());
         }
 
-        // 2) fallback para SQL
+        // 2) Fallback para SQL
         Optional<GenreSQLDataModel> fromSql = sqlRepo.findByString(genreName);
         if (fromSql.isPresent()) {
-            Genre g = sqlMapper.toModel(fromSql.get());
+            Genre g = sqlMapper.toDomain(fromSql.get());
+            
+            // 3) Atualiza cache
             try {
                 GenreRedisDataModel redisData = redisMapper.toDataModel(g);
                 redisRepo.save(redisData);
+                log.debug("Genre {} cached in Redis", genreName);
             } catch (Exception e) {
                 log.warn("Redis write failed while caching genre {}: {}", genreName, e.getMessage());
             }
@@ -70,13 +75,16 @@ public class GenreRepositoryRedisImpl implements GenreRepository {
     public Genre save(Genre genre) {
         log.debug("Saving genre: {}", genre.getGenre());
 
+        // 1) Salva no SQL
         GenreSQLDataModel sqlData = sqlMapper.toDataModel(genre);
         GenreSQLDataModel saved = sqlRepo.save(sqlData);
-        Genre savedModel = sqlMapper.toModel(saved);
+        Genre savedModel = sqlMapper.toDomain(saved);
 
+        // 2) Atualiza cache
         try {
             GenreRedisDataModel redisData = redisMapper.toDataModel(savedModel);
             redisRepo.save(redisData);
+            log.debug("Genre {} cached in Redis after save", savedModel.getGenre());
         } catch (Exception e) {
             log.warn("Redis write failed after saving genre {}: {}", savedModel.getGenre(), e.getMessage());
         }
@@ -87,12 +95,16 @@ public class GenreRepositoryRedisImpl implements GenreRepository {
     @Override
     public void delete(Genre genre) {
         log.debug("Deleting genre: {}", genre.getGenre());
+        
+        // 1) Deleta do SQL
         GenreSQLDataModel sqlData = sqlMapper.toDataModel(genre);
         sqlRepo.delete(sqlData);
 
+        // 2) Remove do cache
         try {
             if (genre.getPk() != null) {
                 redisRepo.deleteById(String.valueOf(genre.getPk()));
+                log.debug("Genre {} removed from Redis cache", genre.getPk());
             }
         } catch (Exception e) {
             log.warn("Redis delete failed for genre {}: {}", genre.getPk(), e.getMessage());
@@ -103,7 +115,7 @@ public class GenreRepositoryRedisImpl implements GenreRepository {
     public Iterable<Genre> findAll() {
         List<Genre> genres = new ArrayList<>();
         for (GenreSQLDataModel sqlData : sqlRepo.findAll()) {
-            genres.add(sqlMapper.toModel(sqlData));
+            genres.add(sqlMapper.toDomain(sqlData));
         }
         return genres;
     }

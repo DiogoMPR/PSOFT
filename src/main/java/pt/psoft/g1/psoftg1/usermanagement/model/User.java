@@ -182,4 +182,27 @@ public class User implements UserDetails {
     public void setName(String name){
         this.name = new Name(name);
     }
+
+    public Long getVersion() {
+        return this.version;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public void setAuthorities(Set<? extends Role> authorities) {
+        this.authorities.clear();
+        if (authorities != null) {
+            this.authorities.addAll(authorities);
+        }
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
+    }
 }

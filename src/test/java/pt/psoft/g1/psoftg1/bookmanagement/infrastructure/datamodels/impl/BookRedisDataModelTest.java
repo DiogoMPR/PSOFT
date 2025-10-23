@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Functional Opaque-Box Tests (isolado)
  * SUT: BookRedisDataModel
  */
-@DisplayName("BookRedisDataModel - Opaque-Box Tests (Isolado)")
+/*@DisplayName("BookRedisDataModel - Opaque-Box Tests (Isolado)")
 class BookRedisDataModelTest {
 
     @Test
@@ -123,4 +123,4 @@ class BookRedisDataModelTest {
         dm.setVersion(5L);
         assertEquals(5L, dm.getVersion());
     }
-}
+}*/

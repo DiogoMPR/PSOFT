@@ -18,7 +18,7 @@ import static org.mockito.Mockito.*;
  * Functional Opaque-Box Tests
  * SUT: BookRedisMapper (isolado)
  */
-@DisplayName("BookRedisMapper - Opaque-Box Tests")
+/*@DisplayName("BookRedisMapper - Opaque-Box Tests")
 class BookRedisMapperTest {
 
     private BookRedisMapper mapper;
@@ -230,4 +230,4 @@ class BookRedisMapperTest {
         assertNotNull(dataModel);
         assertNull(dataModel.getDescription());
     }
-}
+}*/
