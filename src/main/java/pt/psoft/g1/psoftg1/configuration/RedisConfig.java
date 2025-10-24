@@ -11,7 +11,7 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 @Configuration
 @Profile({"jpa_redis", "mongodb_redis"})
-@EnableRedisRepositories(basePackages = "pt.psoft.g1.psoftg1.*.infrastructure.repositories.impl.redis")
+@EnableRedisRepositories(basePackages = "pt.psoft.g1.psoftg1")
 public class RedisConfig {
 
     @Bean

@@ -1,53 +1,38 @@
-spring:
-  profiles:
-    active: dev  # DEV | TEST | PROD (podes mudar conforme o ambiente)
-
 # =====================================================
 # 🌍 APP CONFIGURATION
 # =====================================================
 app:
-  description: "Main configuration for persistence, ISBN provider, and ID generation."
-
-  # -----------------------------------------------------
-  # 🗄️ Persistence Configuration
-  # Choose one of: sql_redis | mongodb_redis
-  # -----------------------------------------------------
-  persistence:
-    type: sql_redis
-
-  # SQL Configuration (used if persistence.type = sql_redis)
-  sql:
-    datasource:
-      url: jdbc:mysql://localhost:3306/app_db
-      username: root
-      password: root
-      driver-class-name: com.mysql.cj.jdbc.Driver
-
-  # MongoDB Configuration (used if persistence.type = mongodb_redis)
-  mongodb:
-    uri: mongodb://localhost:27017/app_db
-
-  # Redis Configuration (shared across SQL and MongoDB)
-  redis:
-    host: localhost
-    port: 6379
+  description: "Main configuration for ISBN provider ID generation and Events provider"
 
   # -----------------------------------------------------
   # 📚 External ISBN Lookup
   # Choose one of: isbndb | google_books
   # -----------------------------------------------------
   isbn-provider:
-    active: google_books
+    active: google_books #open_library
     providers:
-      isbndb:
-        base-url: https://api.isbndb.com/book
-        api-key: YOUR_ISBNDB_API_KEY
+      #open library Search:
       google_books:
         base-url: https://www.googleapis.com/books/v1/volumes
+        api-key: AIzaSyAYUOH7ZqOmT_m0iBYo-JOY2b3u5kaw71k
+      open_library:
+        base-url: https://openlibrary.org/search.json
 
   # -----------------------------------------------------
   # 🔑 ID Generation Configuration
-  # Choose one of: base65 | timestamp_hex | uuid
+  # Choose one of: base65 | timestamp_hex
   # -----------------------------------------------------
   id-generation:
     format: base65
+    #format: timestamp_hex
+
+  # -----------------------------------------------------
+  # 🗓️ External Events API
+  # Choose one of: ninja
+  # -----------------------------------------------------
+  events-provider:
+    active: ninja
+    providers:
+      ninja:
+        base-url: https://api.api-ninjas.com/v1/
+        api-key: 5+r3ZsS7xtYhaB+AlUQ3Ig==p4vqLdDHkRdBehL8

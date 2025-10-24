@@ -4,7 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-import pt.psoft.g1.psoftg1.configuration.factories.IdGenerationStrategyFactory;
+import pt.psoft.g1.psoftg1.configuration.factories.IdGeneration.IdGenerationStrategyFactory;
 import pt.psoft.g1.psoftg1.shared.services.idGeneration.Base65IdStrategy;
 import pt.psoft.g1.psoftg1.shared.services.idGeneration.IIdGenerationStrategy;
 import pt.psoft.g1.psoftg1.shared.services.idGeneration.TimestampHexStrategy;
