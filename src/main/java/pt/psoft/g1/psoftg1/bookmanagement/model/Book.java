@@ -1,7 +1,5 @@
 package pt.psoft.g1.psoftg1.bookmanagement.model;
 
-
-import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import org.hibernate.StaleObjectStateException;
@@ -15,64 +13,51 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-@Entity
-@Table(name = "Book", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_book_isbn", columnNames = {"ISBN"})
-})
 public class Book extends EntityWithPhoto {
-    @Id
-    @GeneratedValue(strategy= GenerationType.AUTO)
-    long pk;
+    @Getter
+    private Long pk;
 
-    @Version
     @Getter
     private Long version;
 
-    @Embedded
-    Isbn isbn;
+    private Isbn isbn;
 
     @Getter
-    @Embedded
     @NotNull
-    Title title;
+    private Title title;
 
     @Getter
-    @ManyToOne
     @NotNull
-    Genre genre;
+    private Genre genre;
 
     @Getter
-    @ManyToMany
     private List<Author> authors = new ArrayList<>();
 
-    @Embedded
-    Description description;
+    private Description description;
 
-    private void setTitle(String title) {this.title = new Title(title);}
+    private void setTitle(String title) { this.title = new Title(title); }
 
-    private void setIsbn(String isbn) {
-        this.isbn = new Isbn(isbn);
-    }
+    private void setIsbn(String isbn) { this.isbn = new Isbn(isbn); }
 
-    private void setDescription(String description) {this.description = new Description(description); }
+    private void setDescription(String description) { this.description = new Description(description); }
 
-    private void setGenre(Genre genre) {this.genre = genre; }
+    private void setGenre(Genre genre) { this.genre = genre; }
 
-    private void setAuthors(List<Author> authors) {this.authors = authors; }
+    private void setAuthors(List<Author> authors) { this.authors = authors; }
 
-    public String getDescription(){ return this.description.toString(); }
+    public String getDescription() { return this.description != null ? this.description.toString() : null; }
 
     public Book(String isbn, String title, String description, Genre genre, List<Author> authors, String photoURI) {
         setTitle(title);
         setIsbn(isbn);
-        if(description != null)
+        if (description != null)
             setDescription(description);
-        if(genre==null)
+        if (genre == null)
             throw new IllegalArgumentException("Genre cannot be null");
         setGenre(genre);
-        if(authors == null)
+        if (authors == null)
             throw new IllegalArgumentException("Author list is null");
-        if(authors.isEmpty())
+        if (authors.isEmpty())
             throw new IllegalArgumentException("Author list is empty");
 
         setAuthors(authors);
@@ -80,48 +65,52 @@ public class Book extends EntityWithPhoto {
     }
 
     protected Book() {
-        // got ORM only
+        // for mappers only
     }
 
     public void removePhoto(long desiredVersion) {
-        if(desiredVersion != this.version) {
+        if (desiredVersion != this.version) {
             throw new ConflictException("Provided version does not match latest version of this object");
         }
-
         setPhotoInternal(null);
     }
 
     public void applyPatch(final Long desiredVersion, UpdateBookRequest request) {
         if (!Objects.equals(this.version, desiredVersion))
-            throw new StaleObjectStateException("Object was already modified by another user", this.pk);
+            throw new StaleObjectStateException("Object was already modified by another user", this.isbn.toString());
 
         String title = request.getTitle();
         String description = request.getDescription();
         Genre genre = request.getGenreObj();
         List<Author> authors = request.getAuthorObjList();
         String photoURI = request.getPhotoURI();
-        if(title != null) {
+
+        if (title != null) {
             setTitle(title);
         }
-
-        if(description != null) {
+        if (description != null) {
             setDescription(description);
         }
-
-        if(genre != null) {
+        if (genre != null) {
             setGenre(genre);
         }
-
-        if(authors != null) {
+        if (authors != null) {
             setAuthors(authors);
         }
-
-        if(photoURI != null)
+        if (photoURI != null)
             setPhotoInternal(photoURI);
-
     }
 
-    public String getIsbn(){
+    public String getIsbn() {
         return this.isbn.toString();
     }
+
+    public void setVersion(Long version) {
+        this.version = version;
+    }
+
+    public void setPk(Long pk) {
+        this.pk = pk;
+    }
+
 }

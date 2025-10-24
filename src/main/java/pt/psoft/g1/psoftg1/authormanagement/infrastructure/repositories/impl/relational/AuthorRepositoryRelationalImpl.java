@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 import pt.psoft.g1.psoftg1.authormanagement.api.AuthorLendingView;
+import pt.psoft.g1.psoftg1.authormanagement.infrastructure.datamodels.impl.Relational.AuthorSQLDataModel;
 import pt.psoft.g1.psoftg1.authormanagement.infrastructure.mappers.impl.AuthorSQLMapper;
 import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 import pt.psoft.g1.psoftg1.authormanagement.repositories.AuthorRepository;
@@ -33,7 +34,7 @@ public class AuthorRepositoryRelationalImpl implements AuthorRepository {
     @Override
     public List<Author> searchByNameNameStartsWith(String name) {
         List<Author> authors = new ArrayList<>();
-        for (var sqlData : sqlRepo.searchByNameNameStartsWith(name)) {
+        for (AuthorSQLDataModel sqlData : sqlRepo.searchByNameNameStartsWith(name)) {
             authors.add(sqlMapper.toDomain(sqlData));
         }
         return authors;
@@ -42,7 +43,7 @@ public class AuthorRepositoryRelationalImpl implements AuthorRepository {
     @Override
     public List<Author> searchByNameName(String name) {
         List<Author> authors = new ArrayList<>();
-        for (var sqlData : sqlRepo.searchByNameName(name)) {
+        for (AuthorSQLDataModel sqlData : sqlRepo.searchByNameName(name)) {
             authors.add(sqlMapper.toDomain(sqlData));
         }
         return authors;
@@ -50,21 +51,21 @@ public class AuthorRepositoryRelationalImpl implements AuthorRepository {
 
     @Override
     public Author save(Author author) {
-        var sqlData = sqlMapper.toDataModel(author);
-        var saved = sqlRepo.save((pt.psoft.g1.psoftg1.authormanagement.infrastructure.datamodels.impl.AuthorSQLDataModel) sqlData);
+        AuthorSQLDataModel sqlData = (AuthorSQLDataModel) sqlMapper.toDataModel(author);
+        AuthorSQLDataModel saved = sqlRepo.save(sqlData);
         return sqlMapper.toDomain(saved);
     }
 
     @Override
     public void delete(Author author) {
-        var sqlData = sqlMapper.toDataModel(author);
-        sqlRepo.delete((pt.psoft.g1.psoftg1.authormanagement.infrastructure.datamodels.impl.AuthorSQLDataModel) sqlData);
+        AuthorSQLDataModel sqlData = (AuthorSQLDataModel) sqlMapper.toDataModel(author);
+        sqlRepo.delete(sqlData);
     }
 
     @Override
     public Iterable<Author> findAll() {
         List<Author> authors = new ArrayList<>();
-        for (var sqlData : sqlRepo.findAll()) {
+        for (AuthorSQLDataModel sqlData : sqlRepo.findAll()) {
             authors.add(sqlMapper.toDomain(sqlData));
         }
         return authors;
@@ -78,7 +79,7 @@ public class AuthorRepositoryRelationalImpl implements AuthorRepository {
     @Override
     public List<Author> findCoAuthorsByAuthorNumber(Long authorNumber) {
         List<Author> authors = new ArrayList<>();
-        for (var sqlData : sqlRepo.findCoAuthorsByAuthorNumber(authorNumber)) {
+        for (AuthorSQLDataModel sqlData : sqlRepo.findCoAuthorsByAuthorNumber(authorNumber)) {
             authors.add(sqlMapper.toDomain(sqlData));
         }
         return authors;

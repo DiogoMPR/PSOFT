@@ -1,0 +1,56 @@
+@startuml
+autonumber
+
+title "Retrieve a Book's ISBN by Title (via External Provider)"
+
+participant "<<Controller>>\nBookController" as Ctrl
+participant "<<Service>>\nIIsbnService" as IService
+participant "<<ServiceImpl>>\nIsbnService" as ServiceImpl
+participant "<<Adapter>>\nIIsbnApiAdapter" as IAdapter
+participant "<<AdapterImpl>>\nAdapter" as AdapterImpl
+participant "<<Mapper>>\nIsbnMapper" as Mapper
+
+-> Ctrl : GET /isbn?title={title}
+activate Ctrl
+
+Ctrl -> IService : getIsbnByTitle(title)
+activate IService
+
+IService -> ServiceImpl : getIsbnByTitle(title)
+activate ServiceImpl
+
+note right of ServiceImpl
+Delegates to the configured external provider
+via the IIsbnApiAdapter interface.
+end note
+
+ServiceImpl -> IAdapter : getIsbnByTitle(title)
+activate IAdapter
+
+IAdapter -> AdapterImpl : getIsbnByTitle(title)
+activate AdapterImpl
+
+AdapterImpl -> : GET {baseUrl}?q=intitle:{title}
+AdapterImpl <-- : JSON Response (book data)
+
+AdapterImpl -> Mapper : toDto(isbn)
+activate Mapper
+Mapper --> AdapterImpl : IsbnDTO
+deactivate Mapper
+
+AdapterImpl --> IAdapter : IsbnDTO
+deactivate AdapterImpl
+
+IAdapter --> ServiceImpl : IsbnDTO
+deactivate IAdapter
+
+ServiceImpl --> IService : IsbnDTO
+deactivate ServiceImpl
+
+IService --> Ctrl : IsbnDTO
+deactivate IService
+
+<-- Ctrl : 200 OK (IsbnDTO)
+deactivate Ctrl
+
+@enduml

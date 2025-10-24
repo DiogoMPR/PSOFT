@@ -1,0 +1,24 @@
+@startuml
+autonumber
+
+title "To Retrieve a Book's ISBN by Title "
+
+actor "Anyone" as L
+participant "<<System>>\n Library Management System" as SYSTEM
+
+activate L
+
+    L -> SYSTEM: Wants to know a book's ISBN
+    activate SYSTEM
+
+        SYSTEM --> L : Requests the book's title
+    deactivate SYSTEM
+
+    L -> SYSTEM : Provides the book's title
+    activate SYSTEM
+
+        SYSTEM --> L : Success: book's ISBN
+   deactivate SYSTEM
+
+deactivate L
+@enduml

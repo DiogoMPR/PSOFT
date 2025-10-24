@@ -1,7 +1,5 @@
 package pt.psoft.g1.psoftg1.lendingmanagement.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Embeddable;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -14,7 +12,6 @@ import java.time.LocalDate;
  * <p>
  * It stores the year of the lending and a sequencial number, and a string combining these two.
  * @author  rmfranca*/
-@Embeddable
 public class LendingNumber implements Serializable {
 
     /**
@@ -22,7 +19,6 @@ public class LendingNumber implements Serializable {
      * <p>
      * The string is constructed based on the values of {@code year} and {@code sequencial} (e.g.: 2024/23).
      */
-    @Column(name = "LENDING_NUMBER", length = 32)
     @NotNull
     @NotBlank
     @Size(min = 6, max = 32)

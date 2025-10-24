@@ -2,8 +2,7 @@ package pt.psoft.g1.psoftg1.authormanagement.model;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class BioTest {
 
@@ -53,5 +52,86 @@ public class BioTest {
         final var bio = new Bio("Some bio");
         bio.setBio("Some other bio");
         assertEquals("Some other bio", bio.toString());
+    }
+
+    @Test
+    void ensureBioSanitizesHtmlContent() {
+        // Transparent-box: testa lógica interna de sanitização
+        final var bio = new Bio("<script>alert('xss')</script>Valid text");
+        String result = bio.toString();
+        assertFalse(result.contains("<script>"));
+        assertTrue(result.contains("Valid text"));
+    }
+
+    @Test
+    void ensureBioAcceptsAndSanitizesSpecialCharacters() {
+        // Transparent-box: testa processamento de caracteres especiais
+        final var bio = new Bio("Bio with special chars: @#$%^&*()");
+        String result = bio.toString();
+        
+        // Verifica que a sanitização foi aplicada mas mantém o conteúdo essencial
+        assertNotNull(result);
+        assertFalse(result.isBlank());
+        assertTrue(result.contains("Bio with special chars"));
+        
+        // Se o StringUtilsCustom remover caracteres perigosos, isso é esperado
+        // O importante é que o texto base seja mantido
+    }
+
+    @Test
+    void ensureBioSanitizesHtmlButKeepsPlainText() {
+        // Transparent-box: testa que HTML é sanitizado mas texto plano é mantido
+        final var bio = new Bio("Simple text without HTML");
+        assertEquals("Simple text without HTML", bio.toString());
+    }
+
+    @Test
+    void ensureBioHandlesMixedContent() {
+        // Transparent-box: testa conteúdo misto (texto + caracteres permitidos)
+        final var bio = new Bio("Author's biography: He lived from 1950-2020.");
+        String result = bio.toString();
+        assertNotNull(result);
+        assertTrue(result.contains("Author"));
+        assertTrue(result.contains("biography"));
+        assertTrue(result.contains("1950"));
+        assertTrue(result.contains("2020"));
+    }
+
+    @Test
+    void ensureBioAtExactMaxLength() {
+        // Transparent-box: testa boundary exato
+        String maxLengthBio = "a".repeat(4096);
+        final var bio = new Bio(maxLengthBio);
+        assertEquals(4096, bio.toString().length());
+    }
+
+    @Test
+    void ensureBioJustBelowMaxLength() {
+        // Transparent-box: testa boundary -1
+        String bio4095 = "a".repeat(4095);
+        final var bio = new Bio(bio4095);
+        assertEquals(4095, bio.toString().length());
+    }
+
+    @Test
+    void ensureSetBioRejectsNull() {
+        // Transparent-box: testa mutação inválida
+        final var bio = new Bio("Valid bio");
+        assertThrows(IllegalArgumentException.class, () -> bio.setBio(null));
+    }
+
+    @Test
+    void ensureSetBioRejectsBlank() {
+        // Transparent-box: testa mutação com string vazia
+        final var bio = new Bio("Valid bio");
+        assertThrows(IllegalArgumentException.class, () -> bio.setBio("   "));
+    }
+
+    @Test
+    void ensureSetBioRejectsOversize() {
+        // Transparent-box: testa mutação excedendo limite
+        final var bio = new Bio("Valid bio");
+        String oversized = "a".repeat(4097);
+        assertThrows(IllegalArgumentException.class, () -> bio.setBio(oversized));
     }
 }

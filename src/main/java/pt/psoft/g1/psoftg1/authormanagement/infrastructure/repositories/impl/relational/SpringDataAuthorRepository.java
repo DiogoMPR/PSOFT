@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 import pt.psoft.g1.psoftg1.authormanagement.api.AuthorLendingView;
-import pt.psoft.g1.psoftg1.authormanagement.infrastructure.datamodels.impl.AuthorSQLDataModel;
+import pt.psoft.g1.psoftg1.authormanagement.infrastructure.datamodels.impl.Relational.AuthorSQLDataModel;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,24 +17,31 @@ public interface SpringDataAuthorRepository extends CrudRepository<AuthorSQLData
     @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.authorNumber = :authorNumber")
     Optional<AuthorSQLDataModel> findByAuthorNumber(Long authorNumber);
 
-    @Query("SELECT new pt.psoft.g1.psoftg1.authormanagement.api.AuthorLendingView(a.name.name, COUNT(l.pk)) " +
-            "FROM Book b " +
-            "JOIN b.authors a " +
-            "JOIN Lending l ON l.book.pk = b.pk " +
-            "GROUP BY a.name " +
-            "ORDER BY COUNT(l) DESC")
+    // Native SQL para contagem de empréstimos por autor
+    @Query(value =
+        "SELECT a.NAME AS name, COUNT(l.PK) AS lendings " +
+        "FROM author a " +
+        "JOIN BOOK_AUTHORS ba ON a.AUTHOR_NUMBER = ba.AUTHOR_NUMBER " +
+        "JOIN lending l ON ba.BOOK_PK = l.BOOK_PK " +
+        "GROUP BY a.NAME " +
+        "ORDER BY lendings DESC",
+        nativeQuery = true)
     Page<AuthorLendingView> findTopAuthorByLendings(Pageable pageable);
 
-    @Query("SELECT DISTINCT coAuthor FROM Book b " +
-            "JOIN b.authors coAuthor " +
-            "WHERE b IN (SELECT b FROM Book b JOIN b.authors a WHERE a.authorNumber = :authorNumber) " +
-            "AND coAuthor.authorNumber <> :authorNumber")
+    // Co-autores via native SQL
+    @Query(value =
+        "SELECT a.* FROM author a " +
+        "JOIN BOOK_AUTHORS ba ON a.AUTHOR_NUMBER = ba.AUTHOR_NUMBER " +
+        "WHERE ba.BOOK_PK IN (SELECT BOOK_PK FROM BOOK_AUTHORS WHERE AUTHOR_NUMBER = :authorNumber) " +
+        "AND a.AUTHOR_NUMBER <> :authorNumber",
+        nativeQuery = true)
     List<AuthorSQLDataModel> findCoAuthorsByAuthorNumber(Long authorNumber);
 
+    // JPQL: busca por nome usando embedded field
     @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.name.name = :name")
     List<AuthorSQLDataModel> searchByNameName(String name);
 
-    @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.name.name LIKE :name%")
+    @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.name.name LIKE CONCAT(:name, '%')")
     List<AuthorSQLDataModel> searchByNameNameStartsWith(String name);
 
     @Query("SELECT a FROM AuthorSQLDataModel a")

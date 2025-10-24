@@ -1,14 +1,14 @@
 package pt.psoft.g1.psoftg1.bookmanagement.repositories;
 
+import java.util.List;
+
 public interface BookDataModel {
+    Long getPk();
     String getIsbn();
     String getTitle();
     String getDescription();
     String getGenre();
+    List<Long> getAuthorNumbers(); // Para SQL podes devolver os PKs dos autores
+    String getPhotoURI();
     Long getVersion();
-    void setIsbn(String isbn);
-    void setTitle(String title);
-    void setDescription(String description);
-    void setGenre(String genre);
-    void setVersion(Long version);
 }

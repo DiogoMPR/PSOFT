@@ -21,6 +21,7 @@ import pt.psoft.g1.psoftg1.bookmanagement.services.SearchBooksQuery;
 import pt.psoft.g1.psoftg1.bookmanagement.services.UpdateBookRequest;
 import pt.psoft.g1.psoftg1.exceptions.ConflictException;
 import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
+import pt.psoft.g1.psoftg1.external.service.isbn.IIsbnService;
 import pt.psoft.g1.psoftg1.lendingmanagement.services.LendingService;
 import pt.psoft.g1.psoftg1.readermanagement.model.ReaderDetails;
 import pt.psoft.g1.psoftg1.readermanagement.services.ReaderService;
@@ -48,8 +49,8 @@ public class BookController {
     private final FileStorageService fileStorageService;
     private final UserService userService;
     private final ReaderService readerService;
-
     private final BookViewMapper bookViewMapper;
+    private final IIsbnService isbnService;
 
     @Operation(summary = "Register a new Book")
     @PutMapping(value = "/{isbn}")
@@ -238,6 +239,20 @@ public class BookController {
             @RequestBody final SearchRequest<SearchBooksQuery> request) {
         final var bookList = bookService.searchBooks(request.getPage(), request.getQuery());
         return new ListResponse<>(bookViewMapper.toBookView(bookList));
+    }
+
+    @Operation(summary = "Fetches book ISBN information by title from external provider")
+    @GetMapping("/isbn")
+    public ResponseEntity<IsbnDTO> getIsbnByTitle(@RequestParam("title") String title) {
+        try {
+            IsbnDTO isbn = isbnService.getIsbnByTitle(title);
+            if (isbn == null || isbn.getIsbn() == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            }
+            return ResponseEntity.ok(isbn);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to fetch ISBN: " + e.getMessage());
+        }
     }
 }
 
