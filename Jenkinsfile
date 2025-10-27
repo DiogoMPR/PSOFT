@@ -193,14 +193,25 @@ pipeline {
 
                         if (BRANCH == 'dev') {
                             echo "🔀 Merge automático: dev → staging"
-                            sh """
-                                git config user.email "jenkins@ci"
-                                git config user.name "Jenkins CI"
-                                git fetch origin
-                                git checkout staging || git checkout -b staging origin/staging
-                                git merge --no-edit origin/dev
-                                git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} staging
-                            """
+                            if (isUnix()) {
+                                sh """
+                                    git config user.email "jenkins@ci"
+                                    git config user.name "Jenkins CI"
+                                    git fetch origin
+                                    git checkout staging || git checkout -b staging origin/staging
+                                    git merge --no-edit origin/dev
+                                    git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} staging
+                                """
+                            } else {
+                                bat """
+                                    git config user.email "jenkins@ci"
+                                    git config user.name "Jenkins CI"
+                                    git fetch origin
+                                    git checkout staging || git checkout -b staging origin/staging
+                                    git merge --no-edit origin/dev
+                                    git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} staging
+                                """
+                            }
                         } else if (BRANCH == 'staging') {
                             echo "🔀 Merge automático: staging → prod"
                             sh """
