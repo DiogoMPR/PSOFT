@@ -135,7 +135,11 @@ pipeline {
                     else bat 'echo Placeholder performance tests'
                 }
             }
-            post { always { /* publicar relatórios de performance se existirem */ } }
+            post {
+                always {
+                    echo "Performance tests finalizados (sem relatórios específicos)."
+                }
+            }
         }
 
         // 6) Smoke tests (só prod) — executa antes do deploy (podes mover depois do deploy se preferires)
