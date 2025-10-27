@@ -44,14 +44,14 @@ pipeline {
                     if (isUnix()) {
                         sh '''
                             echo "=== Unit Tests ==="
-                            mvn -B -Dtest='!*IntegrationTest' test
+                            mvn -B -Dtest=!*IntegrationTest test
                             echo "=== Mutation Tests (PIT) ==="
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
                     } else {
                         bat '''
                             echo === Unit Tests ===
-                            mvn -B -Dtest='!*IntegrationTest' test
+                            mvn -B -Dtest=!IntegrationTest test
                             echo === Mutation Tests (PIT) ===
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
