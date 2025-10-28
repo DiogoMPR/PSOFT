@@ -44,14 +44,14 @@ pipeline {
                     if (isUnix()) {
                         sh '''
                             echo "=== Unit Tests ==="
-                            mvn -B clean jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-unit.exec test -Dtest="!*IntegrationTest"
+                            mvn -B jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-unit.exec test -Dtest="!*IntegrationTest"
                             echo "=== Mutation Tests (PIT) ==="
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
                     } else {
                         bat '''
                             echo === Unit Tests ===
-                            mvn -B clean jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-unit.exec test -Dtest="!*IntegrationTest"
+                            mvn -B jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-unit.exec test -Dtest="!*IntegrationTest"
                             echo === Mutation Tests (PIT) ===
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
@@ -70,7 +70,6 @@ pipeline {
                 }
             }
         }
-
         // 3️⃣ Build & Packaging
         stage('Build & Packaging') {
             steps {
@@ -98,18 +97,26 @@ pipeline {
                         sh '''
                             echo "=== Integration Tests (IntegrationTest suffix) ==="
                             mvn -B jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-it.exec test -Dtest="*IntegrationTest"
-                            echo "=== Merging JaCoCo data ==="
-                            mvn -B jacoco:merge -Djacoco.destFile=target/jacoco.exec -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
-                            echo "=== Generating JaCoCo Report ==="
+
+                            echo "=== Merging coverage data ==="
+                            mvn -B jacoco:merge \
+                                -Djacoco.destFile=target/jacoco.exec \
+                                -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
+
+                            echo "=== Generating HTML report ==="
                             mvn -B jacoco:report
                         '''
                     } else {
                         bat '''
-                            echo "=== Integration Tests (IntegrationTest suffix) ==="
+                            echo === Integration Tests (IntegrationTest suffix) ===
                             mvn -B jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-it.exec test -Dtest="*IntegrationTest"
-                            echo "=== Merging JaCoCo data ==="
-                            mvn -B jacoco:merge -Djacoco.destFile=target/jacoco.exec -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
-                            echo "=== Generating JaCoCo Report ==="
+
+                            echo === Merging coverage data ===
+                            mvn -B jacoco:merge ^
+                                -Djacoco.destFile=target/jacoco.exec ^
+                                -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
+
+                            echo === Generating HTML report ===
                             mvn -B jacoco:report
                         '''
                     }
@@ -118,12 +125,14 @@ pipeline {
             post {
                 always {
                     junit '**/target/surefire-reports/*.xml'
-                    publishHTML([allowMissing: true,
+                    publishHTML([
+                        allowMissing: true,
                         keepAll: true,
                         alwaysLinkToLastBuild: true,
                         reportDir: 'target/site/jacoco',
                         reportFiles: 'index.html',
-                        reportName: 'Coverage Report (JaCoCo)'])
+                        reportName: 'Coverage Report (JaCoCo)'
+                    ])
                 }
             }
         }
