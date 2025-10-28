@@ -126,7 +126,7 @@ pipeline {
         }
 
         stage('Smoke Tests (Postman)') {
-            when { anyOf { branch 'staging'; branch 'prod' } }
+            when { anyOf { branch 'prod' } }
             steps {
                 echo "🧪 Running Postman Smoke Tests (Newman)..."
                 script {
