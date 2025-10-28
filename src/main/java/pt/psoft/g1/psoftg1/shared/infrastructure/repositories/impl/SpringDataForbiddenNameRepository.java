@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface SpringDataForbiddenNameRepository extends CrudRepository<ForbiddenNameDataModel, Long> {
+public interface SpringDataForbiddenNameRepository extends CrudRepository<ForbiddenNameDataModel, String> {
     @Query("SELECT fn FROM ForbiddenNameDataModel fn" +
             " WHERE :pat LIKE CONCAT('%', fn.forbiddenName, '%') ")
     List<ForbiddenNameDataModel> findByForbiddenNameIsContained(String pat);

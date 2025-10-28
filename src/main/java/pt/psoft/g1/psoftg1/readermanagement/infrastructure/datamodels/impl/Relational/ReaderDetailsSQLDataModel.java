@@ -18,8 +18,7 @@ import java.util.List;
 @Table(name = "READER_DETAILS")
 public class ReaderDetailsSQLDataModel extends EntityWithPhoto {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long pk;
+    private String pk;
 
     @Getter
     @Setter
@@ -107,11 +106,11 @@ public class ReaderDetailsSQLDataModel extends EntityWithPhoto {
         return this.phoneNumber != null ? this.phoneNumber.getPhoneNumber() : null;
     }
 
-    public Long getPk() {
+    public String getPk() {
         return this.pk;
     }
 
-    public void setPk(Long pk) {
+    public void setPk(String pk) {
         this.pk = pk;
     }
 

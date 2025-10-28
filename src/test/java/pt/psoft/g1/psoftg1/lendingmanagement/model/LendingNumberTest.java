@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.*;
 
 class LendingNumberTest {
+
     @Test
     void ensureLendingNumberNotNull(){
         assertThrows(IllegalArgumentException.class, () -> new LendingNumber(null));
@@ -50,5 +51,4 @@ class LendingNumberTest {
     void ensureYearCannotBeInTheFuture() {
         assertThrows(IllegalArgumentException.class, () -> new LendingNumber(LocalDate.now().getYear()+1,1));
     }
-
 }

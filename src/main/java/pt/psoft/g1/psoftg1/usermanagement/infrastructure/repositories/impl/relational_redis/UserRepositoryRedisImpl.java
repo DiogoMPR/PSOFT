@@ -23,7 +23,7 @@ import pt.psoft.g1.psoftg1.usermanagement.repositories.UserRepository;
 import pt.psoft.g1.psoftg1.usermanagement.services.SearchUsersQuery;
 
 @Slf4j
-@Profile("jpa_redis")
+@Profile("{redis, jpa_redis, mongodb_redis}")
 @Primary
 @Component
 @RequiredArgsConstructor
@@ -78,7 +78,7 @@ public class UserRepositoryRedisImpl implements UserRepository {
     }
 
     @Override
-    public Optional<User> findById(Long objectId) {
+    public Optional<User> findById(String objectId) {
         try {
             Optional<UserRedisDataModel> cached = redisRepo.findById(objectId);
             if (cached.isPresent()) {

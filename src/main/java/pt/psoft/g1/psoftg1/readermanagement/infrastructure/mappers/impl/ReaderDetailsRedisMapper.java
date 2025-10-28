@@ -28,8 +28,8 @@ public class ReaderDetailsRedisMapper {
             Field pkField = ReaderDetails.class.getDeclaredField("pk");
             pkField.setAccessible(true);
             Object pkVal = pkField.get(readerDetails);
-            if (pkVal instanceof Long) {
-                data.setPk((Long) pkVal);
+            if (pkVal instanceof String) {
+                data.setPk((String) pkVal);
             }
 
             // version

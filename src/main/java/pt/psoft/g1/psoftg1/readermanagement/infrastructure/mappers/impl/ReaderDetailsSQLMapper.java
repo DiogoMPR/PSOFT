@@ -1,5 +1,6 @@
 package pt.psoft.g1.psoftg1.readermanagement.infrastructure.mappers.impl;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import lombok.extern.slf4j.Slf4j;
 import pt.psoft.g1.psoftg1.readermanagement.infrastructure.datamodels.impl.Relational.BirthDateSQLDataModel;
@@ -22,6 +23,7 @@ import jakarta.persistence.TypedQuery;
 
 @Component
 @Slf4j
+@Profile("jpa")
 public class ReaderDetailsSQLMapper {
     @PersistenceContext
     private EntityManager em;
@@ -143,7 +145,7 @@ public class ReaderDetailsSQLMapper {
             );
 
             // set pk/version if available (reflective)
-            try { Object pkVal = ReaderDetails.class.getDeclaredMethod("getPk").invoke(readerDetails); if (pkVal instanceof Long) dm.setPk((Long) pkVal); } catch (Exception ignored) {}
+            try { Object pkVal = ReaderDetails.class.getDeclaredMethod("getPk").invoke(readerDetails); if (pkVal instanceof String) dm.setPk((String) pkVal); } catch (Exception ignored) {}
             try {
                 Long ver = null;
                 try { ver = (Long) ReaderDetails.class.getDeclaredMethod("getVersion").invoke(readerDetails); }
@@ -152,6 +154,21 @@ public class ReaderDetailsSQLMapper {
                 }
                 if (ver != null) dm.setVersion(ver);
             } catch (Exception ignored) {}
+
+            try {
+                Object idVal = ReaderDetails.class.getMethod("getId").invoke(readerDetails);
+                if (idVal instanceof String) dm.setPk((String) idVal);
+                else if (idVal != null) dm.setPk(idVal.toString());
+            } catch (NoSuchMethodException e) {
+                try {
+                    Field f = ReaderDetails.class.getDeclaredField("id");
+                    f.setAccessible(true);
+                    Object idVal = f.get(readerDetails);
+                    if (idVal instanceof String) dm.setPk((String) idVal);
+                    else if (idVal != null) dm.setPk(idVal.toString());
+                } catch (Exception ignored) {}
+            } catch (Exception ignored) {}
+
 
             return dm;
         } catch (Exception e) {

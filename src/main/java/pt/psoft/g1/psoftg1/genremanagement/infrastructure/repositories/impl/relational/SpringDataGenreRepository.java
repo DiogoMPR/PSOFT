@@ -2,6 +2,7 @@ package pt.psoft.g1.psoftg1.genremanagement.infrastructure.repositories.impl.rel
 
 import jakarta.validation.constraints.NotNull;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -15,8 +16,9 @@ import pt.psoft.g1.psoftg1.genremanagement.infrastructure.datamodels.impl.GenreS
 import java.util.List;
 import java.util.Optional;
 
+@Profile("jpa")
 @Repository
-public interface SpringDataGenreRepository extends CrudRepository<GenreSQLDataModel, Long> {
+public interface SpringDataGenreRepository extends CrudRepository<GenreSQLDataModel, String> {
 
     @Query("SELECT g FROM GenreSQLDataModel g")
     List<GenreSQLDataModel> findAllGenres();

@@ -127,7 +127,6 @@ class IsbnMapperTest {
             }
         }
 
-
         /**
          * Verifies that converting a DTO to a domain {@link Isbn} object
          * results in a new instance, ensuring the DTO is not reused.
@@ -146,7 +145,6 @@ class IsbnMapperTest {
                 assertNotSame(dto, domain);
             }
         }
-
 
         /**
          * Ensures that the {@link IsbnMapper#toDto(String)} method correctly handles

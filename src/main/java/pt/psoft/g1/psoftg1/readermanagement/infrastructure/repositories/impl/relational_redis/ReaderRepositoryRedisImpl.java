@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-@Profile("jpa_redis")
+@Profile({"redis", "jpa_redis", "mongodb_redis"})
 @Primary
 @RequiredArgsConstructor
 @Component
@@ -94,7 +94,7 @@ public class ReaderRepositoryRedisImpl implements ReaderRepository {
     }
 
     @Override
-    public Optional<ReaderDetails> findByUserId(Long userId) {
+    public Optional<ReaderDetails> findByUserId(String userId) {
         return sqlRepo.findByUserId(userId).map(sqlMapper::toDomain);
     }
 

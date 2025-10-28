@@ -8,10 +8,12 @@ import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import pt.psoft.g1.psoftg1.configuration.factories.IdGeneration.IIdGenerationStrategyFactory;
 import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
 import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreRepository;
 import pt.psoft.g1.psoftg1.readermanagement.model.ReaderDetails;
 import pt.psoft.g1.psoftg1.readermanagement.repositories.ReaderRepository;
+import pt.psoft.g1.psoftg1.shared.services.idGeneration.IIdGenerationStrategy;
 import pt.psoft.g1.psoftg1.usermanagement.model.Librarian;
 import pt.psoft.g1.psoftg1.usermanagement.model.Reader;
 import pt.psoft.g1.psoftg1.usermanagement.model.User;
@@ -19,7 +21,6 @@ import pt.psoft.g1.psoftg1.usermanagement.repositories.UserRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,8 +35,10 @@ public class UserBootstrapper implements CommandLineRunner {
     private final UserRepository userRepository;
     private final ReaderRepository readerRepository;
     private final GenreRepository genreRepository;
-    private final JdbcTemplate jdbcTemplate;
+    // private final JdbcTemplate jdbcTemplate;
     private final Environment env;
+    private final IIdGenerationStrategyFactory idGenerationStrategyFactory;
+
     private List<String> queriesToExecute = new ArrayList<>();
 
     @Override
@@ -43,13 +46,19 @@ public class UserBootstrapper implements CommandLineRunner {
     public void run(final String... args)  {
         createReaders();
         createLibrarian();
-        executeQueries();
+        // executeQueries();
     }
 
     private void createReaders() {
         //Reader1 - Manuel
         if (userRepository.findByUsername("manuel@gmail.com").isEmpty()) {
             final Reader manuel = Reader.newReader("manuel@gmail.com", "Manuelino123!", "Manuel Sarapinto das Coives");
+
+            IIdGenerationStrategy strategy = idGenerationStrategyFactory.createStrategy();
+            String generatedId = strategy.generateId();
+            manuel.setId(generatedId);
+            manuel.setVersion(1L);
+
             userRepository.save(manuel);
 
             String dateFormat = LocalDateTime.of(2024,1,20,0,0,0,0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
@@ -80,6 +89,7 @@ public class UserBootstrapper implements CommandLineRunner {
                         true,
                         "readerPhotoTest.jpg",
                         interestList);
+                r1.setPk(generatedId);
                 readerRepository.save(r1);
             }
         }
@@ -87,7 +97,15 @@ public class UserBootstrapper implements CommandLineRunner {
         //Reader2 - João
         if (userRepository.findByUsername("joao@gmail.com").isEmpty()) {
             final Reader joao = Reader.newReader("joao@gmail.com", "Joaoratao!123", "João Ratao");
+
+            IIdGenerationStrategy strategy = idGenerationStrategyFactory.createStrategy();
+            String generatedId = strategy.generateId();
+            joao.setId(generatedId);
+            joao.setVersion(1L);
+
             userRepository.save(joao);
+
+
             String dateFormat = LocalDateTime.of(2024, 3, 20, 0, 0, 0, 0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
             String query = String.format("UPDATE t_user SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, joao.getUsername());
             queriesToExecute.add(query);
@@ -105,6 +123,7 @@ public class UserBootstrapper implements CommandLineRunner {
                         false,
                         null,
                         null);
+                r2.setPk(generatedId);
                 readerRepository.save(r2);
             }
         }
@@ -112,7 +131,14 @@ public class UserBootstrapper implements CommandLineRunner {
         //Reader3 - Pedro
         if (userRepository.findByUsername("pedro@gmail.com").isEmpty()) {
             final Reader pedro = Reader.newReader("pedro@gmail.com", "Pedrodascenas!123", "Pedro Das Cenas");
+
+            IIdGenerationStrategy strategy = idGenerationStrategyFactory.createStrategy();
+            String generatedId = strategy.generateId();
+            pedro.setId(generatedId);
+            pedro.setVersion(1L);
+
             userRepository.save(pedro);
+
             String dateFormat = LocalDateTime.of(2024, 1, 20, 0, 0, 0, 0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
             String query = String.format("UPDATE t_user SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, pedro.getUsername());
             queriesToExecute.add(query);
@@ -128,6 +154,7 @@ public class UserBootstrapper implements CommandLineRunner {
                         true,
                         null,
                         null);
+                r3.setPk(generatedId);
                 readerRepository.save(r3);
             }
         }
@@ -135,7 +162,14 @@ public class UserBootstrapper implements CommandLineRunner {
         //Reader4 - Catarina
         if (userRepository.findByUsername("catarina@gmail.com").isEmpty()) {
             final Reader catarina = Reader.newReader("catarina@gmail.com", "Catarinamartins!123", "Catarina Martins");
+
+            IIdGenerationStrategy strategy = idGenerationStrategyFactory.createStrategy();
+            String generatedId = strategy.generateId();
+            catarina.setId(generatedId);
+            catarina.setVersion(1L);
+
             userRepository.save(catarina);
+
             String dateFormat = LocalDateTime.of(2024, 3, 20, 0, 0, 0, 0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
             String query = String.format("UPDATE t_user SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, catarina.getUsername());
             queriesToExecute.add(query);
@@ -151,6 +185,7 @@ public class UserBootstrapper implements CommandLineRunner {
                         true,
                         null,
                         null);
+                r4.setPk(generatedId);
                 readerRepository.save(r4);
             }
         }
@@ -158,7 +193,14 @@ public class UserBootstrapper implements CommandLineRunner {
         //Reader5 - Marcelo
         if (userRepository.findByUsername("marcelo@gmail.com").isEmpty()) {
             final Reader marcelo = Reader.newReader("marcelo@gmail.com", "Marcelosousa!123", "Marcelo Rebelo de Sousa");
+
+            IIdGenerationStrategy strategy = idGenerationStrategyFactory.createStrategy();
+            String generatedId = strategy.generateId();
+            marcelo.setId(generatedId);
+            marcelo.setVersion(1L);
+
             userRepository.save(marcelo);
+
             String dateFormat = LocalDateTime.of(2024, 1, 20, 0, 0, 0, 0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
             String query = String.format("UPDATE t_user SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, marcelo.getUsername());
             queriesToExecute.add(query);
@@ -174,6 +216,7 @@ public class UserBootstrapper implements CommandLineRunner {
                         true,
                         null,
                         null);
+                r5.setPk(generatedId);
                 readerRepository.save(r5);
             }
         }
@@ -181,7 +224,14 @@ public class UserBootstrapper implements CommandLineRunner {
         //Reader6 - Luís
         if (userRepository.findByUsername("luis@gmail.com").isEmpty()) {
             final Reader luis = Reader.newReader("luis@gmail.com", "Luismontenegro!123", "Luís Montenegro");
+
+            IIdGenerationStrategy strategy = idGenerationStrategyFactory.createStrategy();
+            String generatedId = strategy.generateId();
+            luis.setId(generatedId);
+            luis.setVersion(1L);
+
             userRepository.save(luis);
+
             String dateFormat = LocalDateTime.of(2024, 3, 20, 0, 0, 0, 0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
             String query = String.format("UPDATE t_user SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, luis.getUsername());
             queriesToExecute.add(query);
@@ -197,6 +247,7 @@ public class UserBootstrapper implements CommandLineRunner {
                         true,
                         null,
                         null);
+                r6.setPk(generatedId);
                 readerRepository.save(r6);
             }
         }
@@ -204,7 +255,14 @@ public class UserBootstrapper implements CommandLineRunner {
         //Reader7 - António
         if (userRepository.findByUsername("antonio@gmail.com").isEmpty()) {
             final Reader antonio = Reader.newReader("antonio@gmail.com", "Antoniocosta!123", "António Costa");
+
+            IIdGenerationStrategy strategy = idGenerationStrategyFactory.createStrategy();
+            String generatedId = strategy.generateId();
+            antonio.setId(generatedId);
+            antonio.setVersion(1L);
+
             userRepository.save(antonio);
+
             String dateFormat = LocalDateTime.of(2024, 6, 20, 0, 0, 0, 0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
             String query = String.format("UPDATE t_user SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, antonio.getUsername());
             queriesToExecute.add(query);
@@ -220,6 +278,7 @@ public class UserBootstrapper implements CommandLineRunner {
                         true,
                         null,
                         null);
+                r7.setPk(generatedId);
                 readerRepository.save(r7);
             }
         }
@@ -227,7 +286,14 @@ public class UserBootstrapper implements CommandLineRunner {
         //Reader8 - André
         if (userRepository.findByUsername("andre@gmail.com").isEmpty()) {
             final Reader andre = Reader.newReader("andre@gmail.com", "Andreventura!123", "André Ventura");
+
+            IIdGenerationStrategy strategy = idGenerationStrategyFactory.createStrategy();
+            String generatedId = strategy.generateId();
+            andre.setId(generatedId);
+            andre.setVersion(1L);
+
             userRepository.save(andre);
+
             String dateFormat = LocalDateTime.of(2024, 5, 20, 0, 0, 0, 0).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
             String query = String.format("UPDATE t_user SET CREATED_AT = '%s' WHERE USERNAME = '%s'", dateFormat, andre.getUsername());
             queriesToExecute.add(query);
@@ -243,19 +309,26 @@ public class UserBootstrapper implements CommandLineRunner {
                         true,
                         null,
                         null);
+                r5.setPk(generatedId);
                 readerRepository.save(r5);
             }
         }
     }
 
     private void createLibrarian(){
-        // Maria
         if (userRepository.findByUsername("maria@gmail.com").isEmpty()) {
             final User maria = Librarian.newLibrarian("maria@gmail.com", "Mariaroberta!123", "Maria Roberta");
+
+            IIdGenerationStrategy strategy = idGenerationStrategyFactory.createStrategy();
+            String generatedId = strategy.generateId();
+            maria.setId(generatedId);
+            maria.setVersion(1L);
+
             userRepository.save(maria);
         }
     }
 
+    /*
     private void executeQueries() {
         for (String query : queriesToExecute) {
             try {
@@ -266,4 +339,6 @@ public class UserBootstrapper implements CommandLineRunner {
             }
         }
     }
+
+     */
 }

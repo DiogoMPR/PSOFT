@@ -50,7 +50,7 @@ public class User implements UserDetails {
 
     // database primary key
     @Getter
-    private Long id;
+    private String id;
 
     // optimistic lock concurrency control
     private Long version;
@@ -187,7 +187,7 @@ public class User implements UserDetails {
         return this.version;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 

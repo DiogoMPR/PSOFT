@@ -27,7 +27,7 @@ public class LendingSQLMapper {
 
     public LendingSQLDataModel toDataModel(Lending lending) {
         // Garante que usas o BookSQLDataModel managed pelo JPA
-        Long bookPk = lending.getBook().getPk();
+        String bookPk = lending.getBook().getPk();
         BookSQLDataModel bookEntity = entityManager.getReference(BookSQLDataModel.class, bookPk);
 
         LendingSQLDataModel dataModel = new LendingSQLDataModel(

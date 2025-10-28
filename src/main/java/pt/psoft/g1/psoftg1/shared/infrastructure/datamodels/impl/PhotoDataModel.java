@@ -1,9 +1,6 @@
 package pt.psoft.g1.psoftg1.shared.infrastructure.datamodels.impl;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,12 +8,16 @@ import lombok.Setter;
 import java.nio.file.Path;
 
 @Entity
+@Table(name = "photo")
+@Getter
+@Setter
 public class PhotoDataModel {
     @Id
     @GeneratedValue(strategy= GenerationType.AUTO)
-    private long pk;
+    private Long pk;
 
     @NotNull
+    @Column(name = "photo_file", nullable = false)
     @Setter
     @Getter
     private String photoFile;

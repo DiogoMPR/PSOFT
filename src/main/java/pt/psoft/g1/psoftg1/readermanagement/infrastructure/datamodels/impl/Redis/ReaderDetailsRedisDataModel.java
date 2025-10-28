@@ -16,7 +16,7 @@ import java.util.List;
 public class ReaderDetailsRedisDataModel {
 
     @Id
-    private Long pk;
+    private String pk;
 
     private ReaderNumberRedisDataModel readerNumber;
     private String name;
@@ -29,7 +29,7 @@ public class ReaderDetailsRedisDataModel {
     // interests as genre names or ids - store as strings for cache
     private List<String> interests = new ArrayList<>();
 
-    public ReaderDetailsRedisDataModel(Long pk, ReaderNumberRedisDataModel readerNumber, String name, EmailAddressRedisDataModel email,
+    public ReaderDetailsRedisDataModel(String pk, ReaderNumberRedisDataModel readerNumber, String name, EmailAddressRedisDataModel email,
                                 PhoneNumberRedisDataModel phoneNumber, String photoURI, Long version, BirthDateRedisDataModel birthDate, List<String> interests) {
         this.pk = pk;
         this.readerNumber = readerNumber;

@@ -9,7 +9,7 @@ import pt.psoft.g1.psoftg1.shared.model.Name;
 
 public class Author extends EntityWithPhoto {
     @Getter
-    private Long authorNumber;
+    private String authorNumber;
 
     private long version;
 
@@ -29,7 +29,7 @@ public class Author extends EntityWithPhoto {
         return version;
     }
 
-    public Long getId() {
+    public String getId() {
         return authorNumber;
     }
 
@@ -74,7 +74,7 @@ public class Author extends EntityWithPhoto {
         return this.bio.toString();
     }
 
-    public void setAuthorNumber(Long authorNumber) {
+    public void setAuthorNumber(String authorNumber) {
         this.authorNumber = authorNumber;
     }
 

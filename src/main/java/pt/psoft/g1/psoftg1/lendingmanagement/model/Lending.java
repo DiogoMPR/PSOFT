@@ -23,7 +23,7 @@ import java.util.Optional;
  * @author  rmfranca*/
 public class Lending {
 
-    private Long pk;
+    private String pk;
 
     private LendingNumber lendingNumber;
 
@@ -137,6 +137,14 @@ public class Lending {
         return this.book.getTitle().toString();
     }
 
+    public String getPk() {
+        return this.pk;
+    }
+
+    public void setPk(String pk){
+        this.pk = pk;
+    }
+
     public String getLendingNumber() {
         return this.lendingNumber.toString();
     }
@@ -165,6 +173,5 @@ public class Lending {
         lending.fineValuePerDayInCents = fineValuePerDayInCents;
         lending.returnedDate = returnedDate;
         return lending;
-
     }
 }

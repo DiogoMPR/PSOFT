@@ -14,10 +14,9 @@ import pt.psoft.g1.psoftg1.shared.infrastructure.datamodels.impl.NameSQLDataMode
 public class AuthorSQLDataModel extends EntityWithPhotoDataModel implements AuthorDataModel {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    @Column(name = "AUTHOR_NUMBER")
+    @Column(name = "AUTHOR_NUMBER", nullable = false, updatable = false)
     @Getter
-    private Long authorNumber;
+    private String authorNumber;
 
     @Version
     private Long version;
@@ -34,7 +33,7 @@ public class AuthorSQLDataModel extends EntityWithPhotoDataModel implements Auth
         setPhotoInternal(photoURI);
     }
 
-    public AuthorSQLDataModel(Long authorNumber, String name, String bio, String photoURI, Long version) {
+    public AuthorSQLDataModel(String authorNumber, String name, String bio, String photoURI, Long version) {
         this.authorNumber = authorNumber;
         setName(name);
         setBio(bio);
@@ -48,6 +47,10 @@ public class AuthorSQLDataModel extends EntityWithPhotoDataModel implements Auth
 
     // Getters e setters
     public Long getVersion() { return version; }
+
+    public void setId(String id){
+        this.authorNumber = id;
+    }
     public String getName() { return this.name != null ? this.name.toString() : null; }
     public void setName(String name) { this.name = new NameSQLDataModel(name); }
     public String getBio() { return this.bio != null ? this.bio.toString() : null; }

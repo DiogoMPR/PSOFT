@@ -5,6 +5,6 @@ import org.springframework.data.repository.CrudRepository;
 import pt.psoft.g1.psoftg1.lendingmanagement.infrastructure.datamodels.impl.FineRedisDataModel;
 
 @Profile({"redis", "jpa_redis", "mongodb_redis"})
-public interface RedisFineSpringRepo extends CrudRepository<FineRedisDataModel, Long> {
+public interface RedisFineSpringRepo extends CrudRepository<FineRedisDataModel, String> {
     // busca por lendingNumber não disponível por default — usaremos findAll() e filtragem no cache-first impl.
 }

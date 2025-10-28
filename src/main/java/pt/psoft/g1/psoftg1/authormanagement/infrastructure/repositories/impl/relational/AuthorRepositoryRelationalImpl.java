@@ -15,6 +15,8 @@ import pt.psoft.g1.psoftg1.authormanagement.infrastructure.datamodels.impl.Relat
 import pt.psoft.g1.psoftg1.authormanagement.infrastructure.mappers.impl.AuthorSQLMapper;
 import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 import pt.psoft.g1.psoftg1.authormanagement.repositories.AuthorRepository;
+import pt.psoft.g1.psoftg1.configuration.factories.IdGeneration.IIdGenerationStrategyFactory;
+import pt.psoft.g1.psoftg1.shared.services.idGeneration.IIdGenerationStrategy;
 
 @Profile("jpa")
 @Primary
@@ -24,9 +26,10 @@ public class AuthorRepositoryRelationalImpl implements AuthorRepository {
     
     private final SpringDataAuthorRepository sqlRepo;
     private final AuthorSQLMapper sqlMapper;
+    private final IIdGenerationStrategyFactory idGenerationStrategyFactory;
 
     @Override
-    public Optional<Author> findByAuthorNumber(Long authorNumber) {
+    public Optional<Author> findByAuthorNumber(String authorNumber) {
         return sqlRepo.findByAuthorNumber(authorNumber)
                 .map(sqlMapper::toDomain);
     }
@@ -52,6 +55,7 @@ public class AuthorRepositoryRelationalImpl implements AuthorRepository {
     @Override
     public Author save(Author author) {
         AuthorSQLDataModel sqlData = (AuthorSQLDataModel) sqlMapper.toDataModel(author);
+        System.out.println("Olá " + sqlData.getAuthorNumber().toString());
         AuthorSQLDataModel saved = sqlRepo.save(sqlData);
         return sqlMapper.toDomain(saved);
     }
@@ -77,7 +81,7 @@ public class AuthorRepositoryRelationalImpl implements AuthorRepository {
     }
 
     @Override
-    public List<Author> findCoAuthorsByAuthorNumber(Long authorNumber) {
+    public List<Author> findCoAuthorsByAuthorNumber(String authorNumber) {
         List<Author> authors = new ArrayList<>();
         for (AuthorSQLDataModel sqlData : sqlRepo.findCoAuthorsByAuthorNumber(authorNumber)) {
             authors.add(sqlMapper.toDomain(sqlData));

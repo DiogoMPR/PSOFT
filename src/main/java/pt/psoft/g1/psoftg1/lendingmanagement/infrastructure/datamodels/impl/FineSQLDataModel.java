@@ -15,9 +15,8 @@ import pt.psoft.g1.psoftg1.lendingmanagement.repositories.FineDataModel;
 public class FineSQLDataModel implements FineDataModel {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "pk")
-    private Long pk;
+    private String pk;
 
     @Column(name = "fine_value_per_day_in_cents", nullable = false)
     private int fineValuePerDayInCents;
@@ -26,12 +25,12 @@ public class FineSQLDataModel implements FineDataModel {
     private int centsValue;
 
     @Column(name = "lending_pk")
-    private Long lendingPk;
+    private String lendingPk;
 
     @Column(name = "lending_number", length = 32)
     private String lendingNumber;
 
-    public FineSQLDataModel(Long pk, int fineValuePerDayInCents, int centsValue, Long lendingPk, String lendingNumber) {
+    public FineSQLDataModel(String pk, int fineValuePerDayInCents, int centsValue, String lendingPk, String lendingNumber) {
         this.pk = pk;
         this.fineValuePerDayInCents = fineValuePerDayInCents;
         this.centsValue = centsValue;

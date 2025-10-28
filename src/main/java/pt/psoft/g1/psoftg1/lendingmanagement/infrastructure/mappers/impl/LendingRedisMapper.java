@@ -22,7 +22,7 @@ public class LendingRedisMapper {
 
     public LendingRedisDataModel toDataModel(Lending lending) {
         return new LendingRedisDataModel(
-                getField(lending, "pk", Long.class),
+                getField(lending, "pk", String.class),
                 new LendingNumberRedisDataModel(lending.getLendingNumber()),
                 lending.getStartDate(),
                 lending.getLimitDate(),

@@ -60,7 +60,7 @@ public class BookRepositoryRelationalImpl implements BookRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Book> findBooksByAuthorNumber(Long authorNumber) {
+    public List<Book> findBooksByAuthorNumber(String authorNumber) {
         return repo.findBooksByAuthorNumber(authorNumber).stream()
                 .map(mapper::toDomain)
                 .collect(Collectors.toList());

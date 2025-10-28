@@ -198,7 +198,7 @@ public class LendingRepositoryRelationalImpl implements LendingRepository
     {
         LendingSQLDataModel dm = lendingSQLMapper.toDataModel(lending);
         try {
-            Long pk = dm.getPk();
+            String pk = dm.getPk();
             if (pk != null) lendingRepo.deleteById(pk);
         } catch (Exception ignored) {}
     }

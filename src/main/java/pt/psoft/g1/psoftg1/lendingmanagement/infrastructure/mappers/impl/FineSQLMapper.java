@@ -16,20 +16,20 @@ public class FineSQLMapper implements FineDataModelMapper {
     @Override
     public FineDataModel toDataModel(Fine fine) {
         if (fine == null) return null;
-        Long pk = null;
-        try { pk = (Long) fine.getClass().getDeclaredField("pk").get(fine); } catch (Exception ignored) {}
+        String pk = null;
+        try { pk = (String) fine.getClass().getDeclaredField("pk").get(fine); } catch (Exception ignored) {}
         int fineValue = 0;
         try { Field f = fine.getClass().getDeclaredField("fineValuePerDayInCents"); f.setAccessible(true); fineValue = f.getInt(fine); } catch (Exception ignored){}
         int cents = 0;
         try { Field f = fine.getClass().getDeclaredField("centsValue"); f.setAccessible(true); cents = f.getInt(fine); } catch (Exception ignored){}
-        Long lendingPk = null;
+        String lendingPk = null;
         String lendingNumber = null;
         try {
             Field lendingField = fine.getClass().getDeclaredField("lending");
             lendingField.setAccessible(true);
             Object lending = lendingField.get(fine);
             if (lending != null) {
-                try { lendingPk = (Long) lending.getClass().getDeclaredField("pk").get(lending); } catch (Exception ignored) {}
+                try { lendingPk = (String) lending.getClass().getDeclaredField("pk").get(lending); } catch (Exception ignored) {}
                 try { Object ln = lending.getClass().getMethod("getLendingNumber").invoke(lending); if (ln != null) lendingNumber = ln.toString(); } catch (Exception ignored) {}
             }
         } catch (Exception ignored) {}

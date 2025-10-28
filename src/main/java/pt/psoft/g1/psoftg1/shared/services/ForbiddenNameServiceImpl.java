@@ -17,7 +17,7 @@ public class ForbiddenNameServiceImpl implements ForbiddenNameService {
 
     public void loadDataFromFile(String fileName) {
         try {
-            ClassPathResource resource = new ClassPathResource(fileName);
+            ClassPathResource resource = getClassPathResource(fileName);
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(resource.getInputStream()))) {
                 String line;
                 while ((line = reader.readLine()) != null) {
@@ -31,5 +31,13 @@ public class ForbiddenNameServiceImpl implements ForbiddenNameService {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    /**
+     * Helper method to retrieve a ClassPathResource.
+     * This method can be overridden in tests for mocking.
+     */
+    protected ClassPathResource getClassPathResource(String fileName) {
+        return new ClassPathResource(fileName);
     }
 }

@@ -14,14 +14,14 @@ import pt.psoft.g1.psoftg1.lendingmanagement.repositories.FineDataModel;
 public class FineRedisDataModel implements FineDataModel {
 
     @Id
-    private Long pk;
+    private String pk;
 
     private int fineValuePerDayInCents;
     private int centsValue;
-    private Long lendingPk;
+    private String lendingPk;
     private String lendingNumber;
 
-    public FineRedisDataModel(Long pk, int fineValuePerDayInCents, int centsValue, Long lendingPk, String lendingNumber) {
+    public FineRedisDataModel(String pk, int fineValuePerDayInCents, int centsValue, String lendingPk, String lendingNumber) {
         this.pk = pk;
         this.fineValuePerDayInCents = fineValuePerDayInCents;
         this.centsValue = centsValue;

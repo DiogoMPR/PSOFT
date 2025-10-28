@@ -5,10 +5,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import pt.psoft.g1.psoftg1.bookmanagement.services.GenreBookCountDTO;
+import pt.psoft.g1.psoftg1.configuration.factories.IdGeneration.IIdGenerationStrategyFactory;
 import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
 import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
 import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreRepository;
 import pt.psoft.g1.psoftg1.shared.services.Page;
+import pt.psoft.g1.psoftg1.shared.services.idGeneration.IIdGenerationStrategy;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -20,7 +22,7 @@ import java.util.Optional;
 public class GenreServiceImpl implements GenreService {
 
     private final GenreRepository genreRepository;
-
+    private final IIdGenerationStrategyFactory idGenerationStrategyFactory;
 
     public Optional<Genre> findByString(String name) {
         return genreRepository.findByString(name);
@@ -39,6 +41,15 @@ public class GenreServiceImpl implements GenreService {
 
     @Override
     public Genre save(Genre genre) {
+        if (genre == null) {
+            throw new IllegalArgumentException("Genre cannot be null");
+        }
+
+        IIdGenerationStrategy strategy = idGenerationStrategyFactory.createStrategy();
+        String generatedId = strategy.generateId();
+
+        genre.setPk(generatedId);
+
         return this.genreRepository.save(genre);
     }
 

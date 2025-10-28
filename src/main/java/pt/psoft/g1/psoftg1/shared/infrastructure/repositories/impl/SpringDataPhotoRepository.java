@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pt.psoft.g1.psoftg1.shared.infrastructure.datamodels.impl.PhotoDataModel;
 
 @Repository
-public interface SpringDataPhotoRepository extends CrudRepository<PhotoDataModel, Long> {
+public interface SpringDataPhotoRepository extends CrudRepository<PhotoDataModel, String> {
 
     @Modifying
     @Transactional
