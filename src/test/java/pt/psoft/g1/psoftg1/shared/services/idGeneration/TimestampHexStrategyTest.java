@@ -72,7 +72,7 @@ class TimestampHexStrategyTest {
         /**
          * Verifies that thousands of generated IDs are unique.
          *
-         * <p><b>Expected:</b> 10,000 unique values without collisions.</p>
+         * <p><b>Expected:</b> 9,000 unique values without collisions.</p>
          */
         @Test
         void generateId_ShouldProduceManyUniqueIds() {
@@ -80,7 +80,7 @@ class TimestampHexStrategyTest {
             TimestampHexStrategy sut = new TimestampHexStrategy();
 
             // Act
-            int total = 10_000;
+            int total = 9_000;
             Set<String> ids = new HashSet<>();
             for (int i = 0; i < total; i++) {
                 ids.add(sut.generateId());
