@@ -44,14 +44,14 @@ pipeline {
                     if (isUnix()) {
                         sh '''
                             echo "=== Unit Tests ==="
-                            mvn -B -Dtest="!*IntegrationTest" test jacoco:report -Djacoco.dataFile=target/jacoco-unit.exec
+                            mvn -B clean jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-unit.exec test -Dtest="!*IntegrationTest"
                             echo "=== Mutation Tests (PIT) ==="
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
                     } else {
                         bat '''
                             echo === Unit Tests ===
-                            mvn -B -Dtest="!*IntegrationTest" test jacoco:report -Djacoco.dataFile=target/jacoco-unit.exec
+                            mvn -B clean jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-unit.exec test -Dtest="!*IntegrationTest"
                             echo === Mutation Tests (PIT) ===
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
@@ -97,21 +97,19 @@ pipeline {
                     if (isUnix()) {
                         sh '''
                             echo "=== Integration Tests (IntegrationTest suffix) ==="
-                            mvn -B -Dtest="*IntegrationTest" test jacoco:report -Djacoco.dataFile=target/jacoco-it.exec
-                            echo "=== JaCoCo report ==="
-                            mvn -B jacoco:merge \
-                                -Djacoco.destFile=target/jacoco.exec \
-                                -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
+                            mvn -B jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-it.exec test -Dtest="*IntegrationTest"
+                            echo "=== Merging JaCoCo data ==="
+                            mvn -B jacoco:merge -Djacoco.destFile=target/jacoco.exec -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
+                            echo "=== Generating JaCoCo Report ==="
                             mvn -B jacoco:report
                         '''
                     } else {
                         bat '''
-                            echo === Integration Tests (IntegrationTest suffix) ===
-                            mvn -B -Dtest="*IntegrationTest" test jacoco:report -Djacoco.dataFile=target/jacoco-it.exec
-                            echo === JaCoCo report ===
-                            mvn -B jacoco:merge \
-                                -Djacoco.destFile=target/jacoco.exec \
-                                -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
+                            echo "=== Integration Tests (IntegrationTest suffix) ==="
+                            mvn -B jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-it.exec test -Dtest="*IntegrationTest"
+                            echo "=== Merging JaCoCo data ==="
+                            mvn -B jacoco:merge -Djacoco.destFile=target/jacoco.exec -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
+                            echo "=== Generating JaCoCo Report ==="
                             mvn -B jacoco:report
                         '''
                     }
