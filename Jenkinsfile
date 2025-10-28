@@ -16,9 +16,8 @@ pipeline {
         ARTIFACT_NAME = "psoft-g1-0.0.1-SNAPSHOT.jar"
         ARTIFACT_GLOB = "target/${ARTIFACT_NAME}"
 
-        // Credenciais Jenkins
-        GIT_CRED = "git-creds"        // ID da credencial GitHub (username + token)
-        DEPLOY_KEY = "ssh-vm-key"     // ID da credencial SSH para VM
+        GIT_CRED = "git-creds"
+        DEPLOY_KEY = "ssh-vm-key"
 
         DEPLOY_HOST = "51.107.5.1"
         DEPLOY_USER = "azureuser"
@@ -29,7 +28,6 @@ pipeline {
 
     stages {
 
-        // 1️⃣ Checkout
         stage('Checkout') {
             steps {
                 checkout scm
@@ -37,21 +35,24 @@ pipeline {
             }
         }
 
-        // 2️⃣ Unit Tests + Mutation
         stage('Tests (Unit + Mutation)') {
             steps {
                 script {
                     if (isUnix()) {
                         sh '''
                             echo "=== Unit Tests ==="
-                            mvn -B jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-unit.exec test -Dtest="!*IntegrationTest"
+                            mvn -B test -Dtest="!*IntegrationTest"
+                        '''
+                        sh '''
                             echo "=== Mutation Tests (PIT) ==="
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
                     } else {
                         bat '''
                             echo === Unit Tests ===
-                            mvn -B jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-unit.exec test -Dtest="!*IntegrationTest"
+                            mvn -B test -Dtest="!*IntegrationTest"
+                        '''
+                        bat '''
                             echo === Mutation Tests (PIT) ===
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
@@ -70,7 +71,7 @@ pipeline {
                 }
             }
         }
-        // 3️⃣ Build & Packaging
+
         stage('Build & Packaging') {
             steps {
                 script {
@@ -89,35 +90,18 @@ pipeline {
             }
         }
 
-        // 4️⃣ Integration + Verification
         stage('Integration & Verification Tests') {
             steps {
                 script {
                     if (isUnix()) {
                         sh '''
                             echo "=== Integration Tests (IntegrationTest suffix) ==="
-                            mvn -B jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-it.exec test -Dtest="*IntegrationTest"
-
-                            echo "=== Merging coverage data ==="
-                            mvn -B jacoco:merge \
-                                -Djacoco.destFile=target/jacoco.exec \
-                                -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
-
-                            echo "=== Generating HTML report ==="
-                            mvn -B jacoco:report
+                            mvn -B test -Dtest="*IntegrationTest"
                         '''
                     } else {
                         bat '''
-                            echo === Integration Tests (IntegrationTest suffix) ===
-                            mvn -B jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-it.exec test -Dtest="*IntegrationTest"
-
-                            echo === Merging coverage data ===
-                            mvn -B jacoco:merge ^
-                                -Djacoco.destFile=target/jacoco.exec ^
-                                -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
-
-                            echo === Generating HTML report ===
-                            mvn -B jacoco:report
+                            echo "=== Integration Tests (IntegrationTest suffix) ==="
+                            mvn -B test -Dtest="*IntegrationTest"
                         '''
                     }
                 }
@@ -125,19 +109,10 @@ pipeline {
             post {
                 always {
                     junit '**/target/surefire-reports/*.xml'
-                    publishHTML([
-                        allowMissing: true,
-                        keepAll: true,
-                        alwaysLinkToLastBuild: true,
-                        reportDir: 'target/site/jacoco',
-                        reportFiles: 'index.html',
-                        reportName: 'Coverage Report (JaCoCo)'
-                    ])
                 }
             }
         }
 
-        // 5️⃣ Performance Tests (placeholder)
         stage('Performance Tests (staging only)') {
             when { branch 'staging' }
             steps {
@@ -150,7 +125,6 @@ pipeline {
             }
         }
 
-        // 6️⃣ Smoke Tests (Postman / Newman)
         stage('Smoke Tests (Postman)') {
             when { anyOf { branch 'staging'; branch 'prod' } }
             steps {
@@ -201,7 +175,6 @@ pipeline {
             }
         }
 
-        // 7️⃣ Auto Merge
         stage('Auto Merge') {
             steps {
                 script {
@@ -247,7 +220,6 @@ pipeline {
             }
         }
 
-        // 8️⃣ Deploy
         stage('Deploy') {
             steps {
                 script {
@@ -279,12 +251,9 @@ pipeline {
             }
         }
 
-        // 9️⃣ Reports
         stage('Report') {
             steps {
                 echo "📦 Publicando relatórios finais..."
-                publishHTML([allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
-                    reportDir: 'target/site/jacoco', reportFiles: 'index.html', reportName: 'Coverage (JaCoCo)'])
                 publishHTML([allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
                     reportDir: 'target/pit-reports', reportFiles: 'index.html', reportName: 'Mutation (PIT)'])
                 publishHTML([allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
