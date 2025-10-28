@@ -104,9 +104,7 @@ pipeline {
                         '''
                         sh '''
                             echo "=== Merging coverage data ==="
-                            mvn -B jacoco:merge \
-                                -Djacoco.destFile=target/jacoco.exec \
-                                -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
+                            mvn -B jacoco:merge -DdataFilePaths=target/jacoco-unit.exec,target/jacoco-it.exec -DdestFile=target/jacoco.exec
                         '''
                         sh '''
                             echo "=== Generating HTML report ==="
@@ -119,9 +117,7 @@ pipeline {
                         '''
                         bat '''
                             echo "=== Merging coverage data ==="
-                            mvn -B jacoco:merge \
-                                -Djacoco.destFile=target/jacoco.exec \
-                                -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
+                            mvn -B jacoco:merge -DdataFilePaths=target/jacoco-unit.exec,target/jacoco-it.exec -DdestFile=target/jacoco.exec
                         '''
                         bat '''
                             echo "=== Generating HTML report ==="
