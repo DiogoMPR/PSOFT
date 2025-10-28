@@ -266,11 +266,11 @@ pipeline {
         stage('Report') {
             steps {
                 echo "📦 Publicando relatórios finais..."
-                publishHTML([allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
+                publishHTML([allowMissing: false, alwaysLinkToLastBuild: false, keepAll: false,
                     reportDir: 'target/site/jacoco', reportFiles: 'index.html', reportName: 'Coverage (JaCoCo)'])
-                publishHTML([allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
+                publishHTML([allowMissing: false, alwaysLinkToLastBuild: false, keepAll: false,
                     reportDir: 'target/pit-reports', reportFiles: 'index.html', reportName: 'Mutation (PIT)'])
-                publishHTML([allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
+                publishHTML([allowMissing: true, alwaysLinkToLastBuild: false, keepAll: false,
                     reportDir: 'newman', reportFiles: '*.xml', reportName: 'Smoke Tests (Newman)'])
             }
         }
