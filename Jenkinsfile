@@ -45,6 +45,8 @@ pipeline {
                         sh '''
                             echo "=== Unit Tests ==="
                             mvn -B jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-unit.exec test -Dtest="!*IntegrationTest"
+                        '''
+                        sh '''
                             echo "=== Mutation Tests (PIT) ==="
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
@@ -52,6 +54,8 @@ pipeline {
                         bat '''
                             echo === Unit Tests ===
                             mvn -B jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-unit.exec test -Dtest="!*IntegrationTest"
+                        '''
+                        bat '''
                             echo === Mutation Tests (PIT) ===
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
@@ -97,26 +101,30 @@ pipeline {
                         sh '''
                             echo "=== Integration Tests (IntegrationTest suffix) ==="
                             mvn -B jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-it.exec test -Dtest="*IntegrationTest"
-
+                        '''
+                        sh '''
                             echo "=== Merging coverage data ==="
                             mvn -B jacoco:merge \
                                 -Djacoco.destFile=target/jacoco.exec \
                                 -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
-
+                        '''
+                        sh '''
                             echo "=== Generating HTML report ==="
                             mvn -B jacoco:report
                         '''
                     } else {
                         bat '''
-                            echo === Integration Tests (IntegrationTest suffix) ===
+                            echo "=== Integration Tests (IntegrationTest suffix) ==="
                             mvn -B jacoco:prepare-agent -Djacoco.dataFile=target/jacoco-it.exec test -Dtest="*IntegrationTest"
-
-                            echo === Merging coverage data ===
-                            mvn -B jacoco:merge ^
-                                -Djacoco.destFile=target/jacoco.exec ^
+                        '''
+                        bat '''
+                            echo "=== Merging coverage data ==="
+                            mvn -B jacoco:merge \
+                                -Djacoco.destFile=target/jacoco.exec \
                                 -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
-
-                            echo === Generating HTML report ===
+                        '''
+                        bat '''
+                            echo "=== Generating HTML report ==="
                             mvn -B jacoco:report
                         '''
                     }
