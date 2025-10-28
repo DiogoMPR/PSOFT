@@ -62,6 +62,8 @@ pipeline {
                 always {
                     junit '**/target/surefire-reports/*.xml'
                     publishHTML([allowMissing: true,
+                        keepAll: true,
+                        alwaysLinkToLastBuild: true,
                         reportDir: 'target/pit-reports',
                         reportFiles: 'index.html',
                         reportName: 'Mutation Test Report'])
@@ -113,6 +115,8 @@ pipeline {
                 always {
                     junit '**/target/surefire-reports/*.xml'
                     publishHTML([allowMissing: true,
+                        keepAll: true,
+                        alwaysLinkToLastBuild: true,
                         reportDir: 'target/site/jacoco',
                         reportFiles: 'index.html',
                         reportName: 'Coverage Report (JaCoCo)'])
