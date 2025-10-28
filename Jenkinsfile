@@ -44,19 +44,17 @@ pipeline {
                     if (isUnix()) {
                         sh '''
                             echo "=== Unit Tests ==="
-                            mvn -B -Dtest=!*IntegrationTest test
+                            mvn -B -Dtest="!*IntegrationTest" test jacoco:report -Djacoco.dataFile=target/jacoco-unit.exec
                             echo "=== Mutation Tests (PIT) ==="
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
-                        sh 'mvn jacoco:report'
                     } else {
                         bat '''
                             echo === Unit Tests ===
-                            mvn -B -Dtest=!IntegrationTest test
+                            mvn -B -Dtest="!*IntegrationTest" test jacoco:report -Djacoco.dataFile=target/jacoco-unit.exec
                             echo === Mutation Tests (PIT) ===
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
-                        bat 'mvn jacoco:report'
                     }
                 }
             }
@@ -77,7 +75,7 @@ pipeline {
         stage('Build & Packaging') {
             steps {
                 script {
-                    echo "📦 Building JAR (skip tests)"
+                    echo "📦 Building JAR"
                     if (isUnix()) {
                         sh 'mvn -B -DskipTests clean package'
                     } else {
@@ -99,15 +97,21 @@ pipeline {
                     if (isUnix()) {
                         sh '''
                             echo "=== Integration Tests (IntegrationTest suffix) ==="
-                            mvn -B -Dtest=*IntegrationTest test
+                            mvn -B -Dtest="*IntegrationTest" test jacoco:report -Djacoco.dataFile=target/jacoco-it.exec
                             echo "=== JaCoCo report ==="
+                            mvn -B jacoco:merge \
+                                -Djacoco.destFile=target/jacoco.exec \
+                                -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
                             mvn -B jacoco:report
                         '''
                     } else {
                         bat '''
                             echo === Integration Tests (IntegrationTest suffix) ===
-                            mvn -B -Dtest=*IntegrationTest test
+                            mvn -B -Dtest="*IntegrationTest" test jacoco:report -Djacoco.dataFile=target/jacoco-it.exec
                             echo === JaCoCo report ===
+                            mvn -B jacoco:merge \
+                                -Djacoco.destFile=target/jacoco.exec \
+                                -Djacoco.dataFiles=target/jacoco-unit.exec,target/jacoco-it.exec
                             mvn -B jacoco:report
                         '''
                     }
