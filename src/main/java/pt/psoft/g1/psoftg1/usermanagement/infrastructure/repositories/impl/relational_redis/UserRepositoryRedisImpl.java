@@ -24,7 +24,6 @@ import pt.psoft.g1.psoftg1.usermanagement.services.SearchUsersQuery;
 
 @Slf4j
 @Profile("{redis, jpa_redis, mongodb_redis}")
-@Primary
 @Component
 @RequiredArgsConstructor
 public class UserRepositoryRedisImpl implements UserRepository {

@@ -25,7 +25,6 @@ import java.util.stream.Collectors;
  * </p>
  */
 @Profile("mongodb")
-@Primary
 @Repository
 @RequiredArgsConstructor
 public class UserMongoRepositoryImpl implements UserRepository {
