@@ -48,6 +48,7 @@ pipeline {
                             echo "=== Mutation Tests (PIT) ==="
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
+                        sh 'mvn jacoco:report'
                     } else {
                         bat '''
                             echo === Unit Tests ===
@@ -55,6 +56,7 @@ pipeline {
                             echo === Mutation Tests (PIT) ===
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
+                        bat 'mvn jacoco:report'
                     }
                 }
             }
