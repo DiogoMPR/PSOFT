@@ -204,14 +204,25 @@ pipeline {
                             }
                         } else if (BRANCH == 'staging') {
                             echo "🔀 Merge automático: staging → prod"
-                            sh """
-                                git config user.email "jenkins@ci"
-                                git config user.name "Jenkins CI"
-                                git fetch origin
-                                git checkout prod || git checkout -b prod origin/prod
-                                git merge --no-edit origin/staging
-                                git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} prod
-                            """
+                            if (isUnix()) {
+                                sh """
+                                    git config user.email "jenkins@ci"
+                                    git config user.name "Jenkins CI"
+                                    git fetch origin
+                                    git checkout prod || git checkout -b prod origin/prod
+                                    git merge --no-edit origin/staging
+                                    git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} prod
+                                """
+                            } else {
+                                bat """
+                                    git config user.email "jenkins@ci"
+                                    git config user.name "Jenkins CI"
+                                    git fetch origin
+                                    git checkout prod || git checkout -b prod origin/prod
+                                    git merge --no-edit origin/staging
+                                    git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} prod
+                                """
+                            }
                         } else {
                             echo "ℹ️ Branch ${BRANCH}: sem merge automático."
                         }
