@@ -251,13 +251,13 @@ pipeline {
 
                                 echo === Creating scheduled task ===
                                 schtasks /Create /TN "StartPSoftStaging" ^
-                                    /TR "cmd /c java -jar %CD%\\target\\psoft-g1-0.0.1-SNAPSHOT.jar > %CD%\\app-staging.log 2>&1" ^
+                                    /TR "java -jar C:\\Users\\pedro\\.jenkins\\workspace\\brary-system-multibranch_staging\\target\\psoft-g1-0.0.1-SNAPSHOT.jar > C:\\Users\\pedro\\.jenkins\\workspace\\brary-system-multibranch_staging\\app-staging.log 2>&1" ^
                                     /SC ONCE /ST 23:59 /F /RU "%USERNAME%"
 
                                 echo === Running scheduled task ===
                                 schtasks /Run /TN "StartPSoftStaging"
 
-                                echo ✅ App launched via Task Scheduler (detached from Jenkins)
+                                echo App launched and detached successfully
                             '''
                         }
                     } else if (BRANCH == 'prod') {
