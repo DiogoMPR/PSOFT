@@ -7,12 +7,14 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.OneToOne;
 import lombok.Getter;
+import org.springframework.context.annotation.Profile;
 
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 
 @Getter
 @MappedSuperclass
+@Profile("jpa")
 public abstract class EntityWithPhotoDataModel {
     @Nullable
     @OneToOne(cascade = CascadeType.ALL)

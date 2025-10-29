@@ -66,6 +66,7 @@ class DescriptionTest {
             String out = d.toString();
             assertTrue(out.contains("🎉") || out.contains("&#x1f389;"));
         }
+
     }
 
     @Nested

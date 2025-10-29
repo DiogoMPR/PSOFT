@@ -6,6 +6,6 @@ import org.springframework.data.repository.CrudRepository;
 import pt.psoft.g1.psoftg1.readermanagement.infrastructure.datamodels.impl.Redis.ReaderDetailsRedisDataModel;
 
 @Profile({"redis", "jpa_redis", "mongodb_redis"})
-public interface RedisReaderSpringRepo extends CrudRepository<ReaderDetailsRedisDataModel, Long> {
+public interface RedisReaderSpringRepo extends CrudRepository<ReaderDetailsRedisDataModel, String> {
     // Redis spring repo for reader snapshots
 }

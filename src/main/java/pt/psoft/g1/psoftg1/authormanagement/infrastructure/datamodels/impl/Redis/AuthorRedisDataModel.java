@@ -14,7 +14,7 @@ import pt.psoft.g1.psoftg1.shared.infrastructure.datamodels.impl.NameRedisDataMo
 public class AuthorRedisDataModel implements AuthorDataModel {
 
     @Id
-    private Long authorNumber;
+    private String authorNumber;
     private Long version;
     private NameRedisDataModel name;
     private BioRedisDataModel bio;
@@ -22,7 +22,7 @@ public class AuthorRedisDataModel implements AuthorDataModel {
 
     protected AuthorRedisDataModel() {}
 
-    public AuthorRedisDataModel(Long authorNumber, String name, String bio, String photoURI, Long version) {
+    public AuthorRedisDataModel(String authorNumber, String name, String bio, String photoURI, Long version) {
         this.authorNumber = authorNumber;
         this.name = name != null ? new NameRedisDataModel(name) : null;
         this.bio = bio != null ? new BioRedisDataModel(bio) : null;
@@ -39,7 +39,7 @@ public class AuthorRedisDataModel implements AuthorDataModel {
     }
 
     @Override
-    public Long getAuthorNumber() { return authorNumber; }
+    public String getAuthorNumber() { return authorNumber; }
     @Override
     public Long getVersion() { return version; }
     @Override

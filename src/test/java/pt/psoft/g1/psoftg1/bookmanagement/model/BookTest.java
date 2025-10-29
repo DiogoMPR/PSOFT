@@ -37,7 +37,7 @@ class BookTest {
     void setUp() {
         validGenre = new Genre("Fiction");
         Author author1 = new Author("John Doe", "Biography of John", null);
-        author1.setAuthorNumber(1L);
+        author1.setAuthorNumber("FGHJKFSDF");
         validAuthors = Arrays.asList(author1);
         validIsbn = "9782826012092";
         validTitle = "Test Book";
@@ -48,6 +48,7 @@ class BookTest {
     @Nested
     @DisplayName("Creation Invariants")
     class CreationInvariants {
+
 
         @Test
         @DisplayName("Should create book with all valid fields")
@@ -159,7 +160,7 @@ class BookTest {
         void testCreateBookWithMultipleAuthors() {
             // Arrange
             Author author2 = new Author("Jane Smith", "Biography", null);
-            author2.setAuthorNumber(2L);
+            author2.setAuthorNumber("FGHJKFSDF");
             List<Author> multipleAuthors = Arrays.asList(validAuthors.get(0), author2);
 
             // Act
@@ -186,10 +187,10 @@ class BookTest {
                                validGenre, validAuthors, null);
 
             // Act
-            book.setPk(100L);
+            book.setPk("FGHJKFSDF");
 
             // Assert
-            assertEquals(100L, book.getPk());
+            assertEquals("FGHJKFSDF", book.getPk());
         }
 
         @Test
@@ -349,7 +350,7 @@ class BookTest {
             book.setVersion(1L);
             
             Author newAuthor = new Author("New Author", "Bio", null);
-            newAuthor.setAuthorNumber(99L);
+            newAuthor.setAuthorNumber("FGHJKFSDF");
             UpdateBookRequest request = new UpdateBookRequest();
             request.setAuthorObjList(Arrays.asList(newAuthor));
 
@@ -390,7 +391,7 @@ class BookTest {
             
             Genre newGenre = new Genre("Mystery");
             Author newAuthor = new Author("Mystery Writer", "Bio", null);
-            newAuthor.setAuthorNumber(50L);
+            newAuthor.setAuthorNumber("FGHJKFSDF");
             
             UpdateBookRequest request = new UpdateBookRequest();
             request.setTitle("Mystery Novel");
@@ -460,13 +461,12 @@ class BookTest {
     @Nested
     @DisplayName("Business Rules")
     class BusinessRules {
-
         @Test
         @DisplayName("Should maintain authors immutability after creation")
         void testAuthorsListImmutability() {
             // Arrange
             Author author1 = new Author("Author 1", "Bio", null);
-            author1.setAuthorNumber(1L);
+            author1.setAuthorNumber("FGHJKFSDF");
             List<Author> authors = Arrays.asList(author1);
             
             Book book = new Book(validIsbn, validTitle, validDescription, 
@@ -598,7 +598,6 @@ class BookTest {
     @Nested
     @DisplayName("Edge Cases")
     class EdgeCases {
-
         @Test
         @DisplayName("Should handle minimum valid title length")
         void testMinimumTitleLength() {
@@ -654,11 +653,11 @@ class BookTest {
         void testManyAuthors() {
             // Arrange
             List<Author> manyAuthors = Arrays.asList(
-                createAuthor("Author 1", 1L),
-                createAuthor("Author 2", 2L),
-                createAuthor("Author 3", 3L),
-                createAuthor("Author 4", 4L),
-                createAuthor("Author 5", 5L)
+                createAuthor("Author 1", "FGHJKFSDF"),
+                createAuthor("Author 2", "FGHJKFSDT"),
+                createAuthor("Author 3", "FGHJKFSDE"),
+                createAuthor("Author 4", "FGHJKFSD2"),
+                createAuthor("Author 5", "FGHJKFSD4")
             );
 
             // Act
@@ -710,7 +709,7 @@ class BookTest {
     }
 
     // Helper method
-    private Author createAuthor(String name, Long authorNumber) {
+    private Author createAuthor(String name, String authorNumber) {
         Author author = new Author(name, "Biography", null);
         author.setAuthorNumber(authorNumber);
         return author;

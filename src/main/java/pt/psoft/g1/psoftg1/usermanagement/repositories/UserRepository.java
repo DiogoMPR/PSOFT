@@ -23,6 +23,7 @@ package pt.psoft.g1.psoftg1.usermanagement.repositories;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.JpaRepository;
 import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
 import pt.psoft.g1.psoftg1.usermanagement.model.User;
 import pt.psoft.g1.psoftg1.shared.services.Page;
@@ -37,9 +38,9 @@ public interface UserRepository {
 
 	<S extends User> S save(S entity);
 
-	Optional<User> findById(Long objectId);
+	Optional<User> findById(String objectId);
 
-	default User getById(final Long id) {
+	default User getById(final String id) {
 		final Optional<User> maybeUser = findById(id);
 		// throws 404 Not Found if the user does not exist or is not enabled
 		return maybeUser.filter(User::isEnabled).orElseThrow(() -> new NotFoundException(User.class, id));

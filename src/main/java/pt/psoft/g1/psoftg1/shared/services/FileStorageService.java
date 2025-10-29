@@ -157,33 +157,8 @@ public class FileStorageService {
         return null;
     }
 
-    private String determineFileName(final MultipartFile file) {
-//		// Normalize file name
-//		final String fileName = StringUtils.cleanPath(file.getOriginalFilename());
-//		// Check if the file's name contains invalid characters
-//		if (fileName.contains("..")) {
-//			throw new FileStorageException("Sorry! Filename contains invalid path sequence " + fileName);
-//		}
-//		return fileName;
-
-        return UUID.randomUUID().toString() + "." + getExtension(file.getOriginalFilename()).orElse("");
-    }
-
     public Optional<String> getExtension(final String filename) {
         return Optional.ofNullable(filename).filter(f -> f.contains("."))
                 .map(f -> f.substring(filename.lastIndexOf(".") + 1));
-    }
-
-    public Resource loadFileAsResource(final String fileName) {
-        try {
-            final Path filePath = fileStorageLocation.resolve(fileName).normalize();
-            final Resource resource = new UrlResource(filePath.toUri());
-            if (resource.exists()) {
-                return resource;
-            }
-            throw new NotFoundException("File not found " + fileName);
-        } catch (final MalformedURLException ex) {
-            throw new NotFoundException("File not found " + fileName, ex);
-        }
     }
 }

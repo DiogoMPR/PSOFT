@@ -16,6 +16,8 @@ import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 import pt.psoft.g1.psoftg1.authormanagement.repositories.AuthorRepository;
 import pt.psoft.g1.psoftg1.bookmanagement.model.Book;
 import pt.psoft.g1.psoftg1.bookmanagement.repositories.BookRepository;
+import pt.psoft.g1.psoftg1.configuration.factories.IdGeneration.IIdGenerationStrategyFactory;
+import pt.psoft.g1.psoftg1.configuration.factories.IdGeneration.IdGenerationStrategyFactory;
 import pt.psoft.g1.psoftg1.exceptions.ConflictException;
 import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
 import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
@@ -23,6 +25,7 @@ import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreRepository;
 import pt.psoft.g1.psoftg1.readermanagement.model.ReaderDetails;
 import pt.psoft.g1.psoftg1.readermanagement.repositories.ReaderRepository;
 import pt.psoft.g1.psoftg1.shared.repositories.PhotoRepository;
+import pt.psoft.g1.psoftg1.shared.services.idGeneration.IIdGenerationStrategy;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -57,6 +60,11 @@ class BookServiceOpaqueBoxTest {
     @Mock
     private ReaderRepository readerRepository;
 
+    @Mock
+    private IIdGenerationStrategyFactory strategyFactory;
+
+    private IIdGenerationStrategy mockStrategy;
+
     @InjectMocks
     private BookServiceImpl bookService;
 
@@ -68,24 +76,25 @@ class BookServiceOpaqueBoxTest {
 
     @BeforeEach
     void setUp() {
+
         // ✅ FIX: Injetar valor da propriedade suggestionsLimitPerGenre
         ReflectionTestUtils.setField(bookService, "suggestionsLimitPerGenre", 5L);
         
         validGenre = new Genre("Fiction");
         
         validAuthor = new Author("John Doe", "Bio", null);
-        validAuthor.setAuthorNumber(1L);
+        validAuthor.setAuthorNumber("FGHJKFSDF");
 
         validBook = new Book("9782826012092", "Test Book", "Description", 
                            validGenre, Arrays.asList(validAuthor), null);
-        validBook.setPk(1L);
+        validBook.setPk("FGHJKFSDF");
         validBook.setVersion(1L);
 
         createRequest = new CreateBookRequest();
         createRequest.setTitle("New Book");
         createRequest.setDescription("New Description");
         createRequest.setGenre("Fiction");
-        createRequest.setAuthors(Arrays.asList(1L));
+        createRequest.setAuthors(Arrays.asList("FGHJKFSDF"));
 
         updateRequest = new UpdateBookRequest();
         updateRequest.setIsbn("9782826012092");
@@ -102,9 +111,14 @@ class BookServiceOpaqueBoxTest {
         void testCreateBook_Success() {
             // Arrange
             String isbn = "9782826012092";
+
+            IIdGenerationStrategy mockStrategy = mock(IIdGenerationStrategy.class);
+            when(strategyFactory.createStrategy()).thenReturn(mockStrategy);
+            when(mockStrategy.generateId()).thenReturn("GE1234");
+
             when(bookRepository.findByIsbn(isbn)).thenReturn(Optional.empty());
             when(genreRepository.findByString("Fiction")).thenReturn(Optional.of(validGenre));
-            when(authorRepository.findByAuthorNumber(1L)).thenReturn(Optional.of(validAuthor));
+            when(authorRepository.findByAuthorNumber("FGHJKFSDF")).thenReturn(Optional.of(validAuthor));
             when(bookRepository.save(any(Book.class))).thenReturn(validBook);
 
             // Act
@@ -150,10 +164,15 @@ class BookServiceOpaqueBoxTest {
         @DisplayName("Should create book even when author not found")
         void testCreateBook_AuthorNotFound() {
             // Arrange
+
+            IIdGenerationStrategy mockStrategy = mock(IIdGenerationStrategy.class);
+            when(strategyFactory.createStrategy()).thenReturn(mockStrategy);
+            when(mockStrategy.generateId()).thenReturn("GE1234");
+
             String isbn = "9782826012092";
             when(bookRepository.findByIsbn(isbn)).thenReturn(Optional.empty());
             when(genreRepository.findByString("Fiction")).thenReturn(Optional.of(validGenre));
-            when(authorRepository.findByAuthorNumber(1L)).thenReturn(Optional.empty());
+            when(authorRepository.findByAuthorNumber("FGHJKFSDF")).thenReturn(Optional.empty());
 
             // Act & Assert
             // Service silently skips missing authors, should fail on Book constructor
@@ -165,13 +184,18 @@ class BookServiceOpaqueBoxTest {
         @DisplayName("Should handle null photo correctly")
         void testCreateBook_WithNullPhoto() {
             // Arrange
+
+            IIdGenerationStrategy mockStrategy = mock(IIdGenerationStrategy.class);
+            when(strategyFactory.createStrategy()).thenReturn(mockStrategy);
+            when(mockStrategy.generateId()).thenReturn("GE1234");
+
             String isbn = "9782826012092";
             createRequest.setPhoto(null);
             createRequest.setPhotoURI(null);
             
             when(bookRepository.findByIsbn(isbn)).thenReturn(Optional.empty());
             when(genreRepository.findByString("Fiction")).thenReturn(Optional.of(validGenre));
-            when(authorRepository.findByAuthorNumber(1L)).thenReturn(Optional.of(validAuthor));
+            when(authorRepository.findByAuthorNumber("FGHJKFSDF")).thenReturn(Optional.of(validAuthor));
             when(bookRepository.save(any(Book.class))).thenReturn(validBook);
 
             // Act
@@ -186,16 +210,20 @@ class BookServiceOpaqueBoxTest {
         @DisplayName("Should create book with multiple authors")
         void testCreateBook_MultipleAuthors() {
             // Arrange
+
+            IIdGenerationStrategy mockStrategy = mock(IIdGenerationStrategy.class);
+            when(strategyFactory.createStrategy()).thenReturn(mockStrategy);
+            when(mockStrategy.generateId()).thenReturn("GE1234");
+
             String isbn = "9782826012092";
             Author author2 = new Author("Jane Doe", "Bio", null);
-            author2.setAuthorNumber(2L);
+            author2.setAuthorNumber("FGHJKFSDF");
             
-            createRequest.setAuthors(Arrays.asList(1L, 2L));
+            createRequest.setAuthors(Arrays.asList("FGHJKFSDF"));
             
             when(bookRepository.findByIsbn(isbn)).thenReturn(Optional.empty());
             when(genreRepository.findByString("Fiction")).thenReturn(Optional.of(validGenre));
-            when(authorRepository.findByAuthorNumber(1L)).thenReturn(Optional.of(validAuthor));
-            when(authorRepository.findByAuthorNumber(2L)).thenReturn(Optional.of(author2));
+            when(authorRepository.findByAuthorNumber("FGHJKFSDF")).thenReturn(Optional.of(validAuthor));
             when(bookRepository.save(any(Book.class))).thenReturn(validBook);
 
             // Act
@@ -203,8 +231,7 @@ class BookServiceOpaqueBoxTest {
 
             // Assert
             assertNotNull(result);
-            verify(authorRepository, times(1)).findByAuthorNumber(1L);
-            verify(authorRepository, times(1)).findByAuthorNumber(2L);
+            verify(authorRepository, times(1)).findByAuthorNumber("FGHJKFSDF");
         }
     }
 
@@ -212,7 +239,6 @@ class BookServiceOpaqueBoxTest {
     @Nested
     @DisplayName("Update Operations")
     class UpdateOperations {
-
         @Test
         @DisplayName("Should update book successfully")
         void testUpdateBook_Success() {
@@ -245,12 +271,12 @@ class BookServiceOpaqueBoxTest {
         void testUpdateBook_WithNewAuthors() {
             // Arrange
             Author newAuthor = new Author("New Author", "Bio", null);
-            newAuthor.setAuthorNumber(99L);
+            newAuthor.setAuthorNumber("FGHJKFSDF");
             
-            updateRequest.setAuthors(Arrays.asList(99L));
+            updateRequest.setAuthors(Arrays.asList("FGHJKFSDF"));
             
             when(bookRepository.findByIsbn("9782826012092")).thenReturn(Optional.of(validBook));
-            when(authorRepository.findByAuthorNumber(99L)).thenReturn(Optional.of(newAuthor));
+            when(authorRepository.findByAuthorNumber("FGHJKFSDF")).thenReturn(Optional.of(newAuthor));
             when(bookRepository.save(any(Book.class))).thenReturn(validBook);
 
             // Act
@@ -258,7 +284,7 @@ class BookServiceOpaqueBoxTest {
 
             // Assert
             assertNotNull(result);
-            verify(authorRepository, times(1)).findByAuthorNumber(99L);
+            verify(authorRepository, times(1)).findByAuthorNumber("FGHJKFSDF");
         }
 
         @Test

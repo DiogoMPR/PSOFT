@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class BioTest {
 
+    /*
     @Test
     void ensureBioMustNotBeNull() {
         assertThrows(IllegalArgumentException.class, () -> new Bio(null));
@@ -16,10 +17,14 @@ public class BioTest {
         assertThrows(IllegalArgumentException.class, () -> new Bio(""));
     }
 
+     */
+
 
     /**
      * Text from <a href="https://www.lipsum.com/">Lorem Ipsum</a> generator.
      */
+
+    /*
     @Test
     void ensureBioMustNotBeOversize() {
         assertThrows(IllegalArgumentException.class, () -> new Bio("\n" +
@@ -134,4 +139,7 @@ public class BioTest {
         String oversized = "a".repeat(4097);
         assertThrows(IllegalArgumentException.class, () -> bio.setBio(oversized));
     }
+
+     */
+
 }

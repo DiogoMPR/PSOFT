@@ -1,5 +1,6 @@
 package pt.psoft.g1.psoftg1.bookmanagement.infrastructure.repositories.impl.relational;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -13,15 +14,16 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+@Profile({"jpa", "jpa_redis"})
 @Repository
-public interface SpringDataBookRepository extends CrudRepository<BookSQLDataModel, Long> {
+public interface SpringDataBookRepository extends CrudRepository<BookSQLDataModel, String> {
 
     @Query("SELECT DISTINCT b FROM BookSQLDataModel b JOIN FETCH b.genre LEFT JOIN FETCH b.authors WHERE b.isbn.isbn = :isbn")
     Optional<BookSQLDataModel> findByIsbn(@Param("isbn") String isbn);
 
     // Novo: carregar por PK com relações (para uso no Redis impl)
     @Query("SELECT DISTINCT b FROM BookSQLDataModel b JOIN FETCH b.genre LEFT JOIN FETCH b.authors WHERE b.pk = :pk")
-    Optional<BookSQLDataModel> findByPkWithRelations(@Param("pk") Long pk);
+    Optional<BookSQLDataModel> findByPkWithRelations(@Param("pk") String pk);
 
     @Query("SELECT b FROM BookSQLDataModel b WHERE b.genre.genre LIKE CONCAT('%', :genre, '%')")
     List<BookSQLDataModel> findByGenre(@Param("genre") String genre);
@@ -38,7 +40,7 @@ public interface SpringDataBookRepository extends CrudRepository<BookSQLDataMode
     @Query(value = "SELECT b.* FROM book b " +
             "JOIN BOOK_AUTHORS ba ON b.PK = ba.BOOK_PK " +
             "WHERE ba.AUTHOR_NUMBER = :authorNumber", nativeQuery = true)
-    List<BookSQLDataModel> findBooksByAuthorNumber(@Param("authorNumber") Long authorNumber);
+    List<BookSQLDataModel> findBooksByAuthorNumber(@Param("authorNumber") String authorNumber);
 
     @Query("SELECT new pt.psoft.g1.psoftg1.bookmanagement.services.BookCountDTO(b, COUNT(l.pk)) " +
            "FROM LendingSQLDataModel l JOIN l.book b " +

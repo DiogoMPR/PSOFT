@@ -18,7 +18,7 @@ import java.util.List;
 public class BookRedisDataModel {
 
     @Id
-    private Long pk;
+    private String pk;
 
     @Indexed
     private IsbnRedisDataModel isbn;
@@ -35,7 +35,7 @@ public class BookRedisDataModel {
 
     protected BookRedisDataModel() {}
 
-    public BookRedisDataModel(Long pk, IsbnRedisDataModel isbn, TitleRedisDataModel title, DescriptionRedisDataModel description,
+    public BookRedisDataModel(String pk, IsbnRedisDataModel isbn, TitleRedisDataModel title, DescriptionRedisDataModel description,
                               GenreRedisDataModel genre, List<AuthorRedisDataModel> authors, String photoURI, Long version) {
         this.pk = pk;
         this.isbn = isbn;

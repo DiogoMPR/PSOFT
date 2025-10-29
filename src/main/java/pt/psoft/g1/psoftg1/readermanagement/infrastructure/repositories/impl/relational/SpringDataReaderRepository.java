@@ -4,6 +4,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -23,8 +24,9 @@ import java.util.Optional;
 /**
  * Spring Data repository for ReaderDetailsSQLDataModel + custom Criteria fragment.
  */
+@Profile({"jpa", "jpa_redis"})
 @Repository
-public interface SpringDataReaderRepository extends CrudRepository<ReaderDetailsSQLDataModel, Long>, ReaderDetailsRepoCustom {
+public interface SpringDataReaderRepository extends CrudRepository<ReaderDetailsSQLDataModel, String>, ReaderDetailsRepoCustom {
 
     @Query("SELECT r FROM ReaderDetailsSQLDataModel r WHERE r.readerNumber.readerNumber = :readerNumber")
     Optional<ReaderDetailsSQLDataModel> findByReaderNumber(@Param("readerNumber") String readerNumber);
@@ -36,7 +38,7 @@ public interface SpringDataReaderRepository extends CrudRepository<ReaderDetails
     Optional<ReaderDetailsSQLDataModel> findByUsername(@Param("username") String username);
 
     @Query("SELECT r FROM ReaderDetailsSQLDataModel r WHERE r.reader.id = :userId")
-    Optional<ReaderDetailsSQLDataModel> findByUserId(@Param("userId") Long userId);
+    Optional<ReaderDetailsSQLDataModel> findByUserId(@Param("userId") String userId);
 
     @Query("SELECT COUNT(r) " +
             "FROM ReaderDetailsSQLDataModel r " +
@@ -80,6 +82,7 @@ interface ReaderDetailsRepoCustom {
  */
 @RequiredArgsConstructor
 @Repository
+@Profile({"jpa", "jpa_redis"})
 class ReaderDetailsRepoCustomImpl implements ReaderDetailsRepoCustom {
 
     private final EntityManager em;

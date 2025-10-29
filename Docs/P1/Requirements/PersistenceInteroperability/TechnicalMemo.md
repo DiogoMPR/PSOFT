@@ -6,32 +6,36 @@
 
 ---
 
-The system’s persistence layer was tightly coupled to a specific database technology (via JPA), preventing smooth switching to alternative persistence mechanisms.  
-This coupling violated the **Single Responsibility Principle (SRP)** and limited **maintainability**, **testability**, and **deployment flexibility**.  
-A redesign was required to enable **persistence interoperability** across **SQL+Redis** and **MongoDB+Redis** configurations.
+The system’s persistence layer was originally **tightly coupled to specific frameworks and annotations**, preventing transparent switching or coexistence between multiple persistence technologies.  
+This coupling hindered **maintainability**, **testability**, and **deployment flexibility**, as domain entities directly depended on persistence frameworks such as JPA or MongoDB.  
+A redesign was required to support **interoperable persistence** across multiple backend configurations (e.g., SQL + Redis or MongoDB + Redis) without altering domain logic.
 
 
 ## **Problem**
 
-The main challenge was to **decouple domain entities from persistence frameworks** while maintaining functionality and performance.  
-Domain entities contained persistence annotations such as `@Entity` and `@Document`, directly binding business logic to the database schema.  
-This prevented:
-- The use of multiple persistence backends in parallel.
-- Simple configuration-driven switching between databases.
-- Independent testing of the domain layer.
+The main challenge was to **decouple domain logic from persistence concerns** while ensuring the same functionality and performance across different persistence configurations.  
+Entities contained persistence-specific annotations (`@Entity`, `@Document`, etc.), which:
+
+- Created a **hard dependency** between business logic and storage structure.
+- Prevented **multi-backend coexistence** or easy environment-driven switching.
+- Limited **independent testing** of domain and service layers.
 
 ---
 
 ## **Summary of Solution**
 
-The architecture was restructured using **Attribute-Driven Design (ADD)** and **Clean Architecture** principles.  
-The persistence layer now follows a **Ports and Adapters** model, where:
-- The **domain** layer defines repository interfaces (ports).
-- **Adapters** implement these interfaces for different databases (SQL, MongoDB, Redis).
-- A **composite repository** can integrate multiple adapters (e.g., Redis cache + SQL).
-- Configuration is driven by environment variables defined in `.env` files.
+The architecture was redesigned following **Attribute-Driven Design (ADD)** and **Clean Architecture** principles.  
+It now adopts a **Ports and Adapters** approach, separating **domain**, **infrastructure**, and **configuration** responsibilities.
 
-This design enables switching persistence providers without modifying domain or service logic.
+Key aspects include:
+
+- **Domain layer** defines repository interfaces (ports).
+- **Infrastructure adapters** implement these interfaces for each persistence backend (SQL, MongoDB, Redis).
+- **Mapper components** translate between domain entities and persistence-specific data models.
+- **Environment configuration (`.env`)** determines which adapters are active at runtime.
+- A **composite repository** optionally merges adapters (e.g., Redis cache + SQL storage).
+
+This allows switching or combining persistence technologies without changing domain or service logic.
 
 ---
 
@@ -39,54 +43,54 @@ This design enables switching persistence providers without modifying domain or 
 
 | Factor                 | Description                                                                   |
 |------------------------|-------------------------------------------------------------------------------|
-| **Quality Attributes** | Modifiability, Testability, Portability, Reliability, Extensibility.          |
-| **Constraints**        | Must use `.env` configuration and support system restart for reconfiguration. |
-| **Technologies**       | MySQL MongoDB, Redis.                                                         |
-| **Architecture Style** | Clean Architecture (Hexagonal / Ports and Adapters).                          |
+| **Quality Attributes** | Modifiability, Portability, Testability, Extensibility, Reliability.          |
+| **Constraints**        | Configuration-driven setup via `.env`; changes applied after restart.         |
+| **Technologies**       | MySQL, MongoDB, Redis.                                                        |
+| **Architecture Style** | Clean Architecture (Ports & Adapters / Hexagonal).                            |
 | **Patterns Applied**   | Repository, Adapter, Composite, Mapper, Factory, Strategy.                    |
 
 ---
 
 ## **Solution**
 
-The adopted solution uses a **Clean Architecture** structure combined with the **Composite** and **Adapter** patterns to enable seamless interoperability between persistence mechanisms (SQL + Redis or MongoDB + Redis).  
-This ensures that the **domain layer** remains independent of framework dependencies, while persistence behavior can be dynamically configured through the **`.env` file**.
+The final solution applies **adapter-driven persistence abstraction** combined with a **composite repository strategy**.  
+This ensures each persistence technology (SQL, MongoDB, Redis) is isolated in its own adapter layer while the domain remains pure and framework-independent.
 
 ### **Use intermediary because:**
-An intermediary **Persistence Abstraction Layer** allows the system to decouple the domain model from persistence concerns.  
-Adapters (e.g., `RepoSQL`, `RepoMongo`, `RepoRedis`) translate between domain entities and data storage formats, supporting multiple persistence backends under a unified interface (`IRepository`).
+The **Persistence Abstraction Layer** acts as an intermediary, enabling the domain to remain agnostic to persistence frameworks.  
+Adapters and mappers handle translation between domain models and persistence schemas.
 
 ### **Abstract common service because:**
-By introducing an **interface-driven repository abstraction**, the application can manage CRUD operations independently of the underlying database.  
-This abstraction permits substituting or combining persistence providers (e.g., SQL + Redis) without impacting domain or service logic.
+All persistence operations are defined through **shared repository interfaces**, ensuring consistent CRUD behavior regardless of backend implementation.  
+Adapters can be swapped or combined without modifying business logic.
 
 ### **Defer binding because:**
-Binding to specific repository implementations is deferred until **runtime configuration**, managed via `.env` variables (`DB_PROVIDER`, `CACHE_ENABLED`).  
-This allows easy switching of persistence providers by modifying configuration files and restarting the system, in line with maintainability and deployment constraints.
-
+Repository binding occurs at **runtime**, based on `.env` configuration variables (e.g., `DB_PROVIDER`, `CACHE_ENABLED`).  
+Switching persistence backends only requires configuration changes and a restart—no code changes.
 ---
 
 ## **Motivation**
 
-This architectural refactor was motivated by the need to:
-- Support **multiple persistence technologies** without modifying business logic.
-- Achieve **testability** and **domain purity** by removing Spring annotations from domain classes.
-- Enable **environment-based configurability** through `.env` files, improving deployment flexibility.
-- Ensure **data consistency** during persistence switching.
+This architectural refactor was driven by the need to:
+- Enable **multi-database interoperability** without altering core business logic.
+- Preserve **domain purity** by removing persistence annotations.
+- Improve **testability** via interface-driven design.
+- Simplify **deployment** and **environment switching** through `.env` configuration.
+- Maintain **data consistency** across hybrid persistence setups.
 
-The new design achieves alignment with **Clean Architecture principles**—the domain remains stable while the infrastructure is replaceable.
+The approach aligns with **Clean Architecture principles**, ensuring the domain layer remains stable and independent while infrastructure components are easily replaceable.
 
 ---
 
 ## **Alternatives**
 
-| Alternative                               | Description                                                         | Advantages                               | Disadvantages                                                   | Decision                            |
-|-------------------------------------------|---------------------------------------------------------------------|------------------------------------------|-----------------------------------------------------------------|-------------------------------------|
-| **A1 – Annotated Domain Entities**        | Keep Spring annotations in domain objects (`@Entity`, `@Document`). | Simple, minimal refactoring.             | Tight coupling to persistence layer; violates clean boundaries. | ❌ Rejected                          |
-| **A2 – Pure Domain + Adapters + Mappers** | Separate domain models and persistence models with adapter mappers. | High flexibility, strong domain purity.  | Requires mapping maintenance.                                   | ✅ Selected                          |
-| **A3 – Centralized Persistence Gateway**  | Create an external microservice for persistence.                    | Centralized control, high modularity.    | Increased complexity and latency.                               | ⚠️ Consider for distributed systems |
-| **A4 – Dynamic Runtime Switching (SPI)**  | Load persistence modules dynamically without restart.               | Maximum flexibility.                     | Very complex to implement; unnecessary for current scope.       | ❌ Deferred                          |
-| **A5 – Hybrid Dual Write**                | Simultaneous writes to both SQL and MongoDB.                        | Simplifies migration; enables analytics. | Complex sync and transaction management.                        | 🟡 For future exploration           |
+| Alternative                               | Description                                                           | Advantages                                 | Disadvantages                                                    | Decision                            |
+|-------------------------------------------|-----------------------------------------------------------------------|--------------------------------------------|------------------------------------------------------------------|-------------------------------------|
+| **A1 – Annotated Domain Entities**        | Keep persistence annotations within domain objects.                   | Simpler initial setup.                     | Tight coupling; violates SRP and domain isolation.               | ❌ Rejected                          |
+| **A2 – Pure Domain + Adapters + Mappers** | Separate domain models and persistence models, connected via mappers. | Strong modularity and interoperability.    | Requires mapping maintenance.                                    | ✅ Selected                          |
+| **A3 – Persistence Gateway Service**      | Centralize persistence in an external service.                        | High modularity and isolation.             | Increased complexity, latency, and deployment overhead.          | ⚠️ Consider for distributed systems |
+| **A4 – Runtime Dynamic Switching (SPI)**  | Dynamically load adapters without restart.                            | Enables hot-swapping.                      | Complex state management and synchronization.                    | ❌ Deferred                          |
+| **A5 – Hybrid Dual Write Strategy**       | Write to multiple stores (e.g., SQL + Mongo) simultaneously.          | Aids migration and analytics.              | Difficult to maintain consistency and transaction integrity.     | 🟡 Future exploration               |
 
 ---
 
@@ -107,16 +111,12 @@ The new design achieves alignment with **Clean Architecture principles**—the d
 
 ## **Conclusion**
 
-The solution implements **persistence interoperability** by using **adapter-driven abstraction** with a **Composite Repository pattern**, ensuring domain purity and flexibility.  
-Switching between SQL + Redis or MongoDB + Redis is now controlled through the `.env` configuration, minimizing deployment effort and avoiding code-level changes.
+The implemented architecture achieves **persistence interoperability** through **abstraction, mapping, and adapter-based modularization**.  
+It supports seamless configuration-driven switching between SQL + Redis and MongoDB + Redis setups while maintaining **domain independence** and **clean separation of concerns**.
 
-This architecture:
-- Promotes **clean separation of concerns**.
-- Facilitates **maintainability and testing**.
-- Aligns with **ADD** principles for modifiability and portability.
-- Lays a strong foundation for **future runtime configurability** and **hybrid persistence expansion**.
+This design:
+- Promotes **maintainability** and **testability**.
+- Follows **ADD-driven tactics** for modifiability and portability.
+- Provides a clear foundation for future extensions (e.g., distributed persistence, runtime reconfiguration).
 
-Future iterations will focus on:
-- Enhancing **transactional consistency** across multiple stores.
-- Automating mapping generation.
-- Exploring **runtime switching** with minimal downtime.
+Future work includes enhancing **transactional coherence**, **automating mappings**, and exploring **live persistence switching** for zero-downtime environments.

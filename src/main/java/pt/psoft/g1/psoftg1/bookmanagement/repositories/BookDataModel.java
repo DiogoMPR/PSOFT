@@ -3,7 +3,7 @@ package pt.psoft.g1.psoftg1.bookmanagement.repositories;
 import java.util.List;
 
 public interface BookDataModel {
-    Long getPk();
+    String getPk();
     String getIsbn();
     String getTitle();
     String getDescription();

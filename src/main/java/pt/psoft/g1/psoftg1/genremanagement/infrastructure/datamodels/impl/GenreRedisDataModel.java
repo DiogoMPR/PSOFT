@@ -15,11 +15,11 @@ public class GenreRedisDataModel {
     @Id
     private String id; // redis key
 
-    private Long pk;
+    private String pk;
 
     private String genre;
 
-    public GenreRedisDataModel(Long pk, String genre) {
+    public GenreRedisDataModel(String pk, String genre) {
         setPk(pk);
         setGenre(genre);
         this.id = pk != null ? String.valueOf(pk) : null;

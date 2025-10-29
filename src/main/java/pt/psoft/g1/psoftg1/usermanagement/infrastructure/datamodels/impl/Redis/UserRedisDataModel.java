@@ -18,7 +18,7 @@ import java.util.Set;
 public class UserRedisDataModel {
 
     @Id
-    private Long id;
+    private String id;
 
     private String username;
     private PasswordRedisDataModel password;
@@ -29,7 +29,7 @@ public class UserRedisDataModel {
     private Long version;
     private String photoURI;
 
-    public UserRedisDataModel(Long id, String username, PasswordRedisDataModel password, NameRedisDataModel name, Set<RoleRedisDataModel> roles, boolean enabled, LocalDateTime createdAt, Long version, String photoURI) {
+    public UserRedisDataModel(String id, String username, PasswordRedisDataModel password, NameRedisDataModel name, Set<RoleRedisDataModel> roles, boolean enabled, LocalDateTime createdAt, Long version, String photoURI) {
         this.id = id;
         this.username = username;
         this.password = password;
