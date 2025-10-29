@@ -17,7 +17,7 @@ pipeline {
         ARTIFACT_GLOB = "target/${ARTIFACT_NAME}"
 
         GIT_CRED = "git-creds"
-        DEPLOY_KEY = "ssh-vm-key"
+        //DEPLOY_KEY = "ssh-vm-key"
 
         DEPLOY_HOST = "51.107.5.1"
         DEPLOY_USER = "azureuser"
@@ -257,12 +257,14 @@ pipeline {
                         }
                     } else if (BRANCH == 'prod') {
                         echo "🚀 Deploy remoto (prod)"
-                        sshagent (credentials: ["${DEPLOY_KEY}"]) {
+                        script {
+                            def keyPath = "${env.WORKSPACE}/LMSVM_key.pem"
                             if (isUnix()) {
                                 sh """
-                                    scp target/${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
-                                    scp Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
-                                    ssh ${DEPLOY_USER}@${DEPLOY_HOST} '
+                                    chmod 600 ${keyPath}
+                                    scp -i ${keyPath} target/${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
+                                    scp -i ${keyPath} Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
+                                    ssh -i ${keyPath} -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} '
                                         cd ${DEPLOY_PATH} &&
                                         docker stop lms-app || true &&
                                         docker rm lms-app || true &&
@@ -272,9 +274,9 @@ pipeline {
                                 """
                             } else {
                                 bat """
-                                    scp target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
-                                    scp Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
-                                    ssh ${DEPLOY_USER}@${DEPLOY_HOST} "cd ${DEPLOY_PATH} && docker stop lms-app || true && docker rm lms-app || true && docker build -t lms-app:latest . && docker run -d --name lms-app -p 8080:8080 lms-app:latest"
+                                    scp -i ${keyPath} target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
+                                    scp -i ${keyPath} Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
+                                    ssh -i ${keyPath} -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} "cd ${DEPLOY_PATH} && docker stop lms-app || true && docker rm lms-app || true && docker build -t lms-app:latest . && docker run -d --name lms-app -p 8080:8080 lms-app:latest"
                                 """
                             }
                         }
@@ -290,15 +292,6 @@ pipeline {
                     reportDir: 'target/pit-reports', reportFiles: 'index.html', reportName: 'Mutation (PIT)'])
                 publishHTML([allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
                     reportDir: 'newman', reportFiles: '*.xml', reportName: 'Smoke Tests (Newman)'])
-            }
-        }
-
-        stage('Test SSH Key') {
-            steps {
-                echo "🔑 Testando ligação SSH à VM..."
-                sshagent (credentials: ["${DEPLOY_KEY}"]) {
-                    sh "ssh -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} 'echo SSH_OK'"
-                }
             }
         }
     }
