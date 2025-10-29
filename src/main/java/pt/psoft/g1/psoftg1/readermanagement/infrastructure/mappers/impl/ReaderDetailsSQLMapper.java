@@ -23,7 +23,7 @@ import jakarta.persistence.TypedQuery;
 
 @Component
 @Slf4j
-@Profile("jpa")
+@Profile({"jpa", "jpa_redis"})
 public class ReaderDetailsSQLMapper {
     @PersistenceContext
     private EntityManager em;

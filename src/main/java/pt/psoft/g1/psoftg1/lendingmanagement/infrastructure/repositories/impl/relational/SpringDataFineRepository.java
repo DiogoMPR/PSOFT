@@ -9,7 +9,7 @@ import pt.psoft.g1.psoftg1.lendingmanagement.infrastructure.datamodels.impl.Fine
 
 import java.util.Optional;
 
-@Profile("jpa")
+@Profile({"jpa", "jpa_redis"})
 @Repository
 public interface SpringDataFineRepository extends CrudRepository<FineSQLDataModel, String>
 {

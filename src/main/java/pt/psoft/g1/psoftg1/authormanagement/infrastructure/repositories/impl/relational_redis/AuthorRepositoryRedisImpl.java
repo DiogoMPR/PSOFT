@@ -20,7 +20,6 @@ import pt.psoft.g1.psoftg1.authormanagement.infrastructure.mappers.impl.AuthorSQ
 import pt.psoft.g1.psoftg1.authormanagement.infrastructure.repositories.impl.relational.SpringDataAuthorRepository;
 import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 import pt.psoft.g1.psoftg1.authormanagement.repositories.AuthorRepository;
-import pt.psoft.g1.psoftg1.shared.services.idGeneration.IdGenerationService;
 
 @Slf4j
 @Profile("jpa_redis")
@@ -33,7 +32,6 @@ public class AuthorRepositoryRedisImpl implements AuthorRepository {
     private final RedisAuthorSpringRepo redisRepo;
     private final AuthorSQLMapper sqlMapper;
     private final AuthorRedisMapper redisMapper;
-    private final IdGenerationService generationService;
 
     @Override
     public Optional<Author> findByAuthorNumber(String authorNumber) {

@@ -12,7 +12,7 @@ import pt.psoft.g1.psoftg1.authormanagement.infrastructure.datamodels.impl.Relat
 import java.util.List;
 import java.util.Optional;
 
-@Profile("jpa")
+@Profile({"jpa", "jpa_redis"})
 @Repository
 public interface SpringDataAuthorRepository extends CrudRepository<AuthorSQLDataModel, String> {
 

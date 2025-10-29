@@ -16,7 +16,7 @@ import pt.psoft.g1.psoftg1.genremanagement.infrastructure.datamodels.impl.GenreS
 import java.util.List;
 import java.util.Optional;
 
-@Profile("jpa")
+@Profile({"jpa", "jpa_redis"})
 @Repository
 public interface SpringDataGenreRepository extends CrudRepository<GenreSQLDataModel, String> {
 

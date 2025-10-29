@@ -14,7 +14,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-@Profile("jpa")
+@Profile({"jpa", "jpa_redis"})
 @Repository
 public interface SpringDataBookRepository extends CrudRepository<BookSQLDataModel, String> {
 

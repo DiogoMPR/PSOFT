@@ -39,7 +39,7 @@ import pt.psoft.g1.psoftg1.usermanagement.infrastructure.datamodels.impl.Relatio
  * Based on https://github.com/Yoh0xFF/java-spring-security-example
  *
  */
-@Profile("jpa")
+@Profile({"jpa", "jpa_redis"})
 @Repository
 @CacheConfig(cacheNames = "users")
 public interface SpringDataUserRepository extends CrudRepository<UserSQLDataModel, String> {

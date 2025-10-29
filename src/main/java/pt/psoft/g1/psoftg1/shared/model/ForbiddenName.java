@@ -8,6 +8,8 @@ import lombok.Setter;
 
 
 @NoArgsConstructor
+@Getter
+@Setter
 public class ForbiddenName{
 
     private String forbiddenName;

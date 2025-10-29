@@ -24,7 +24,7 @@ import java.util.Optional;
 /**
  * Spring Data repository for ReaderDetailsSQLDataModel + custom Criteria fragment.
  */
-@Profile("jpa")
+@Profile({"jpa", "jpa_redis"})
 @Repository
 public interface SpringDataReaderRepository extends CrudRepository<ReaderDetailsSQLDataModel, String>, ReaderDetailsRepoCustom {
 
@@ -82,7 +82,7 @@ interface ReaderDetailsRepoCustom {
  */
 @RequiredArgsConstructor
 @Repository
-@Profile("jpa")
+@Profile({"jpa", "jpa_redis"})
 class ReaderDetailsRepoCustomImpl implements ReaderDetailsRepoCustom {
 
     private final EntityManager em;

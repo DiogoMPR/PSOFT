@@ -22,7 +22,7 @@ import pt.psoft.g1.psoftg1.shared.services.Page;
 import java.time.LocalDate;
 import java.util.*;
 
-@Profile("jpa")
+@Profile({"jpa", "jpa_redis"})
 @Repository
 public interface SpringDataLendingRepository extends LendingRepoCustom, CrudRepository<LendingSQLDataModel, String>
 {
