@@ -146,8 +146,8 @@ public class LendingRepositoryRedisImpl implements LendingRepository {
         sqlRepo.delete(sqlData);
 
         try {
-            Long pk = null;
-            try { pk = (Long) lending.getClass().getMethod("getPk").invoke(lending); } catch (Exception ignored) {}
+            String pk = null;
+            try { pk = (String) lending.getClass().getMethod("getPk").invoke(lending); } catch (Exception ignored) {}
             if (pk != null) {
                 redisRepo.deleteById(pk);
                 log.debug("Cache deleted for lending pk: {}", pk);

@@ -15,7 +15,7 @@ import java.util.Objects;
 
 public class Book extends EntityWithPhoto {
     @Getter
-    private Long pk;
+    private String pk;
 
     @Getter
     private Long version;
@@ -109,7 +109,7 @@ public class Book extends EntityWithPhoto {
         this.version = version;
     }
 
-    public void setPk(Long pk) {
+    public void setPk(String pk) {
         this.pk = pk;
     }
 

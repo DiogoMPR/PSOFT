@@ -70,7 +70,8 @@ public class UserSQLMapper {
             dm = UserSQLDataModel.newUser(username, password, name);
         }
 
-        // Preencher campos opcionais
+        try { dm.setId(user.getId()); } catch (Exception ignored) {}
+
         try { dm.setEnabled(user.isEnabled()); } catch (Exception ignored) {}
         try { dm.setName(name); } catch (Exception ignored) {}
         try { dm.setPassword(password); } catch (Exception ignored) {}

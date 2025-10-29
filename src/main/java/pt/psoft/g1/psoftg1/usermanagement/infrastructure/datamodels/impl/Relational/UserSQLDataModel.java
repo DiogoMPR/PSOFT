@@ -55,10 +55,9 @@ public class UserSQLDataModel implements UserDetails {
 
 	// database primary key
 	@Id
-	@GeneratedValue
 	@Getter
 	@Column(name="USER_ID")
-	private Long id;
+	private String id;
 
 	// optimistic lock concurrency control
 	@Version
@@ -198,6 +197,10 @@ public class UserSQLDataModel implements UserDetails {
 
 	public Long getVersion() {
 	    return this.version;
+	}
+
+	public void setId(String id){
+		this.id = id;
 	}
 
 	public void setVersion(Long version) {

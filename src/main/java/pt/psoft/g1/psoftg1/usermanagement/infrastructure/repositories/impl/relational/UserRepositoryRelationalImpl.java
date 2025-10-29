@@ -56,7 +56,7 @@ public class UserRepositoryRelationalImpl implements UserRepository {
     }
 
     @Override
-    public Optional<User> findById(Long objectId) {
+    public Optional<User> findById(String objectId) {
         Optional<UserSQLDataModel> entityOpt = userRepo.findById(objectId);
         return entityOpt.map(userSQLMapper::toDomain);
     }

@@ -14,7 +14,7 @@ public class PhoneNumberSQLDataModel implements PhoneNumberDataModel, Serializab
 
     // not persisted inside embeddable to avoid column name duplication
     @Transient
-    private Long pk;
+    private String pk;
 
     private String phoneNumber;
 
@@ -24,11 +24,11 @@ public class PhoneNumberSQLDataModel implements PhoneNumberDataModel, Serializab
         this.phoneNumber = phoneNumber;
     }
 
-    public Long getPk() {
+    public String getPk() {
         return pk;
     }
 
-    public void setPk(Long pk) {
+    public void setPk(String pk) {
         this.pk = pk;
     }
 

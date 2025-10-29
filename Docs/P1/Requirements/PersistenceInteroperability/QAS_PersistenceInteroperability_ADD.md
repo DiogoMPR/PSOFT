@@ -60,25 +60,24 @@ Design for **persistence interoperability** through abstraction of repository in
 ## 4. Step 3 – Choose Element(s) of the System to Decompose
 
 ### 4.1 Selected Element
-The **Persistence Abstraction Layer**, responsible for mediating between the **domain entities** and the underlying **database technologies (SQL or MongoDB)**.
+The **Persistence Abstraction Layer**, responsible for mediating between **domain entities** and the underlying **persistence technologies** (e.g., SQL, MongoDB, Redis).
 
 ### 4.2 Rationale
-Originally, domain classes contained **Spring Boot persistence annotations** (`@Entity`, `@Document`, etc.), tightly coupling them to specific storage technologies and violating the SRP principle.
-This design limited interoperability between relational and non-relational databases.
+Initially, several domain classes contained persistence-related annotations and framework dependencies (JPA annotations), creating strong coupling between domain logic and database implementations.
 
-To achieve persistence interoperability, annotations were **removed from domain entities**.  
-Instead, **dedicated data models** and **repository adapters** were introduced for each persistence type, keeping the **domain model pure** and **free of framework dependencies**.
+To ensure persistence interoperability:
+- All persistence annotations were **removed from domain entities**, keeping them pure POJOs.
+- Dedicated **data models** were introduced under the infrastructure layer for each supported database.
+- **Mapper classes** were implemented to translate between **domain models** and **persistence models**.
+- **Repository adapters** were added to encapsulate persistence-specific logic and implement common repository interfaces.
 
-This separation allows:
-- Using the same domain model across different persistence systems.
-- Defining independent **data models** (`DataModelSQL`, `DataModelMongo`).
-- Allowing **repositories** (`RepoSQL`, `RepoMongo`) to convert between data and domain models.
-- Simplifying future database migrations or multi-database coexistence.
+This separation allows each persistence technology to evolve independently while preserving a unified domain layer.
 
 ### 4.3 Expected Outcome
-- **No persistence annotations** in domain entities.
-- **Repositories** mediate between domain objects and persistence models.
-- The **domain layer** is fully independent of any database technology.
+- **Domain entities remain persistence-agnostic.**
+- **Data models** represent persistence-specific structures (SQL, MongoDB, etc.).
+- **Mappers** handle conversion between domain and persistence models.
+- **Repositories** can be switched transparently without altering domain or service layers.
 
 ---
 
@@ -88,16 +87,15 @@ This step translates the drivers into concrete design concepts (patterns, tactic
 
 ### 5.1 Applied Tactics
 
-| Quality Attribute   | Tactic / Pattern                           | Description                                                                                      | Implementation example                                                       |
-|---------------------|--------------------------------------------|--------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| **Modifiability**   | Separation of Concerns                     | Keep domain objects independent of persistence concerns so domain can evolve without DB changes. | Remove `@Entity`/`@Document` etc. from domain entities.                      |
-| **Modifiability**   | Adapter / Repository Pattern               | Provide repository adapters that translate between domain and persistence models.                | `IRepoBook` → `RepoBookSQL` / `RepoBookMongo`.                               |
-| **Extensibility**   | Strategy / Factory to select impl          | Defer binding of repository implementation to startup based on `.env`.                           | `RepositoryFactory` or DI profile reads `DB_PROVIDER` env var.               |
-| **Testability**     | Dependency Injection / Mocking             | Allow swapping real repos with mocks/fakes in tests.                                             | Use Spring `@Profile` / `@MockBean` or constructor injection.                |
-| **Portability**     | Abstract Common Service (Ports & Adapters) | Domain depends on port (interface); adapters implement the port for each DB.                     | `IRepoBook` as port; concrete adapters per DB.                               |
-| **Reliability**     | Health checks & Failover                   | Validate repository readiness at startup and provide graceful fallback strategies.               | Startup health check; Circuit-breaker or fallback-to-cache.                  |
-| **Performance**     | Cache as adapter (read-through)            | Use Redis adapter in front of primary store for hot reads.                                       | `RedisCacheAdapter` combined with `SQLRepository` in a composite repository. |
-| **Maintainability** | Mapper layer                               | Isolate mapping logic between domain and persistence models; centralize it.                      | `Mapper` handles conversion between the domain and `DataModel*`.             |
+### 5.1 Applied Tactics
+
+| Quality Attribute   | Tactic / Pattern                   | Description                                                                                          | Implementation example                                                                      |
+|---------------------|------------------------------------|------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
+| **Modifiability**   | Separation of Concerns             | Keep domain models independent of persistence frameworks.                                            | Remove all JPA / Mongo annotations from domain classes.                                     |
+| **Extensibility**   | Mapper Pattern                     | Provide bidirectional conversion between domain entities and persistence-specific data models.       | `EntityMapper` converts `DomainEntity ↔ DataModelSQL/Mongo`.                                |
+| **Portability**     | Repository Adapter Pattern         | Define shared repository interfaces and create specific adapters for each persistence backend.       | `IEntityRepository` implemented by `EntityRepositorySQL` / `EntityRepositoryMongo`.         |
+| **Maintainability** | Mapper Isolation                   | Centralize domain-to-data model mapping logic for clarity and testing.                               | `EntityMapper` used by repositories to handle conversion logic.                             |
+| **Testability**     | Dependency Injection               | Inject the correct repository adapter at runtime based on configuration.                             | Spring profiles or `.env` define active persistence type.                                   |
 
 ### 5.2 Reference Architectures and Patterns
 
@@ -145,33 +143,31 @@ We selected **A2 — Pure Domain + Data Models + Adapters** because it best sati
 
 ### 6.1 Main Components
 
-| Component          | Responsibility                                                     | Interface / Methods                            |
-|--------------------|--------------------------------------------------------------------|------------------------------------------------|
-| **Domain**         | Pure domain entity (no persistence annotations).                   | `getTitle()`, `getAuthor()`, `getIsbn()`       |
-| **DataModelSQL**   | Persistence model mapped with JPA annotations for relational DB.   | `@Entity`, `@Table(name="book")`               |
-| **DataModelMongo** | Persistence model mapped with Mongo annotations.                   | `@Document(collection="books")`                |
-| **IRepoBook**      | Repository interface shared by both implementations.               | `findById()`, `save()`, `delete()`             |
-| **RepoSQL**        | Repository implementation using Spring Data JPA.                   | Implements `IRepoBook`                         |
-| **RepoMongo**      | Repository implementation using Spring Data MongoDB.               | Implements `IRepoBook`                         |
-| **Service**        | Application service using repository abstraction.                  | `createBook()`, `findBook()`, `updateBook()`   |
+| Component                | Responsibility                                                       | Interface / Methods                            |
+|--------------------------|----------------------------------------------------------------------|------------------------------------------------|
+| **Domain Entity**        | Core business logic, free of persistence dependencies.               | Domain methods only (no annotations).          |
+| **DataModelSQL**         | SQL persistence representation with JPA annotations.                 | `@Entity`, `@Table`, field mappings.           |
+| **DataModelMongo**       | MongoDB persistence representation with Mongo annotations.           | `@Document`, `@Field`, field mappings.         |
+| **Mapper**               | Converts between domain entities and persistence data models.        | `toDataModel()`, `toDomainEntity()`.           |
+| **Repository Interface** | Abstraction defining persistence operations.                         | `findById()`, `save()`, `delete()`, etc.       |
+| **Repository Adapter**   | Concrete repository for a specific persistence technology.           | Implements `Repository Interface`.             |
 
 ### 6.2 Data Mapping and Adaptation
 
-- A **mapper utility** (e.g., `BookMapper`) is introduced to convert between **domain** and **data model** objects:
-    - `Book → BookDataModelSQL`
-    - `BookDataModelSQL → Book`
-    - `Book → BookDataModelMongo`
-    - `BookDataModelMongo → Book`
+All domain–persistence conversions are delegated to **mapper classes**, ensuring consistency and testability.
 
-- This enables the same service logic to operate independently of database format or technology.
+- Domain ↔ SQL: `EntityMapperSQL`
+- Domain ↔ MongoDB: `EntityMapperMongo`
+- Domain ↔ Redis: `EntityMapperRedis` (optional for caching)
+
+Repositories depend exclusively on mappers for persistence translation, maintaining strict separation between domain logic and infrastructure details.
 
 ### 6.3 Class Diagram
 
 The following diagram models the **Persistence Interoperability architecture** using the **Composite pattern** within the **Clean Architecture** structure.  
 It supports multiple persistence models (e.g., SQL + Redis, MongoDB + Redis) configured via `.env` files.
 
-[ClassDiagram.puml](ClassDiagram.puml)
-
+![ClassDiagram.png](ClassDiagram.png)
 ## 7. Step 6 – Evaluate and Refine the Architecture
 
 ### 7.1 Trade-Off Analysis
@@ -186,10 +182,11 @@ It supports multiple persistence models (e.g., SQL + Redis, MongoDB + Redis) con
 
 ### 7.2 Outcome
 
-- Persistence interoperability achieved through **adapter-based architecture**.
-- Spring Boot annotations limited to **infrastructure models**.
-- **.env file** controls which repository adapter (SQL or MongoDB) loads on startup.
-- The domain layer remains stable and testable, even when persistence technology changes.
+- Persistence interoperability achieved through **adapter and mapper architecture**.
+- Domain layer remains **framework-independent** and **free of persistence annotations**.
+- **Mapper layer** provides a consistent, testable translation between domain and persistence models.
+- **Repository adapters** encapsulate database-specific details under shared interfaces.
+- Active persistence backend (SQL, MongoDB, Redis) is determined by **configuration variables** at startup.
 
 ## 8. Step 7 – Iteration Closure and Refinement
 

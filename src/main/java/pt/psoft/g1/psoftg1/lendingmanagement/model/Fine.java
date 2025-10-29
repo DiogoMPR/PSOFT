@@ -12,7 +12,7 @@ import java.util.Objects;
  * @author  rmfranca*/
 @Getter
 public class Fine {
-    private Long pk;
+    private String pk;
 
     @PositiveOrZero
     private int fineValuePerDayInCents;

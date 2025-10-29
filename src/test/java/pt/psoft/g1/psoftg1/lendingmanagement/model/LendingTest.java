@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @PropertySource({"classpath:config/library.properties"})
 class LendingTest {
+
     private static final ArrayList<Author> authors = new ArrayList<>();
     private static Book book;
     private static ReaderDetails readerDetails;
@@ -130,5 +131,4 @@ class LendingTest {
         Lending lending = new Lending(book, readerDetails, 1, lendingDurationInDays, fineValuePerDayInCents);
         assertNull(lending.getReturnedDate());
     }
-
 }

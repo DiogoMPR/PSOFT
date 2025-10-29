@@ -10,13 +10,14 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
+@Table(name = "forbidden_names")
 @NoArgsConstructor
 @Profile("jpa")
 @Primary
 public class ForbiddenNameDataModel {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long pk;
 
     @Getter

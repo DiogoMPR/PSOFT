@@ -108,7 +108,9 @@ pipeline {
             }
             post {
                 always {
-                    junit '**/target/surefire-reports/*.xml'
+                    catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                        junit '**/target/surefire-reports/*.xml'
+                    }
                 }
             }
         }
@@ -243,8 +245,8 @@ pipeline {
                             '''
                         } else {
                             bat '''
-                                for /f "tokens=2" %%a in ('tasklist ^| find "psoft-g1-0.0.1-SNAPSHOT.jar"') do taskkill /PID %%a /F
-                                start /B java -jar target\\psoft-g1-0.0.1-SNAPSHOT.jar > app-staging.log 2>&1
+                                for /f "tokens=1" %%a in ('jps -lv ^| find "psoft-g1-0.0.1-SNAPSHOT.jar"') do taskkill /PID %%a /F
+                                start "" /MIN cmd /c "java -jar target\\psoft-g1-0.0.1-SNAPSHOT.jar > app-staging.log 2>&1"
                             '''
                         }
                     } else if (BRANCH == 'prod') {

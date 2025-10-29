@@ -84,7 +84,7 @@ public class BookSQLMapper {
             }
         }
 
-        return new BookSQLDataModel(
+        BookSQLDataModel dataModel = new BookSQLDataModel(
                 book.getIsbn(),
                 book.getTitle() != null ? book.getTitle().toString() : null,
                 book.getDescription(),
@@ -92,6 +92,12 @@ public class BookSQLMapper {
                 authorDataModels,
                 photoUri
         );
+
+        if (book.getPk() != null) {
+            dataModel.setPk(book.getPk());
+        }
+
+        return dataModel;
     }
 
     public Book toDomain(BookSQLDataModel dataModel) {

@@ -18,7 +18,7 @@ public class GenreSQLMapper {
 
     public GenreSQLDataModel toDataModel(Genre model) {
         if (model == null) return null;
-        Long pk = model.getPk();
+        String pk = model.getPk();
         if (pk != null) {
             return new GenreSQLDataModel(pk, model.getGenre());
         } else {

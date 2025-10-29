@@ -15,10 +15,10 @@ import java.util.List;
         @UniqueConstraint(name = "uc_book_isbn", columnNames = {"ISBN"})
 })
 public class BookSQLDataModel extends EntityWithPhoto {
+
     @Id
-    @GeneratedValue(strategy= GenerationType.AUTO)
     @Getter
-    Long pk;
+    String pk;
 
     @Version
     @Getter
@@ -39,11 +39,19 @@ public class BookSQLDataModel extends EntityWithPhoto {
 
     @Getter
     @ManyToMany
+    @JoinTable(
+            name = "book_authors",
+            joinColumns = @JoinColumn(name = "book_pk", referencedColumnName = "pk"),
+            inverseJoinColumns = @JoinColumn(name = "author_number", referencedColumnName = "AUTHOR_NUMBER")
+    )
     private List<AuthorSQLDataModel> authors = new ArrayList<>();
 
     @Embedded
     DescriptionSQLDataModel description;
 
+    public void setPk(String pk){
+        this.pk = pk;
+    }
     private void setTitle(String title) {this.title = new TitleSQLDataModel(title);}
 
     private void setIsbn(String isbn) {

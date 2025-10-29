@@ -34,7 +34,7 @@ public class AuthorRepositoryRedisImpl implements AuthorRepository {
     private final AuthorRedisMapper redisMapper;
 
     @Override
-    public Optional<Author> findByAuthorNumber(Long authorNumber) {
+    public Optional<Author> findByAuthorNumber(String authorNumber) {
         log.debug("Finding author by number: {}", authorNumber);
         
         // 1. Tenta cache Redis primeiro
@@ -145,7 +145,7 @@ public class AuthorRepositoryRedisImpl implements AuthorRepository {
     }
 
     @Override
-    public List<Author> findCoAuthorsByAuthorNumber(Long authorNumber) {
+    public List<Author> findCoAuthorsByAuthorNumber(String authorNumber) {
         // Queries relacionais sempre vão ao SQL
         List<Author> authors = new ArrayList<>();
         for (AuthorSQLDataModel sqlData : sqlRepo.findCoAuthorsByAuthorNumber(authorNumber)) {

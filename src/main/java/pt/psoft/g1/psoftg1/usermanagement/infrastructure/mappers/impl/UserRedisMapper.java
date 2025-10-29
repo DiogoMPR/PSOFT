@@ -40,7 +40,7 @@ public class UserRedisMapper {
         if (n != null) name = new NameRedisDataModel(n);
 
         return new UserRedisDataModel(
-                extractLong(user, "id", "pk", "userId"),
+                extractString(user, "id", "pk", "userId"),
                 extractString(user, "username"),
                 password,
                 name,

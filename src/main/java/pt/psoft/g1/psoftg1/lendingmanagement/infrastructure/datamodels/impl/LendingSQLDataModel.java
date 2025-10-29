@@ -38,10 +38,9 @@ public class LendingSQLDataModel {
      * @author pgsousa
      */
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long pk;
+    private String pk;
 
-    public Long getPk() {
+    public String getPk() {
         return pk;
     }
 
@@ -126,7 +125,7 @@ public class LendingSQLDataModel {
      * Constructs a new {@code Lending} object to be persisted in the database.
      * <p>
      * Sets {@code startDate} as the current date, and {@code limitDate} as the current date plus the
-     * business specified number of days a reader can take to return the book ({@link Lending#MAX_DAYS_PER_LENDING}).
+     * business specified number of days a reader can take to return the book Lending.
      *
      * @param       book {@code Book} object, which should be retrieved from the database.
      * @param       readerDetails {@code Reader} object, which should be retrieved from the database.

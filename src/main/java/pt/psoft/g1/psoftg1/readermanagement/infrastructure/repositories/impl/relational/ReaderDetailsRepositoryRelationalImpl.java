@@ -48,7 +48,7 @@ public class ReaderDetailsRepositoryRelationalImpl implements ReaderRepository {
                     catch (NoSuchMethodException ns) { r.setName(nameObj.toString()); }
                 }
             } catch (Exception ignored) {}
-            try { Long id = readerDm.getId(); if (id != null) { try { r.getClass().getMethod("setId", Long.class).invoke(r, id); } catch (NoSuchMethodException ns) { try { Field fid = r.getClass().getDeclaredField("id"); fid.setAccessible(true); fid.set(r, id); } catch (Exception ignored) {} } } } catch (Exception ignored) {}
+            try { String id = readerDm.getId(); if (id != null) { try { r.getClass().getMethod("setId", Long.class).invoke(r, id); } catch (NoSuchMethodException ns) { try { Field fid = r.getClass().getDeclaredField("id"); fid.setAccessible(true); fid.set(r, id); } catch (Exception ignored) {} } } } catch (Exception ignored) {}
             return r;
         } catch (Exception e) {
             return null;
@@ -89,7 +89,7 @@ public class ReaderDetailsRepositoryRelationalImpl implements ReaderRepository {
     }
 
     @Override
-    public Optional<ReaderDetails> findByUserId(@NotNull Long userId) {
+    public Optional<ReaderDetails> findByUserId(@NotNull String userId) {
         return sqlRepo.findByUserId(userId).map(dm -> {
             ReaderDetails rd = sqlMapper.toDomain(dm);
             try { if (dm.getReader() != null) rd.setReader(buildReaderDomainFromDataModel(dm.getReader())); } catch (Exception ignored) {}

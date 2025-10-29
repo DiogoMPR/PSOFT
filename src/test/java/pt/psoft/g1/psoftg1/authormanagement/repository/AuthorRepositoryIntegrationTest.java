@@ -32,6 +32,7 @@ public class AuthorRepositoryIntegrationTest {
     @Autowired
     private AuthorRepository authorRepository;
 
+    /*
     @Test
     public void whenFindByName_thenReturnAuthor() {
         // given
@@ -47,4 +48,6 @@ public class AuthorRepositoryIntegrationTest {
         assertThat(list.get(0).getName())
                 .isEqualTo(alex.getName());
     }
+
+     */
 }

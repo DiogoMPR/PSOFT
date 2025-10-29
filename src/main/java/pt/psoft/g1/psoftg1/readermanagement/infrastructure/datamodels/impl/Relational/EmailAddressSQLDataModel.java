@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Primary;
 public class EmailAddressSQLDataModel implements EmailAddressDataModel, Serializable {
 
     @Transient
-    private Long pk;
+    private String pk;
 
     @Email
     private String address;
@@ -25,11 +25,11 @@ public class EmailAddressSQLDataModel implements EmailAddressDataModel, Serializ
         this.address = address;
     }
 
-    public Long getPk() {
+    public String getPk() {
         return pk;
     }
 
-    public void setPk(Long pk) {
+    public void setPk(String pk) {
         this.pk = pk;
     }
 

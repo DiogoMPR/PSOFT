@@ -1,5 +1,6 @@
 package pt.psoft.g1.psoftg1.authormanagement.infrastructure.repositories.impl.relational;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -11,11 +12,12 @@ import pt.psoft.g1.psoftg1.authormanagement.infrastructure.datamodels.impl.Relat
 import java.util.List;
 import java.util.Optional;
 
+@Profile({"jpa", "jpa_redis"})
 @Repository
-public interface SpringDataAuthorRepository extends CrudRepository<AuthorSQLDataModel, Long> {
+public interface SpringDataAuthorRepository extends CrudRepository<AuthorSQLDataModel, String> {
 
     @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.authorNumber = :authorNumber")
-    Optional<AuthorSQLDataModel> findByAuthorNumber(Long authorNumber);
+    Optional<AuthorSQLDataModel> findByAuthorNumber(String authorNumber);
 
     // Native SQL para contagem de empréstimos por autor
     @Query(value =
@@ -35,7 +37,7 @@ public interface SpringDataAuthorRepository extends CrudRepository<AuthorSQLData
         "WHERE ba.BOOK_PK IN (SELECT BOOK_PK FROM BOOK_AUTHORS WHERE AUTHOR_NUMBER = :authorNumber) " +
         "AND a.AUTHOR_NUMBER <> :authorNumber",
         nativeQuery = true)
-    List<AuthorSQLDataModel> findCoAuthorsByAuthorNumber(Long authorNumber);
+    List<AuthorSQLDataModel> findCoAuthorsByAuthorNumber(String authorNumber);
 
     // JPQL: busca por nome usando embedded field
     @Query("SELECT a FROM AuthorSQLDataModel a WHERE a.name.name = :name")

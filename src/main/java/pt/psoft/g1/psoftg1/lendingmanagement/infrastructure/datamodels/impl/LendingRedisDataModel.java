@@ -17,7 +17,7 @@ import java.time.LocalDate;
 public class LendingRedisDataModel {
 
     @Id
-    private Long pk;
+    private String pk;
 
     private long version;
     private LendingNumberRedisDataModel lendingNumber;
@@ -29,7 +29,7 @@ public class LendingRedisDataModel {
     private BookRedisDataModel book;
     private ReaderDetailsRedisDataModel reader;
 
-    public LendingRedisDataModel(Long pk, LendingNumberRedisDataModel lendingNumber, LocalDate startDate, LocalDate limitDate,
+    public LendingRedisDataModel(String pk, LendingNumberRedisDataModel lendingNumber, LocalDate startDate, LocalDate limitDate,
                                  LocalDate returnedDate, int fineValuePerDayInCents, String commentary,
                                  BookRedisDataModel book, ReaderDetailsRedisDataModel reader, long version) {
         this.pk = pk;

@@ -1,6 +1,7 @@
 package pt.psoft.g1.psoftg1.lendingmanagement.infrastructure.repositories.impl.relational;
 
 import jakarta.persistence.TypedQuery;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -21,8 +22,9 @@ import pt.psoft.g1.psoftg1.shared.services.Page;
 import java.time.LocalDate;
 import java.util.*;
 
+@Profile({"jpa", "jpa_redis"})
 @Repository
-public interface SpringDataLendingRepository extends LendingRepoCustom, CrudRepository<LendingSQLDataModel, Long>
+public interface SpringDataLendingRepository extends LendingRepoCustom, CrudRepository<LendingSQLDataModel, String>
 {
 
     @Query("SELECT l FROM LendingSQLDataModel l WHERE l.lendingNumber.lendingNumber = :lendingNumber")

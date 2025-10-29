@@ -1,7 +1,5 @@
 package pt.psoft.g1.psoftg1.readermanagement.model;
 
-import jakarta.annotation.Nullable;
-import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 import pt.psoft.g1.psoftg1.exceptions.ConflictException;
@@ -16,7 +14,7 @@ import java.util.List;
 public class ReaderDetails extends EntityWithPhoto {
     @Getter
     @Setter
-    private Long pk;
+    private String pk;
 
     @Getter
     @Setter

@@ -7,7 +7,7 @@ public class Genre {
     public static final int GENRE_MAX_LENGTH = 100;
 
     @Getter
-    private Long pk;
+    private String pk;
 
     @Size(min = 1, max = GENRE_MAX_LENGTH, message = "Genre name must be between 1 and 100 characters")
     @Getter
@@ -19,7 +19,7 @@ public class Genre {
         setGenre(genre);
     }
 
-    public void setPk(Long pk) {
+    public void setPk(String pk) {
         this.pk = pk;
     }
 

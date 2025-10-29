@@ -130,7 +130,7 @@ public class BookRepositoryRedisImpl implements BookRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Book> findBooksByAuthorNumber(Long authorNumber) {
+    public List<Book> findBooksByAuthorNumber(String authorNumber) {
         log.debug("Finding books by author number: {}", authorNumber);
         List<Book> books = new ArrayList<>();
         for (BookSQLDataModel sqlData : sqlRepo.findBooksByAuthorNumber(authorNumber)) {

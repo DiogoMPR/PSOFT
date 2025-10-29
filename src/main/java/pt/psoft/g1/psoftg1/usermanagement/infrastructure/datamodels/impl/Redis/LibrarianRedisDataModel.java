@@ -11,7 +11,7 @@ public class LibrarianRedisDataModel extends UserRedisDataModel {
         super();
     }
 
-    public LibrarianRedisDataModel(Long id, String username, PasswordRedisDataModel password, NameRedisDataModel name, Set<RoleRedisDataModel> roles, boolean enabled, LocalDateTime createdAt, Long version, String photoURI) {
+    public LibrarianRedisDataModel(String id, String username, PasswordRedisDataModel password, NameRedisDataModel name, Set<RoleRedisDataModel> roles, boolean enabled, LocalDateTime createdAt, Long version, String photoURI) {
         super(id, username, password, name, roles, enabled, createdAt, version, photoURI);
     }
 }

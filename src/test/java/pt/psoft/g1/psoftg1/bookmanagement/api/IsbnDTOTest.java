@@ -18,6 +18,7 @@ class IsbnDTOTest {
     // OPAQUE-BOX TESTS : Focus on the external behavior of the class, without knowing how it is implemented.
     @Nested
     class OpaqueBoxTests {
+
         /**
          * Ensures that the getter and setter correctly store and retrieve the ISBN value.
          */

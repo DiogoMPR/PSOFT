@@ -30,9 +30,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pt.psoft.g1.psoftg1.configuration.factories.IdGeneration.IIdGenerationStrategyFactory;
 import pt.psoft.g1.psoftg1.exceptions.ConflictException;
 import pt.psoft.g1.psoftg1.shared.repositories.ForbiddenNameRepository;
 import pt.psoft.g1.psoftg1.shared.services.Page;
+import pt.psoft.g1.psoftg1.shared.services.idGeneration.IIdGenerationStrategy;
 import pt.psoft.g1.psoftg1.usermanagement.model.Librarian;
 import pt.psoft.g1.psoftg1.usermanagement.model.Reader;
 import pt.psoft.g1.psoftg1.usermanagement.model.Role;
@@ -56,6 +58,9 @@ public class UserService implements UserDetailsService {
 	private final ForbiddenNameRepository forbiddenNameRepository;
 
 	private final PasswordEncoder passwordEncoder;
+
+	private final IIdGenerationStrategyFactory idGenerationStrategyFactory;
+
 
 	public List<User> findByName(String name){
 		return this.userRepo.findByNameName(name);
@@ -90,15 +95,23 @@ public class UserService implements UserDetailsService {
 			}
 		}
 
-		//final User user = userEditMapper.create(request);
 		user.setPassword(passwordEncoder.encode(request.getPassword()));
-		//user.addAuthority(new Role(request.getRole()));
+
+		// Create the strategy via factory (decision based on application.yml)
+		IIdGenerationStrategy strategy = idGenerationStrategyFactory.createStrategy();
+
+		// use the strategy directly to generate the id (simple and independent)
+		String generatedId = strategy.generateId();
+
+		// Define the User id and the initial version
+		user.setId(generatedId);
+		user.setVersion(1L);
 
 		return userRepo.save(user);
 	}
 
 	@Transactional
-	public User update(final Long id, final EditUserRequest request) {
+	public User update(final String id, final EditUserRequest request) {
 		final User user = userRepo.getById(id);
 		userEditMapper.update(request, user);
 
@@ -106,7 +119,7 @@ public class UserService implements UserDetailsService {
 	}
 
 	@Transactional
-	public User delete(final Long id) {
+	public User delete(final String id) {
 		final User user = userRepo.getById(id);
 
 		// user.setUsername(user.getUsername().replace("@", String.format("_%s@",
@@ -125,7 +138,7 @@ public class UserService implements UserDetailsService {
 		return userRepo.findByUsername(username).isPresent();
 	}
 
-	public User getUser(final Long id) {
+	public User getUser(final String id) {
 		return userRepo.getById(id);
 	}
 

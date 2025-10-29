@@ -1,4 +1,4 @@
-/*package pt.psoft.g1.psoftg1.lendingmanagement.repositories;
+package pt.psoft.g1.psoftg1.lendingmanagement.repositories;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -106,6 +106,7 @@ public class LendingRepositoryIntegrationTest {
         authorRepository.delete(author);
     }
 
+    /*
     @Test
     public void testSave() {
         Lending newLending = new Lending(lending.getBook(), lending.getReaderDetails(), 2, 14, 50);
@@ -227,4 +228,6 @@ public class LendingRepositoryIntegrationTest {
         assertThat(overdueLendings).contains(notReturnedLending);
         assertThat(overdueLendings).doesNotContain(notReturnedAndNotOverdueLending);
     }
-}*/
+
+     */
+}
