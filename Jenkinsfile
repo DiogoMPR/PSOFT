@@ -236,40 +236,64 @@ pipeline {
                         echo "🚀 Deploy LOCALHOST (staging)"
                         if (isUnix()) {
                             sh '''
-                                pkill -f "${ARTIFACT_NAME}" || true
-                                nohup java -jar target/${ARTIFACT_NAME} > app-staging.log 2>&1 &
+                                docker stop lms-app || true
+                                docker rm lms-app || true
+                                docker build -t lms-app:latest .
+                                docker run -d --name lms-app -p 8080:8080 lms-app:latest
                             '''
                         } else {
                             bat '''
-                                echo === Killing previous instance (if exists) ===
-                                for /f "tokens=1" %%a in ('jps -lv ^| find "psoft-g1-0.0.1-SNAPSHOT.jar"') do taskkill /PID %%a /F
-                                
-                                echo === Starting new instance ===
-                                start "" /MIN cmd /c "java -jar target\\psoft-g1-0.0.1-SNAPSHOT.jar > app-staging.log 2>&1"                               
+                                docker stop lms-app || exit 0
+                                docker rm lms-app || exit 0
+                                docker build -t lms-app:latest .
+                                docker run -d --name lms-app -p 8080:8080 lms-app:latest
                             '''
                         }
                     } else if (BRANCH == 'prod') {
                         echo "🚀 Deploy remoto (prod)"
                         sshagent (credentials: ["${DEPLOY_KEY}"]) {
-                            echo "Entrou no bloco sshagent"
                             if (isUnix()) {
-                                sh "which ssh || echo 'ssh não encontrado'; which scp || echo 'scp não encontrado'"
-                                sh "ssh -V || echo 'ssh -V falhou'; scp -V || echo 'scp -V falhou'"
                                 sh """
-                                    scp -o StrictHostKeyChecking=no target/${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/app.jar
-                                    ssh ${DEPLOY_USER}@${DEPLOY_HOST} 'pkill -f app.jar || true; nohup java -jar ${DEPLOY_PATH}/app.jar > ${DEPLOY_PATH}/app.log 2>&1 &'
+                                    scp target/${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/app.jar
+                                    scp Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
+                                    ssh ${DEPLOY_USER}@${DEPLOY_HOST} '
+                                        cd ${DEPLOY_PATH} &&
+                                        docker stop lms-app || true &&
+                                        docker rm lms-app || true &&
+                                        docker build -t lms-app:latest . &&
+                                        docker run -d --name lms-app -p 8080:8080 lms-app:latest
+                                    '
                                 """
                             } else {
-                                bat "where ssh || echo ssh não encontrado & where scp || echo scp não encontrado"
-                                bat "ssh -V || echo ssh -V falhou & scp -V || echo scp -V falhou"
                                 bat """
-                                    scp target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}\\app.jar
-                                    ssh ${DEPLOY_USER}@${DEPLOY_HOST} "pkill -f app.jar || true & start /b java -jar ${DEPLOY_PATH}\\app.jar > ${DEPLOY_PATH}\\app.log 2>&1"
+                                    scp target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/app.jar
+                                    scp Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
+                                    ssh ${DEPLOY_USER}@${DEPLOY_HOST} "cd ${DEPLOY_PATH} && docker stop lms-app || true && docker rm lms-app || true && docker build -t lms-app:latest . && docker run -d --name lms-app -p 8080:8080 lms-app:latest"
                                 """
                             }
                         }
+                    } 
+                }
+            }
+        }
+
+        stage('Docker Deploy') {
+            steps {
+                script {
+                    if (isUnix()) {
+                        sh '''
+                            docker stop lms-app || true
+                            docker rm lms-app || true
+                            docker build -t lms-app:latest .
+                            docker run -d --name lms-app -p 8080:8080 lms-app:latest
+                        '''
                     } else {
-                        echo "ℹ️ Branch ${BRANCH}: sem deploy definido."
+                        bat '''
+                            docker stop lms-app || exit 0
+                            docker rm lms-app || exit 0
+                            docker build -t lms-app:latest .
+                            docker run -d --name lms-app -p 8080:8080 lms-app:latest
+                        '''
                     }
                 }
             }
