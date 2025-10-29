@@ -21,7 +21,7 @@ pipeline {
 
         DEPLOY_HOST = "51.107.5.1"
         DEPLOY_USER = "azureuser"
-        DEPLOY_PATH = "/home/azureuser/1220812_1221033_2425"
+        DEPLOY_PATH = "/home/azureuser/LMS"
 
         REPO_HTTPS = "https://github.com/DiogoMPR/1220812_1221033_2526.git"
     }
