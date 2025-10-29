@@ -252,12 +252,21 @@ pipeline {
                         echo "🚀 Deploy remoto (prod)"
                         sshagent (credentials: ["${DEPLOY_KEY}"]) {
                             echo "Entrou no bloco sshagent"
-                            sh "which ssh || echo 'ssh não encontrado'; which scp || echo 'scp não encontrado'"
-                            sh "ssh -V || echo 'ssh -V falhou'; scp -V || echo 'scp -V falhou'"
-                            sh """
-                                scp -o StrictHostKeyChecking=no target/${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/app.jar
-                                ssh ${DEPLOY_USER}@${DEPLOY_HOST} 'pkill -f app.jar || true; nohup java -jar ${DEPLOY_PATH}/app.jar > ${DEPLOY_PATH}/app.log 2>&1 &'
-                            """
+                            if (isUnix()) {
+                                sh "which ssh || echo 'ssh não encontrado'; which scp || echo 'scp não encontrado'"
+                                sh "ssh -V || echo 'ssh -V falhou'; scp -V || echo 'scp -V falhou'"
+                                sh """
+                                    scp -o StrictHostKeyChecking=no target/${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/app.jar
+                                    ssh ${DEPLOY_USER}@${DEPLOY_HOST} 'pkill -f app.jar || true; nohup java -jar ${DEPLOY_PATH}/app.jar > ${DEPLOY_PATH}/app.log 2>&1 &'
+                                """
+                            } else {
+                                bat "where ssh || echo ssh não encontrado & where scp || echo scp não encontrado"
+                                bat "ssh -V || echo ssh -V falhou & scp -V || echo scp -V falhou"
+                                bat """
+                                    scp target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}\\app.jar
+                                    ssh ${DEPLOY_USER}@${DEPLOY_HOST} "pkill -f app.jar || true & start /b java -jar ${DEPLOY_PATH}\\app.jar > ${DEPLOY_PATH}\\app.log 2>&1"
+                                """
+                            }
                         }
                     } else {
                         echo "ℹ️ Branch ${BRANCH}: sem deploy definido."
