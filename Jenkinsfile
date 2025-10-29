@@ -86,7 +86,7 @@ pipeline {
             }
         }
 
-        stage('Integration & Verification Tests') {
+        stage('Integration Tests') {
             steps {
                 script {
                     if (isUnix()) {
@@ -208,6 +208,7 @@ pipeline {
                                     git config user.name "Jenkins CI"
                                     git fetch origin
                                     git checkout prod || git checkout -b prod origin/prod
+                                    git pull origin prod
                                     git merge --no-edit origin/staging
                                     git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} prod
                                 """
@@ -217,6 +218,7 @@ pipeline {
                                     git config user.name "Jenkins CI"
                                     git fetch origin
                                     git checkout prod || git checkout -b prod origin/prod
+                                    git pull origin prod
                                     git merge --no-edit origin/staging
                                     git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} prod
                                 """
