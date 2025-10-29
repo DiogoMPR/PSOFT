@@ -282,29 +282,7 @@ pipeline {
                 }
             }
         }
-
-        stage('Docker Deploy') {
-            steps {
-                script {
-                    if (isUnix()) {
-                        sh '''
-                            docker stop lms-app || true
-                            docker rm lms-app || true
-                            docker build -t lms-app:latest .
-                            docker run -d --name lms-app -p 8080:8080 lms-app:latest
-                        '''
-                    } else {
-                        bat '''
-                            docker stop lms-app || exit 0
-                            docker rm lms-app || exit 0
-                            docker build -t lms-app:latest .
-                            docker run -d --name lms-app -p 8080:8080 lms-app:latest
-                        '''
-                    }
-                }
-            }
-        }
-
+        
         stage('Report') {
             steps {
                 echo "📦 Publicando relatórios finais..."
