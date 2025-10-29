@@ -292,6 +292,15 @@ pipeline {
                     reportDir: 'newman', reportFiles: '*.xml', reportName: 'Smoke Tests (Newman)'])
             }
         }
+
+        stage('Test SSH Key') {
+            steps {
+                echo "🔑 Testando ligação SSH à VM..."
+                sshagent (credentials: ["${DEPLOY_KEY}"]) {
+                    sh "ssh -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} 'echo SSH_OK'"
+                }
+            }
+        }
     }
 
     post {
