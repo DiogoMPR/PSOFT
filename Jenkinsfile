@@ -243,11 +243,11 @@ pipeline {
                             '''
                         } else {
                             bat '''
-                                echo === Killing old process ===
-                                for /f "tokens=2" %%a in ('tasklist ^| find "psoft-g1-0.0.1-SNAPSHOT.jar"') do taskkill /PID %%a /F
-
-                                echo === Starting app in background PowerShell job ===
-                                    powershell -Command "Start-Job -ScriptBlock { java -jar 'target/psoft-g1-0.0.1-SNAPSHOT.jar' > 'app-staging.log' 2>&1 }"
+                                echo === Killing previous instance (if exists) ===
+                                for /f "tokens=1" %%a in ('jps -lv ^| find "psoft-g1-0.0.1-SNAPSHOT.jar"') do taskkill /PID %%a /F
+                                
+                                echo === Starting new instance ===
+                                start "" /MIN cmd /c "java -jar target\\psoft-g1-0.0.1-SNAPSHOT.jar > app-staging.log 2>&1"                               
                             '''
                         }
                     } else if (BRANCH == 'prod') {
