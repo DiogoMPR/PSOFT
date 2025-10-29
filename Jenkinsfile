@@ -143,34 +143,32 @@ pipeline {
                     } else {
                         bat '''
                             if not exist newman mkdir newman
-
+                        '''
+                        bat '''
                             echo Running Author Tests...
                             newman run "src\\main\\resources\\assets\\Author Tests.postman_collection.json" ^
                                 --reporters cli,junitfull ^
                                 --reporter-junitfull-export newman\\author-report.xml || echo Author tests completed.
-
+                        '''
+                        bat '''
                             echo Running Book Tests...
                             newman run "src\\main\\resources\\assets\\Book Test.postman_collection.json" ^
                                 --reporters cli,junitfull ^
                                 --reporter-junitfull-export newman\\book-report.xml || echo Book tests completed.
-
+                        '''
+                        bat '''
                             echo Running Lending Tests...
                             newman run "src\\main\\resources\\assets\\Lending Tests.postman_collection.json" ^
                                 --reporters cli,junitfull ^
                                 --reporter-junitfull-export newman\\lending-report.xml || echo Lending tests completed.
-
+                        '''
+                        bat '''
                             echo Running Reader Tests...
                             newman run "src\\main\\resources\\assets\\Reader Tests.postman_collection.json" ^
                                 --reporters cli,junitfull ^
                                 --reporter-junitfull-export newman\\reader-report.xml || echo Reader tests completed.
                         '''
                     }
-                }
-            }
-            post {
-                always {
-                    echo "📊 Publicando relatórios Newman..."
-                    junit 'newman/*.xml'
                 }
             }
         }
@@ -238,28 +236,64 @@ pipeline {
                         echo "🚀 Deploy LOCALHOST (staging)"
                         if (isUnix()) {
                             sh '''
-                                pkill -f "${ARTIFACT_NAME}" || true
-                                nohup java -jar target/${ARTIFACT_NAME} > app-staging.log 2>&1 &
+                                docker stop lms-app || true
+                                docker rm lms-app || true
+                                docker build -t lms-app:latest .
+                                docker run -d --name lms-app -p 8080:8080 lms-app:latest
                             '''
                         } else {
                             bat '''
-                                echo === Killing previous instance (if exists) ===
-                                for /f "tokens=1" %%a in ('jps -lv ^| find "psoft-g1-0.0.1-SNAPSHOT.jar"') do taskkill /PID %%a /F
-                                
-                                echo === Starting new instance ===
-                                start "" /MIN cmd /c "java -jar target\\psoft-g1-0.0.1-SNAPSHOT.jar > app-staging.log 2>&1"                               
+                                docker stop lms-app || exit 0
+                                docker rm lms-app || exit 0
+                                docker build -t lms-app:latest .
+                                docker run -d --name lms-app -p 8080:8080 lms-app:latest
                             '''
                         }
                     } else if (BRANCH == 'prod') {
                         echo "🚀 Deploy remoto (prod)"
                         sshagent (credentials: ["${DEPLOY_KEY}"]) {
-                            sh """
-                                scp -o StrictHostKeyChecking=no target/${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/app.jar
-                                ssh ${DEPLOY_USER}@${DEPLOY_HOST} 'pkill -f app.jar || true; nohup java -jar ${DEPLOY_PATH}/app.jar > ${DEPLOY_PATH}/app.log 2>&1 &'
-                            """
+                            if (isUnix()) {
+                                sh """
+                                    scp target/${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/app.jar
+                                    scp Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
+                                    ssh ${DEPLOY_USER}@${DEPLOY_HOST} '
+                                        cd ${DEPLOY_PATH} &&
+                                        docker stop lms-app || true &&
+                                        docker rm lms-app || true &&
+                                        docker build -t lms-app:latest . &&
+                                        docker run -d --name lms-app -p 8080:8080 lms-app:latest
+                                    '
+                                """
+                            } else {
+                                bat """
+                                    scp target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/app.jar
+                                    scp Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
+                                    ssh ${DEPLOY_USER}@${DEPLOY_HOST} "cd ${DEPLOY_PATH} && docker stop lms-app || true && docker rm lms-app || true && docker build -t lms-app:latest . && docker run -d --name lms-app -p 8080:8080 lms-app:latest"
+                                """
+                            }
                         }
+                    } 
+                }
+            }
+        }
+
+        stage('Docker Deploy') {
+            steps {
+                script {
+                    if (isUnix()) {
+                        sh '''
+                            docker stop lms-app || true
+                            docker rm lms-app || true
+                            docker build -t lms-app:latest .
+                            docker run -d --name lms-app -p 8080:8080 lms-app:latest
+                        '''
                     } else {
-                        echo "ℹ️ Branch ${BRANCH}: sem deploy definido."
+                        bat '''
+                            docker stop lms-app || exit 0
+                            docker rm lms-app || exit 0
+                            docker build -t lms-app:latest .
+                            docker run -d --name lms-app -p 8080:8080 lms-app:latest
+                        '''
                     }
                 }
             }
