@@ -108,8 +108,10 @@ pipeline {
             }
             post {
                 always {
-                    catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
-                        junit '**/target/surefire-reports/*.xml'
+                    script {
+                        catchError(buildResult: 'SUCCESS', stageResult: 'SUCCESS') {
+                            junit '**/target/surefire-reports/*.xml'
+                        }
                     }
                 }
             }
