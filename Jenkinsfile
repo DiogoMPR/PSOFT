@@ -260,7 +260,7 @@ pipeline {
                         sshagent (credentials: ["${DEPLOY_KEY}"]) {
                             if (isUnix()) {
                                 sh """
-                                    scp target/${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/app.jar
+                                    scp target/${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
                                     scp Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
                                     ssh ${DEPLOY_USER}@${DEPLOY_HOST} '
                                         cd ${DEPLOY_PATH} &&
@@ -272,7 +272,7 @@ pipeline {
                                 """
                             } else {
                                 bat """
-                                    scp target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/app.jar
+                                    scp target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
                                     scp Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
                                     ssh ${DEPLOY_USER}@${DEPLOY_HOST} "cd ${DEPLOY_PATH} && docker stop lms-app || true && docker rm lms-app || true && docker build -t lms-app:latest . && docker run -d --name lms-app -p 8080:8080 lms-app:latest"
                                 """
