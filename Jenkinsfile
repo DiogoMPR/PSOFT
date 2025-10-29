@@ -143,34 +143,32 @@ pipeline {
                     } else {
                         bat '''
                             if not exist newman mkdir newman
-
+                        '''
+                        bat '''
                             echo Running Author Tests...
                             newman run "src\\main\\resources\\assets\\Author Tests.postman_collection.json" ^
                                 --reporters cli,junitfull ^
                                 --reporter-junitfull-export newman\\author-report.xml || echo Author tests completed.
-
+                        '''
+                        bat '''
                             echo Running Book Tests...
                             newman run "src\\main\\resources\\assets\\Book Test.postman_collection.json" ^
                                 --reporters cli,junitfull ^
                                 --reporter-junitfull-export newman\\book-report.xml || echo Book tests completed.
-
+                        '''
+                        bat '''
                             echo Running Lending Tests...
                             newman run "src\\main\\resources\\assets\\Lending Tests.postman_collection.json" ^
                                 --reporters cli,junitfull ^
                                 --reporter-junitfull-export newman\\lending-report.xml || echo Lending tests completed.
-
+                        '''
+                        bat '''
                             echo Running Reader Tests...
                             newman run "src\\main\\resources\\assets\\Reader Tests.postman_collection.json" ^
                                 --reporters cli,junitfull ^
                                 --reporter-junitfull-export newman\\reader-report.xml || echo Reader tests completed.
                         '''
                     }
-                }
-            }
-            post {
-                always {
-                    echo "📊 Publicando relatórios Newman..."
-                    junit 'newman/*.xml'
                 }
             }
         }
