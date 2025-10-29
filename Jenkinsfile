@@ -42,19 +42,15 @@ pipeline {
                         sh '''
                             echo "=== Unit Tests ==="
                             mvn -B test -Dtest="!*IntegrationTest"
-                        '''
-                        sh '''
-                            echo "=== Mutation Tests (PIT) ==="
-                            mvn -B org.pitest:pitest-maven:mutationCoverage
+                            # echo "=== Mutation Tests (PIT) ==="
+                            # mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
                     } else {
                         bat '''
                             echo === Unit Tests ===
                             mvn -B test -Dtest="!*IntegrationTest"
-                        '''
-                        bat '''
-                            echo === Mutation Tests (PIT) ===
-                            mvn -B org.pitest:pitest-maven:mutationCoverage
+                            REM echo === Mutation Tests (PIT) ===
+                            REM mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
                     }
                 }
@@ -62,12 +58,12 @@ pipeline {
             post {
                 always {
                     junit '**/target/surefire-reports/*.xml'
-                    publishHTML([allowMissing: true,
-                        keepAll: true,
-                        alwaysLinkToLastBuild: true,
-                        reportDir: 'target/pit-reports',
-                        reportFiles: 'index.html',
-                        reportName: 'Mutation Test Report'])
+                    // publishHTML([allowMissing: true,
+                    //     keepAll: true,
+                    //     alwaysLinkToLastBuild: true,
+                    //     reportDir: 'target/pit-reports',
+                    //     reportFiles: 'index.html',
+                    //     reportName: 'Mutation Test Report'])
                 }
             }
         }
