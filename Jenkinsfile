@@ -246,18 +246,8 @@ pipeline {
                                 echo === Killing old process ===
                                 for /f "tokens=2" %%a in ('tasklist ^| find "psoft-g1-0.0.1-SNAPSHOT.jar"') do taskkill /PID %%a /F
 
-                                echo === Cleaning previous task ===
-                                schtasks /Delete /TN "StartPSoftStaging" /F >nul 2>&1
-
-                                echo === Creating scheduled task ===
-                                schtasks /Create /TN "StartPSoftStaging" ^
-                                    /TR "java -jar C:\\Users\\pedro\\.jenkins\\workspace\\brary-system-multibranch_staging\\target\\psoft-g1-0.0.1-SNAPSHOT.jar > C:\\Users\\pedro\\.jenkins\\workspace\\brary-system-multibranch_staging\\app-staging.log 2>&1" ^
-                                    /SC ONCE /ST 23:59 /F /RU "%USERNAME%"
-
-                                echo === Running scheduled task ===
-                                schtasks /Run /TN "StartPSoftStaging"
-
-                                echo App launched and detached successfully
+                                echo === Starting app in background PowerShell job ===
+                                    powershell -Command "Start-Job -ScriptBlock { java -jar 'target/psoft-g1-0.0.1-SNAPSHOT.jar' > 'app-staging.log' 2>&1 }"
                             '''
                         }
                     } else if (BRANCH == 'prod') {
