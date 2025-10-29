@@ -246,13 +246,18 @@ pipeline {
                                 echo === Killing old process ===
                                 for /f "tokens=2" %%a in ('tasklist ^| find "psoft-g1-0.0.1-SNAPSHOT.jar"') do taskkill /PID %%a /F
 
-                                echo === Creating scheduled task to start app independently ===
-                                schtasks /Create /TN "StartPSoftStaging" /TR "cmd /c java -jar %CD%\\target\\psoft-g1-0.0.1-SNAPSHOT.jar > %CD%\\app-staging.log 2>&1" /SC ONCE /ST 00:00 /RL HIGHEST /F
+                                echo === Cleaning previous task ===
+                                schtasks /Delete /TN "StartPSoftStaging" /F >nul 2>&1
+
+                                echo === Creating scheduled task ===
+                                schtasks /Create /TN "StartPSoftStaging" ^
+                                    /TR "cmd /c java -jar %CD%\\target\\psoft-g1-0.0.1-SNAPSHOT.jar > %CD%\\app-staging.log 2>&1" ^
+                                    /SC ONCE /ST 23:59 /F /RU "%USERNAME%"
 
                                 echo === Running scheduled task ===
                                 schtasks /Run /TN "StartPSoftStaging"
 
-                                echo ✅ App launched via Task Scheduler (fully detached)
+                                echo ✅ App launched via Task Scheduler (detached from Jenkins)
                             '''
                         }
                     } else if (BRANCH == 'prod') {
