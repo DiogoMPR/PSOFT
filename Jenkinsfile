@@ -245,9 +245,13 @@ pipeline {
                             '''
                         } else {
                             bat '''
+                                echo === STOP ===
                                 docker stop lms-app || exit 0
+                                echo === RM ===
                                 docker rm lms-app || exit 0
+                                echo === BUILD ===
                                 docker build -t lms-app:latest .
+                                echo === RUN ===
                                 docker run -d --name lms-app -p 8080:8080 lms-app:latest
                             '''
                         }
