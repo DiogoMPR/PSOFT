@@ -21,7 +21,7 @@ pipeline {
 
         DEPLOY_HOST = "51.107.5.1"
         DEPLOY_USER = "azureuser"
-        DEPLOY_PATH = "/home/azureuser/1220812_1221033_2425"
+        DEPLOY_PATH = "/home/azureuser/LMS"
 
         REPO_HTTPS = "https://github.com/DiogoMPR/1220812_1221033_2526.git"
     }
@@ -282,29 +282,7 @@ pipeline {
                 }
             }
         }
-
-        stage('Docker Deploy') {
-            steps {
-                script {
-                    if (isUnix()) {
-                        sh '''
-                            docker stop lms-app || true
-                            docker rm lms-app || true
-                            docker build -t lms-app:latest .
-                            docker run -d --name lms-app -p 8080:8080 lms-app:latest
-                        '''
-                    } else {
-                        bat '''
-                            docker stop lms-app || exit 0
-                            docker rm lms-app || exit 0
-                            docker build -t lms-app:latest .
-                            docker run -d --name lms-app -p 8080:8080 lms-app:latest
-                        '''
-                    }
-                }
-            }
-        }
-
+        
         stage('Report') {
             steps {
                 echo "📦 Publicando relatórios finais..."
