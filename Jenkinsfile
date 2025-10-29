@@ -251,6 +251,7 @@ pipeline {
                     } else if (BRANCH == 'prod') {
                         echo "🚀 Deploy remoto (prod)"
                         sshagent (credentials: ["${DEPLOY_KEY}"]) {
+                            sh "which ssh && which scp && ssh -V && scp -V"
                             sh """
                                 scp -o StrictHostKeyChecking=no target/${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/app.jar
                                 ssh ${DEPLOY_USER}@${DEPLOY_HOST} 'pkill -f app.jar || true; nohup java -jar ${DEPLOY_PATH}/app.jar > ${DEPLOY_PATH}/app.log 2>&1 &'
