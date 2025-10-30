@@ -41,8 +41,6 @@ pipeline {
                                 sh """
                                     git clean -fdx
                                     git reset --hard
-                                    git init
-                                    git remote add origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git || git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
                                     git fetch origin
                                     git checkout -B staging origin/staging
                                     git merge --no-edit origin/dev
@@ -254,6 +252,8 @@ pipeline {
                             // Jenkins em Windows, deploy remoto via SSH/SCP
                             echo "🚀 Deploy remoto (prod)"
                             def keyPath = "${env.WORKSPACE}/LMSVM_key.pem"
+                            bat """
+                                scp -i ${keyPath} target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
                             bat """
                                 scp -i ${keyPath} target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
                                 scp -i ${keyPath} Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
