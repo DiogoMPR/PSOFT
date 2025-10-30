@@ -291,7 +291,7 @@ pipeline {
                 def JENKINS_URL = isUnix() ? 'http://51.107.5.1:8081' : 'http://localhost:8081'
                 withCredentials([
                     usernamePassword(credentialsId: "${GIT_CRED}", usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN'),
-                    string(credentialsId: 'jenkins-api-token', variable: 'JENKINS_TOKEN')
+                    string(credentialsId: 'jenkins-api-user', variable: 'JENKINS_TOKEN')
                 ]) {
 
                     if (env.BRANCH == 'staging') {
