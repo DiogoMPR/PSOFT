@@ -100,19 +100,21 @@ pipeline {
                 script {
                     if (isUnix()) {
                         sh '''
+                            mvn -B clean
                             echo "=== Unit Tests ==="
                             mvn -B test -Dtest="!*IntegrationTest"
-                            # echo "=== Mutation Tests (PIT) ==="
-                            # mvn -B org.pitest:pitest-maven:mutationCoverage
+                            echo "=== Mutation Tests (PIT) ==="
+                            mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
                         sh 'mvn -B jacoco:report'
 
                     } else {
                         bat '''
+                            mvn -B clean
                             echo === Unit Tests ===
                             mvn -B test -Dtest="!*IntegrationTest"
-                            REM echo === Mutation Tests (PIT) ===
-                            REM mvn -B org.pitest:pitest-maven:mutationCoverage
+                            echo === Mutation Tests (PIT) ===
+                            mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
                         bat 'mvn -B jacoco:report'
 
