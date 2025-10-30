@@ -186,7 +186,6 @@ pipeline {
                 script {
                     if (isUnix()) {
                         sh '''
-                            #!/bin/bash
                             mkdir -p newman
                             for f in "Author Tests" "Book Test" "Lending Tests" "Reader Tests"; do
                                 echo "Running $f..."
@@ -194,7 +193,7 @@ pipeline {
                                     --reporters cli,junitfull \
                                     --reporter-junitfull-export "newman/${f// /-}-report.xml" || echo "$f completed (some may have failed)."
                             done
-                        '''
+                        ''', shell: '/bin/bash'
                     } else {
                         bat '''
                             if not exist newman mkdir newman
