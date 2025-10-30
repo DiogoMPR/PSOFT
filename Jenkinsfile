@@ -32,6 +32,51 @@ pipeline {
             steps {
                 checkout scm
                 echo "🚀 Branch atual: ${BRANCH}"
+                script {
+                    withCredentials([usernamePassword(credentialsId: "${GIT_CRED}",
+                        usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
+
+                        if (BRANCH == 'staging') {
+                            echo "🔀 Merge local: dev → staging (sem push)"
+                            if (isUnix()) {
+                                sh """
+                                    git config user.email "jenkins@ci"
+                                    git config user.name "Jenkins CI"
+                                    git fetch https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    git checkout staging || git checkout -b staging origin/staging
+                                    git merge --no-edit origin/dev
+                                """
+                            } else {
+                                bat """
+                                    git config user.email "jenkins@ci"
+                                    git config user.name "Jenkins CI"
+                                    git fetch origin
+                                    git checkout staging || git checkout -b staging origin/staging
+                                    git merge --no-edit origin/dev
+                                """
+                            }
+                        } else if (BRANCH == 'prod') {
+                            echo "🔀 Merge local: staging → prod (sem push)"
+                            if (isUnix()) {
+                                sh """
+                                    git config user.email "jenkins@ci"
+                                    git config user.name "Jenkins CI"
+                                    git fetch https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    git checkout prod || git checkout -b prod origin/prod
+                                    git merge --no-edit origin/staging
+                                """
+                            } else {
+                                bat """
+                                    git config user.email "jenkins@ci"
+                                    git config user.name "Jenkins CI"
+                                    git fetch origin
+                                    git checkout prod || git checkout -b prod origin/prod
+                                    git merge --no-edit origin/staging
+                                """
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -173,64 +218,6 @@ pipeline {
             }
         }
 
-        stage('Auto Merge') {
-            steps {
-                script {
-                    withCredentials([usernamePassword(credentialsId: "${GIT_CRED}",
-                        usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
-
-                        if (BRANCH == 'dev') {
-                            echo "🔀 Merge automático: dev → staging"
-                            if (isUnix()) {
-                                sh """
-                                    git config user.email "jenkins@ci"
-                                    git config user.name "Jenkins CI"
-                                    git fetch https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
-                                    git checkout staging || git checkout -b staging origin/staging
-                                    git merge --no-edit origin/dev
-                                    git push https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git staging
-                                """
-                            } else {
-                                bat """
-                                    git config user.email "jenkins@ci"
-                                    git config user.name "Jenkins CI"
-                                    git fetch origin
-                                    git checkout staging || git checkout -b staging origin/staging
-                                    git merge --no-edit origin/dev
-                                    git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} staging
-                                """
-                            }
-                        } else if (BRANCH == 'staging') {
-                            echo "🔀 Merge automático: staging → prod"
-                            if (isUnix()) {
-                                sh """
-                                    git config user.email "jenkins@ci"
-                                    git config user.name "Jenkins CI"
-                                    git fetch https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
-                                    git checkout prod || git checkout -b prod origin/prod
-                                    git pull https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git prod
-                                    git merge --no-edit origin/staging
-                                    git push https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git prod
-                                """
-                            } else {
-                                bat """
-                                    git config user.email "jenkins@ci"
-                                    git config user.name "Jenkins CI"
-                                    git fetch origin
-                                    git checkout prod || git checkout -b prod origin/prod
-                                    git pull origin prod
-                                    git merge --no-edit origin/staging
-                                    git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} prod
-                                """
-                            }
-                        } else {
-                            echo "ℹ️ Branch ${BRANCH}: sem merge automático."
-                        }
-                    }
-                }
-            }
-        }
-
         stage('Deploy') {
             steps {
                 script {
@@ -298,6 +285,35 @@ pipeline {
 
     post {
         success {
+            script {
+                withCredentials([usernamePassword(credentialsId: "${GIT_CRED}",
+                    usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
+
+                    if (BRANCH == 'staging') {
+                        echo "🔀 Push merge: dev → staging (apenas se tudo passou)"
+                        if (isUnix()) {
+                            sh """
+                                git push https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git staging
+                            """
+                        } else {
+                            bat """
+                                git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} staging
+                            """
+                        }
+                    } else if (BRANCH == 'prod') {
+                        echo "🔀 Push merge: staging → prod (apenas se tudo passou)"
+                        if (isUnix()) {
+                            sh """
+                                git push https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git prod
+                            """
+                        } else {
+                            bat """
+                                git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} prod
+                            """
+                        }
+                    }
+                }
+            }
             echo "✅ Pipeline concluída com sucesso para branch ${BRANCH}"
         }
         failure {
