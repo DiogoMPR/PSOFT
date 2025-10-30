@@ -17,8 +17,8 @@ pipeline {
         ARTIFACT_NAME = "psoft-g1-0.0.1-SNAPSHOT.jar"
         ARTIFACT_GLOB = "target/${ARTIFACT_NAME}"
 
-        JENKINS_USER = 'admin' 
-        JENKINS_TOKEN = credentials('jenkins-api-token')
+        //JENKINS_USER = 'admin' 
+        //JENKINS_TOKEN = credentials('jenkins-api-token')
    
 
         GIT_CRED = "git-creds"
@@ -297,7 +297,7 @@ pipeline {
     post {
         success {
             script {
-                def JENKINS_URL = isUnix() ? 'http://51.107.5.1:8081' : 'http://localhost:8081'
+                //def JENKINS_URL = isUnix() ? 'http://51.107.5.1:8081' : 'http://localhost:8081'
                 withCredentials([usernamePassword(credentialsId: "${GIT_CRED}",
                     usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
 
@@ -313,7 +313,7 @@ pipeline {
                             """
                         }
                         // Trigger automático da pipeline de prod
-                        echo "🔔 Trigger automático da pipeline de prod"
+                        /*echo "🔔 Trigger automático da pipeline de prod"
                         if (isUnix()) {
                             sh """
                                 curl -X POST "${JENKINS_URL}/job/library-system-multibranch/job/prod/build" --user "${JENKINS_USER}:${JENKINS_TOKEN}"
@@ -322,7 +322,7 @@ pipeline {
                             bat """
                                 curl -X POST "${JENKINS_URL}/job/library-system-multibranch/job/prod/build" --user "${JENKINS_USER}:${JENKINS_TOKEN}"
                             """
-                        }
+                        }*/
                     } else if (BRANCH == 'prod') {
                         echo "🔀 Push merge: staging → prod (apenas se tudo passou)"
                         if (isUnix()) {
@@ -334,7 +334,7 @@ pipeline {
                                 git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} prod
                             """
                         }
-                    } else if (BRANCH == 'dev') {
+                    } /*else if (BRANCH == 'dev') {
                         // Trigger automático da pipeline de staging
                         echo "🔔 Trigger automático da pipeline de staging"
                         if (isUnix()) {
@@ -346,7 +346,7 @@ pipeline {
                                 curl -X POST "${JENKINS_URL}/job/library-system-multibranch/job/staging/build" --user "${JENKINS_USER}:${JENKINS_TOKEN}"
                             """
                         }
-                    }
+                    }*/
                 }
             }
             echo "✅ Pipeline concluída com sucesso para branch ${BRANCH}"
