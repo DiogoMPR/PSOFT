@@ -39,7 +39,8 @@ pipeline {
                             echo "🔀 Merge local: dev → staging (sem push)"
                             if (isUnix()) {
                                 sh """
-                                    rm -rf *
+                                    git clean -fdx
+                                    git reset --hard
                                     git init
                                     git remote add origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git || git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
                                     git fetch origin
