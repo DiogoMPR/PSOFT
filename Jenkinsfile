@@ -30,8 +30,6 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                checkout scm
-                echo "🚀 Branch atual: ${BRANCH}"
                 script {
                     withCredentials([usernamePassword(credentialsId: "${GIT_CRED}",
                         usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
@@ -40,18 +38,20 @@ pipeline {
                             echo "🔀 Merge local: dev → staging (sem push)"
                             if (isUnix()) {
                                 sh """
-                                    git config user.email "jenkins@ci"
-                                    git config user.name "Jenkins CI"
-                                    git fetch https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
-                                    git checkout staging || git checkout -b staging origin/staging
+                                    rm -rf *
+                                    git init
+                                    git remote add origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git || git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    git fetch origin
+                                    git checkout -B staging origin/staging
                                     git merge --no-edit origin/dev
                                 """
                             } else {
                                 bat """
-                                    git config user.email "jenkins@ci"
-                                    git config user.name "Jenkins CI"
+                                    rmdir /S /Q .
+                                    git init
+                                    git remote add origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git || git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
                                     git fetch origin
-                                    git checkout staging || git checkout -b staging origin/staging
+                                    git checkout -B staging origin/staging
                                     git merge --no-edit origin/dev
                                 """
                             }
@@ -59,23 +59,29 @@ pipeline {
                             echo "🔀 Merge local: staging → prod (sem push)"
                             if (isUnix()) {
                                 sh """
-                                    git config user.email "jenkins@ci"
-                                    git config user.name "Jenkins CI"
-                                    git fetch https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
-                                    git checkout prod || git checkout -b prod origin/prod
+                                    rm -rf *
+                                    git init
+                                    git remote add origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git || git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    git fetch origin
+                                    git checkout -B prod origin/prod
                                     git merge --no-edit origin/staging
                                 """
                             } else {
                                 bat """
-                                    git config user.email "jenkins@ci"
-                                    git config user.name "Jenkins CI"
+                                    rmdir /S /Q .
+                                    git init
+                                    git remote add origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git || git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
                                     git fetch origin
-                                    git checkout prod || git checkout -b prod origin/prod
+                                    git checkout -B prod origin/prod
                                     git merge --no-edit origin/staging
                                 """
                             }
+                        } else {
+                            // Para dev e outras branches, faz checkout normal
+                            checkout scm
                         }
                     }
+                    echo "🚀 Branch atual: ${BRANCH}"
                 }
             }
         }
