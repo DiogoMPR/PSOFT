@@ -39,8 +39,12 @@ pipeline {
                             echo "🔀 Merge local: dev → staging (sem push)"
                             if (isUnix()) {
                                 sh """
-                                    git clean -fdx
-                                    git reset --hard
+                                    if [ ! -d ".git" ]; then
+                                        git init
+                                        git remote add origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    else
+                                        git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    fi
                                     git fetch origin
                                     git checkout -B staging origin/staging
                                     git merge --no-edit origin/dev
@@ -59,8 +63,12 @@ pipeline {
                             echo "🔀 Merge local: staging → prod (sem push)"
                             if (isUnix()) {
                                 sh """
-                                    git clean -fdx
-                                    git reset --hard
+                                    if [ ! -d ".git" ]; then
+                                        git init
+                                        git remote add origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    else
+                                        git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    fi
                                     git fetch origin
                                     git checkout -B prod origin/prod
                                     git merge --no-edit origin/staging
