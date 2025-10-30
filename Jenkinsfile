@@ -285,6 +285,8 @@ pipeline {
                     reportDir: 'target/pit-reports', reportFiles: 'index.html', reportName: 'Mutation (PIT)'])
                 publishHTML([allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
                     reportDir: 'newman', reportFiles: '*.xml', reportName: 'Smoke Tests (Newman)'])
+                publishHTML([allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
+                    reportDir: 'target/site/jacoco', reportFiles: 'index.html', reportName: 'Coverage (JaCoCo)'])
             }
         }
     }
