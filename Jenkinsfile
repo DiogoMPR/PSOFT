@@ -102,6 +102,7 @@ pipeline {
                         sh '''
                             echo "=== Unit Tests ==="
                             mvn -B test -Dtest="!*IntegrationTest"
+                            mvn -B jacoco:report
                             # echo "=== Mutation Tests (PIT) ==="
                             # mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
@@ -109,6 +110,7 @@ pipeline {
                         bat '''
                             echo === Unit Tests ===
                             mvn -B test -Dtest="!*IntegrationTest"
+                            mvn -B jacoco:report
                             REM echo === Mutation Tests (PIT) ===
                             REM mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
