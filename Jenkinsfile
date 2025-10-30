@@ -147,11 +147,13 @@ pipeline {
                         sh '''
                             echo "=== Integration Tests (IntegrationTest suffix) ==="
                             mvn -B test -Dtest="*IntegrationTest"
+                            mvn -B jacoco:report
                         '''
                     } else {
                         bat '''
                             echo "=== Integration Tests (IntegrationTest suffix) ==="
                             mvn -B test -Dtest="*IntegrationTest"
+                            mvn -B jacoco:report
                         '''
                     }
                 }
