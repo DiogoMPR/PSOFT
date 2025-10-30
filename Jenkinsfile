@@ -131,9 +131,9 @@ pipeline {
                 script {
                     echo "📦 Building JAR"
                     if (isUnix()) {
-                        sh 'mvn -B -DskipTests clean package'
+                        sh 'mvn -B -DskipTests package'
                     } else {
-                        bat 'mvn -B -DskipTests clean package'
+                        bat 'mvn -B -DskipTests package'
                     }
                 }
             }
