@@ -9,6 +9,7 @@ Adaptado para:
 
 pipeline {
     agent any
+    options { skipDefaultCheckout() }
 
     environment {
         BRANCH = "${env.GIT_BRANCH ?: env.BRANCH_NAME}"
