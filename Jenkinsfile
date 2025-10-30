@@ -185,10 +185,10 @@ pipeline {
                                 sh """
                                     git config user.email "jenkins@ci"
                                     git config user.name "Jenkins CI"
-                                    git fetch origin
+                                    git fetch https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
                                     git checkout staging || git checkout -b staging origin/staging
                                     git merge --no-edit origin/dev
-                                    git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} staging
+                                    git push https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git staging
                                 """
                             } else {
                                 bat """
