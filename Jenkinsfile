@@ -206,7 +206,7 @@ pipeline {
                                 sh """
                                     git config user.email "jenkins@ci"
                                     git config user.name "Jenkins CI"
-                                    git fetch origin
+                                    git fetch https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
                                     git checkout prod || git checkout -b prod origin/prod
                                     git pull https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git prod
                                     git merge --no-edit origin/staging
