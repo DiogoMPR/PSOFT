@@ -185,23 +185,21 @@ pipeline {
                 echo "🧪 Running Postman E2E Tests (Newman)..."
                 script {
                     if (isUnix()) {
-                        // echo "E2E Tests não correm na VM/Linux (comentado por incompatibilidade de shell/newman)"
-                        // sh '''
-                        //     mkdir -p newman
-                        //     newman run "src/main/resources/assets/Author Tests.postman_collection.json" \
-                        //         --reporters cli,junitfull \
-                        //         --reporter-junitfull-export "newman/author-report.xml" || echo "Author Tests completed."
-                        //     newman run "src/main/resources/assets/Book Test.postman_collection.json" \
-                        //         --reporters cli,junitfull \
-                        //         --reporter-junitfull-export "newman/book-report.xml" || echo "Book Test completed."
-                        //     newman run "src/main/resources/assets/Lending Tests.postman_collection.json" \
-                        //         --reporters cli,junitfull \
-                        //         --reporter-junitfull-export "newman/lending-report.xml" || echo "Lending Tests completed."
-                        //     newman run "src/main/resources/assets/Reader Tests.postman_collection.json" \
-                        //         --reporters cli,junitfull \
-                        //         --reporter-junitfull-export "newman/reader-report.xml" || echo "Reader Tests completed."
-                        // '''
-                        echo "E2E Tests não correm na VM/Linux (comentado por incompatibilidade de shell/newman)"
+                         sh '''
+                             mkdir -p newman
+                             newman run "src/main/resources/assets/Author Tests.postman_collection.json" \
+                                 --reporters cli,junitfull \
+                                 --reporter-junitfull-export "newman/author-report.xml" || echo "Author Tests completed."
+                             newman run "src/main/resources/assets/Book Test.postman_collection.json" \
+                                 --reporters cli,junitfull \
+                                 --reporter-junitfull-export "newman/book-report.xml" || echo "Book Test completed."
+                             newman run "src/main/resources/assets/Lending Tests.postman_collection.json" \
+                                 --reporters cli,junitfull \
+                                 --reporter-junitfull-export "newman/lending-report.xml" || echo "Lending Tests completed."
+                             newman run "src/main/resources/assets/Reader Tests.postman_collection.json" \
+                                 --reporters cli,junitfull \
+                                 --reporter-junitfull-export "newman/reader-report.xml" || echo "Reader Tests completed."
+                         '''
                     } else {
                         bat '''
                             if not exist newman mkdir newman
