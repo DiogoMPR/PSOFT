@@ -39,9 +39,8 @@ pipeline {
                             echo "🔀 Merge local: dev → staging (sem push)"
                             if (isUnix()) {
                                 sh """
-                                    rm -rf *
-                                    git init
-                                    git remote add origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git || git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    git clean -fdx
+                                    git reset --hard
                                     git fetch origin
                                     git checkout -B staging origin/staging
                                     git merge --no-edit origin/dev
@@ -60,9 +59,8 @@ pipeline {
                             echo "🔀 Merge local: staging → prod (sem push)"
                             if (isUnix()) {
                                 sh """
-                                    rm -rf *
-                                    git init
-                                    git remote add origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git || git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    git clean -fdx
+                                    git reset --hard
                                     git fetch origin
                                     git checkout -B prod origin/prod
                                     git merge --no-edit origin/staging
@@ -223,15 +221,9 @@ pipeline {
             steps {
                 script {
                     if (env.BRANCH == 'staging') {
-                        echo "🚀 Deploy LOCALHOST (staging)"
-                        if (isUnix()) {
-                            sh '''
-                                docker stop lms-app || true
-                                docker rm lms-app || true
-                                docker build -t lms-app:latest .
-                                docker run -d --name lms-app -p 8080:8080 lms-app:latest
-                            '''
-                        } else {
+                        // Só faz deploy em staging se NÃO estiver em Unix (VM)
+                        if (!isUnix()) {
+                            echo "🚀 Deploy LOCALHOST (staging)"
                             bat '''
                                 echo === STOP ===
                                 docker stop lms-app || exit 0
@@ -242,31 +234,28 @@ pipeline {
                                 echo === RUN ===
                                 docker run -d --name lms-app -p 8080:8080 lms-app:latest
                             '''
+                        } else {
+                            echo "⚠️ Deploy em staging ignorado (ambiente Unix/VM)"
                         }
                     } else if (env.BRANCH == 'prod') {
-                        echo "🚀 Deploy remoto (prod)"
-                        script {
+                        if (isUnix()) {
+                            // Jenkins e prod estão na mesma VM: deploy local
+                            echo "🚀 Deploy LOCAL (prod, na VM)"
+                            sh '''
+                                docker stop lms-app || true
+                                docker rm lms-app || true
+                                docker build -t lms-app:latest .
+                                docker run -d --name lms-app -p 8080:8080 lms-app:latest
+                            '''
+                        } else {
+                            // Jenkins em Windows, deploy remoto via SSH/SCP
+                            echo "🚀 Deploy remoto (prod)"
                             def keyPath = "${env.WORKSPACE}/LMSVM_key.pem"
-                            if (isUnix()) {
-                                sh """
-                                    chmod 600 ${keyPath}
-                                    scp -i ${keyPath} target/${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
-                                    scp -i ${keyPath} Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
-                                    ssh -i ${keyPath} -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} '
-                                        cd ${DEPLOY_PATH} &&
-                                        docker stop lms-app || true &&
-                                        docker rm lms-app || true &&
-                                        docker build -t lms-app:latest . &&
-                                        docker run -d --name lms-app -p 8080:8080 lms-app:latest
-                                    '
-                                """
-                            } else {
-                                bat """
-                                    scp -i ${keyPath} target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
-                                    scp -i ${keyPath} Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
-                                    ssh -i ${keyPath} -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} "cd ${DEPLOY_PATH} && docker stop lms-app || true && docker rm lms-app || true && docker build -t lms-app:latest . && docker run -d --name lms-app -p 8080:8080 lms-app:latest"
-                                """
-                            }
+                            bat """
+                                scp -i ${keyPath} target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
+                                scp -i ${keyPath} Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
+                                ssh -i ${keyPath} -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} "cd ${DEPLOY_PATH} && docker stop lms-app || true && docker rm lms-app || true && docker build -t lms-app:latest . && docker run -d --name lms-app -p 8080:8080 lms-app:latest"
+                            """
                         }
                     } 
                 }
@@ -288,7 +277,7 @@ pipeline {
         success {
             script {
                 // Definir URL do Jenkins conforme o SO
-                def JENKINS_URL = isUnix() ? 'http://51.107.5.1:8081' : 'http://localhost:8081'
+                def JENKINS_URL = 'http://localhost:8081'
                 withCredentials([
                     usernamePassword(credentialsId: "${GIT_CRED}", usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN'),
                     string(credentialsId: 'jenkins-api-user', variable: 'JENKINS_TOKEN')
