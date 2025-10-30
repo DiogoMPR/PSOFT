@@ -300,7 +300,6 @@ pipeline {
                             sh """
                                 git push https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git staging
                             """
-                            // Trigger automático da pipeline de prod
                             echo "🔔 Trigger automático da pipeline de prod"
                             sh """
                                 curl -X POST "${JENKINS_URL}/job/library-system-multibranch/job/prod/build" --user "admin:${JENKINS_TOKEN}"
@@ -309,7 +308,6 @@ pipeline {
                             bat """
                                 git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} staging
                             """
-                            // Trigger automático da pipeline de prod
                             echo "🔔 Trigger automático da pipeline de prod"
                             bat """
                                 curl -X POST "${JENKINS_URL}/job/library-system-multibranch/job/prod/build" --user "admin:${JENKINS_TOKEN}"
@@ -327,7 +325,6 @@ pipeline {
                             """
                         }
                     } else if (env.BRANCH == 'dev') {
-                        // Trigger automático da pipeline de staging
                         echo "🔔 Trigger automático da pipeline de staging"
                         if (isUnix()) {
                             sh """
