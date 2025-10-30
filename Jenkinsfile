@@ -70,6 +70,8 @@ pipeline {
                                         git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
                                     fi
                                     git fetch origin
+                                    git reset --hard
+                                    git clean -fdx
                                     git checkout -B prod origin/prod
                                     git merge --no-edit origin/staging
                                 """
