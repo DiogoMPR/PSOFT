@@ -187,13 +187,19 @@ pipeline {
                     if (isUnix()) {
                         sh '''
                             mkdir -p newman
-                            for f in "Author Tests" "Book Test" "Lending Tests" "Reader Tests"; do
-                                echo "Running $f..."
-                                newman run "src/main/resources/assets/$f.postman_collection.json" \
-                                    --reporters cli,junitfull \
-                                    --reporter-junitfull-export "newman/${f// /-}-report.xml" || echo "$f completed (some may have failed)."
-                            done
-                        ''', shell: '/bin/bash'
+                            newman run "src/main/resources/assets/Author Tests.postman_collection.json" \
+                                --reporters cli,junitfull \
+                                --reporter-junitfull-export "newman/author-report.xml" || echo "Author Tests completed (some may have failed)."
+                            newman run "src/main/resources/assets/Book Test.postman_collection.json" \
+                                --reporters cli,junitfull \
+                                --reporter-junitfull-export "newman/book-report.xml" || echo "Book Test completed (some may have failed)."
+                            newman run "src/main/resources/assets/Lending Tests.postman_collection.json" \
+                                --reporters cli,junitfull \
+                                --reporter-junitfull-export "newman/lending-report.xml" || echo "Lending Tests completed (some may have failed)."
+                            newman run "src/main/resources/assets/Reader Tests.postman_collection.json" \
+                                --reporters cli,junitfull \
+                                --reporter-junitfull-export "newman/reader-report.xml" || echo "Reader Tests completed (some may have failed)."
+                        '''
                     } else {
                         bat '''
                             if not exist newman mkdir newman
