@@ -170,7 +170,7 @@ pipeline {
             }
         }
 
-        stage('Smoke Tests (Postman)') {
+        stage('E2E Tests') {
             when { anyOf { branch 'prod' } }
             steps {
                 echo "🧪 Running Postman Smoke Tests (Newman)..."
