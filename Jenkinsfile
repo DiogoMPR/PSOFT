@@ -173,7 +173,7 @@ pipeline {
         stage('E2E Tests') {
             when { anyOf { branch 'prod' } }
             steps {
-                echo "🧪 Running Postman Smoke Tests (Newman)..."
+                echo "🧪 Running Postman E2E Tests (Newman)..."
                 script {
                     if (isUnix()) {
                         sh '''
