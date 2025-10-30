@@ -35,7 +35,7 @@ pipeline {
                     withCredentials([usernamePassword(credentialsId: "${GIT_CRED}",
                         usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
 
-                        if (BRANCH == 'staging') {
+                        if (env.BRANCH == 'staging') {
                             echo "🔀 Merge local: dev → staging (sem push)"
                             if (isUnix()) {
                                 sh """
@@ -56,7 +56,7 @@ pipeline {
                                     git merge --no-edit origin/dev
                                 """
                             }
-                        } else if (BRANCH == 'prod') {
+                        } else if (env.BRANCH == 'prod') {
                             echo "🔀 Merge local: staging → prod (sem push)"
                             if (isUnix()) {
                                 sh """
@@ -82,7 +82,7 @@ pipeline {
                             checkout scm
                         }
                     }
-                    echo "🚀 Branch atual: ${BRANCH}"
+                    echo "🚀 Branch atual: ${env.BRANCH}"
                 }
             }
         }
@@ -110,12 +110,6 @@ pipeline {
             post {
                 always {
                     junit '**/target/surefire-reports/*.xml'
-                    // publishHTML([allowMissing: true,
-                    //     keepAll: true,
-                    //     alwaysLinkToLastBuild: true,
-                    //     reportDir: 'target/pit-reports',
-                    //     reportFiles: 'index.html',
-                    //     reportName: 'Mutation Test Report'])
                 }
             }
         }
@@ -228,7 +222,7 @@ pipeline {
         stage('Deploy') {
             steps {
                 script {
-                    if (BRANCH == 'staging') {
+                    if (env.BRANCH == 'staging') {
                         echo "🚀 Deploy LOCALHOST (staging)"
                         if (isUnix()) {
                             sh '''
@@ -249,7 +243,7 @@ pipeline {
                                 docker run -d --name lms-app -p 8080:8080 lms-app:latest
                             '''
                         }
-                    } else if (BRANCH == 'prod') {
+                    } else if (env.BRANCH == 'prod') {
                         echo "🚀 Deploy remoto (prod)"
                         script {
                             def keyPath = "${env.WORKSPACE}/LMSVM_key.pem"
@@ -293,21 +287,35 @@ pipeline {
     post {
         success {
             script {
-                withCredentials([usernamePassword(credentialsId: "${GIT_CRED}",
-                    usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
+                // Definir URL do Jenkins conforme o SO
+                def JENKINS_URL = isUnix() ? 'http://51.107.5.1:8081' : 'http://localhost:8081'
+                withCredentials([
+                    usernamePassword(credentialsId: "${GIT_CRED}", usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN'),
+                    string(credentialsId: 'jenkins-api-user', variable: 'JENKINS_TOKEN')
+                ]) {
 
-                    if (BRANCH == 'staging') {
+                    if (env.BRANCH == 'staging') {
                         echo "🔀 Push merge: dev → staging (apenas se tudo passou)"
                         if (isUnix()) {
                             sh """
                                 git push https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git staging
                             """
+                            // Trigger automático da pipeline de prod
+                            echo "🔔 Trigger automático da pipeline de prod"
+                            sh """
+                                curl -X POST "${JENKINS_URL}/job/library-system-multibranch/job/prod/build" --user "admin:${JENKINS_TOKEN}"
+                            """
                         } else {
                             bat """
                                 git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} staging
                             """
+                            // Trigger automático da pipeline de prod
+                            echo "🔔 Trigger automático da pipeline de prod"
+                            bat """
+                                curl -X POST "${JENKINS_URL}/job/library-system-multibranch/job/prod/build" --user "admin:${JENKINS_TOKEN}"
+                            """
                         }
-                    } else if (BRANCH == 'prod') {
+                    } else if (env.BRANCH == 'prod') {
                         echo "🔀 Push merge: staging → prod (apenas se tudo passou)"
                         if (isUnix()) {
                             sh """
@@ -318,13 +326,25 @@ pipeline {
                                 git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} prod
                             """
                         }
+                    } else if (env.BRANCH == 'dev') {
+                        // Trigger automático da pipeline de staging
+                        echo "🔔 Trigger automático da pipeline de staging"
+                        if (isUnix()) {
+                            sh """
+                                curl -X POST "${JENKINS_URL}/job/library-system-multibranch/job/staging/build" --user "admin:${JENKINS_TOKEN}"
+                            """
+                        } else {
+                            bat """
+                                curl -X POST "${JENKINS_URL}/job/library-system-multibranch/job/staging/build" --user "admin:${JENKINS_TOKEN}"
+                            """
+                        }
                     }
                 }
             }
-            echo "✅ Pipeline concluída com sucesso para branch ${BRANCH}"
+            echo "✅ Pipeline concluída com sucesso para branch ${env.BRANCH}"
         }
         failure {
-            echo "❌ Pipeline falhou para branch ${BRANCH}"
+            echo "❌ Pipeline falhou para branch ${env.BRANCH}"
         }
     }
 }
