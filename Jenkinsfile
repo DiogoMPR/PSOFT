@@ -17,9 +17,8 @@ pipeline {
         ARTIFACT_NAME = "psoft-g1-0.0.1-SNAPSHOT.jar"
         ARTIFACT_GLOB = "target/${ARTIFACT_NAME}"
 
-            JENKINS_URL = isUnix() ? 'http://51.107.5.1:8081' : 'http://localhost:8081'
-            JENKINS_USER = 'admin' 
-            JENKINS_TOKEN = credentials('jenkins-api-token')
+        JENKINS_USER = 'admin' 
+        JENKINS_TOKEN = credentials('jenkins-api-token')
    
 
         GIT_CRED = "git-creds"
@@ -298,6 +297,7 @@ pipeline {
     post {
         success {
             script {
+                def JENKINS_URL = isUnix() ? 'http://51.107.5.1:8081' : 'http://localhost:8081'
                 withCredentials([usernamePassword(credentialsId: "${GIT_CRED}",
                     usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
 
