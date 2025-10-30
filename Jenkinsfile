@@ -184,6 +184,7 @@ pipeline {
                 script {
                     if (isUnix()) {
                         sh '''
+                            #!/bin/bash
                             mkdir -p newman
                             for f in "Author Tests" "Book Test" "Lending Tests" "Reader Tests"; do
                                 echo "Running $f..."
