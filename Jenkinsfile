@@ -99,8 +99,8 @@ pipeline {
             steps {
                 script {
                     if (isUnix()) {
+                        sh 'mvn -B clean'
                         sh '''
-                            mvn -B clean
                             echo "=== Unit Tests ==="
                             mvn -B test -Dtest="!*IntegrationTest"
                             echo "=== Mutation Tests (PIT) ==="
@@ -109,8 +109,8 @@ pipeline {
                         sh 'mvn -B jacoco:report'
 
                     } else {
+                        bat 'mvn -B clean'
                         bat '''
-                            mvn -B clean
                             echo === Unit Tests ===
                             mvn -B test -Dtest="!*IntegrationTest"
                             echo === Mutation Tests (PIT) ===
