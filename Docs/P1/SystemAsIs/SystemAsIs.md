@@ -2,7 +2,7 @@
 
 This repository follows the **architecture documentation structure** proposed by the [Software Architecture Documentation Template (SEI)](https://wiki.sei.cmu.edu/confluence/display/SAD/Software+Architecture+Documentation+Template).
 
-The goal is to organize the documentation across different abstraction levels, covering everything from the **domain model** to detailed implementation and runtime processes.
+The goal is to organize the documentation across different abstraction levels, covering everything from the **domain model** to detailed implementation and runtime processes. 
 
 ---
 
