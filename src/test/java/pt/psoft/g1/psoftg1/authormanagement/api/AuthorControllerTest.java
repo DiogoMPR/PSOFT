@@ -1,6 +1,5 @@
 package pt.psoft.g1.psoftg1.authormanagement.api;
 
-import jakarta.validation.ValidationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
