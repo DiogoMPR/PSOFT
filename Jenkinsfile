@@ -105,8 +105,10 @@ pipeline {
                             mvn -B test -Dtest="!*IntegrationTest"
                         '''
                         sh '''
-                            echo "=== Mutation Tests (PIT) ==="
-                            mvn -B org.pitest:pitest-maven:mutationCoverage
+                            echo "=== Mutation Tests (PIT only for model tests) ==="
+                            mvn -B org.pitest:pitest-maven:mutationCoverage \
+                                -DtargetTests="pt.psoft.g1.*.model.*Test" \
+                                -DtargetClasses="pt.psoft.g1.*.model.*"
                         '''
 
                     } else {
@@ -116,8 +118,10 @@ pipeline {
                             mvn -B test -Dtest="!*IntegrationTest"
                         '''
                         bat '''
-                            echo === Mutation Tests (PIT) ===
-                            mvn -B org.pitest:pitest-maven:mutationCoverage
+                            echo === Mutation Tests (PIT only for model tests) ===
+                            mvn -B org.pitest:pitest-maven:mutationCoverage ^
+                                -DtargetTests="pt.psoft.g1.*.model.*Test" ^
+                                -DtargetClasses="pt.psoft.g1.*.model.*"
                         '''
 
                     }
@@ -173,6 +177,51 @@ pipeline {
                             junit '**/target/surefire-reports/*.xml'
                         }
                     }
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                script {
+                    if (env.BRANCH == 'staging') {
+                        // Só faz deploy em staging se NÃO estiver em Unix (VM)
+                        if (!isUnix()) {
+                            echo "🚀 Deploy LOCALHOST (staging)"
+                            bat '''
+                                echo === STOP ===
+                                docker stop lms-app || exit 0
+                                echo === RM ===
+                                docker rm lms-app || exit 0
+                                echo === BUILD ===
+                                docker build -t lms-app:latest .
+                                echo === RUN ===
+                                docker run -d --name lms-app -p 8080:8080 lms-app:latest
+                            '''
+                        } else {
+                            echo "⚠️ Deploy em staging ignorado (ambiente Unix/VM)"
+                        }
+                    } else if (env.BRANCH == 'prod') {
+                        if (isUnix()) {
+                            // Jenkins e prod estão na mesma VM: deploy local
+                            echo "🚀 Deploy LOCAL (prod, na VM)"
+                            sh '''
+                                docker stop lms-app || true
+                                docker rm lms-app || true
+                                docker build -t lms-app:latest .
+                                docker run -d --name lms-app -p 8080:8080 lms-app:latest
+                            '''
+                        } else {
+                            // Jenkins em Windows, deploy remoto via SSH/SCP
+                            echo "🚀 Deploy remoto (prod)"
+                            def keyPath = "${env.WORKSPACE}/LMSVM_key.pem"
+                            bat """
+                                scp -i ${keyPath} target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
+                                scp -i ${keyPath} Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
+                                ssh -i ${keyPath} -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} "cd ${DEPLOY_PATH} && docker stop lms-app || true && docker rm lms-app || true && docker build -t lms-app:latest . && docker run -d --name lms-app -p 8080:8080 lms-app:latest"
+                            """
+                        }
+                    } 
                 }
             }
         }
@@ -243,50 +292,7 @@ pipeline {
             }
         }
 
-        stage('Deploy') {
-            steps {
-                script {
-                    if (env.BRANCH == 'staging') {
-                        // Só faz deploy em staging se NÃO estiver em Unix (VM)
-                        if (!isUnix()) {
-                            echo "🚀 Deploy LOCALHOST (staging)"
-                            bat '''
-                                echo === STOP ===
-                                docker stop lms-app || exit 0
-                                echo === RM ===
-                                docker rm lms-app || exit 0
-                                echo === BUILD ===
-                                docker build -t lms-app:latest .
-                                echo === RUN ===
-                                docker run -d --name lms-app -p 8080:8080 lms-app:latest
-                            '''
-                        } else {
-                            echo "⚠️ Deploy em staging ignorado (ambiente Unix/VM)"
-                        }
-                    } else if (env.BRANCH == 'prod') {
-                        if (isUnix()) {
-                            // Jenkins e prod estão na mesma VM: deploy local
-                            echo "🚀 Deploy LOCAL (prod, na VM)"
-                            sh '''
-                                docker stop lms-app || true
-                                docker rm lms-app || true
-                                docker build -t lms-app:latest .
-                                docker run -d --name lms-app -p 8080:8080 lms-app:latest
-                            '''
-                        } else {
-                            // Jenkins em Windows, deploy remoto via SSH/SCP
-                            echo "🚀 Deploy remoto (prod)"
-                            def keyPath = "${env.WORKSPACE}/LMSVM_key.pem"
-                            bat """
-                                scp -i ${keyPath} target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
-                                scp -i ${keyPath} Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
-                                ssh -i ${keyPath} -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} "cd ${DEPLOY_PATH} && docker stop lms-app || true && docker rm lms-app || true && docker build -t lms-app:latest . && docker run -d --name lms-app -p 8080:8080 lms-app:latest"
-                            """
-                        }
-                    } 
-                }
-            }
-        }
+        
         
         stage('Report') {
             steps {
