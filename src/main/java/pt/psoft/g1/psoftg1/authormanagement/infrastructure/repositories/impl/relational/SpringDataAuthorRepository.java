@@ -22,9 +22,9 @@ public interface SpringDataAuthorRepository extends CrudRepository<AuthorSQLData
     // Native SQL para contagem de empréstimos por autor
     @Query(value =
         "SELECT a.NAME AS name, COUNT(l.PK) AS lendings " +
-        "FROM author a " +
-        "JOIN BOOK_AUTHORS ba ON a.AUTHOR_NUMBER = ba.AUTHOR_NUMBER " +
-        "JOIN lending l ON ba.BOOK_PK = l.BOOK_PK " +
+        "FROM authorsqldata_model a " +
+        "JOIN book_authors ba ON a.AUTHOR_NUMBER = ba.AUTHOR_NUMBER " +
+        "JOIN lendingsqldata_model l ON ba.BOOK_PK = l.BOOK_PK " +
         "GROUP BY a.NAME " +
         "ORDER BY lendings DESC",
         nativeQuery = true)
@@ -32,9 +32,9 @@ public interface SpringDataAuthorRepository extends CrudRepository<AuthorSQLData
 
     // Co-autores via native SQL
     @Query(value =
-        "SELECT a.* FROM author a " +
-        "JOIN BOOK_AUTHORS ba ON a.AUTHOR_NUMBER = ba.AUTHOR_NUMBER " +
-        "WHERE ba.BOOK_PK IN (SELECT BOOK_PK FROM BOOK_AUTHORS WHERE AUTHOR_NUMBER = :authorNumber) " +
+        "SELECT a.* FROM authorsqldata_model a " +
+        "JOIN book_authors ba ON a.AUTHOR_NUMBER = ba.AUTHOR_NUMBER " +
+        "WHERE ba.BOOK_PK IN (SELECT BOOK_PK FROM book_authors WHERE AUTHOR_NUMBER = :authorNumber) " +
         "AND a.AUTHOR_NUMBER <> :authorNumber",
         nativeQuery = true)
     List<AuthorSQLDataModel> findCoAuthorsByAuthorNumber(String authorNumber);

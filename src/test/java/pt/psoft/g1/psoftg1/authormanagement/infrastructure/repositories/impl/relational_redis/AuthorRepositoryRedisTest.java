@@ -13,8 +13,6 @@ import pt.psoft.g1.psoftg1.authormanagement.infrastructure.datamodels.impl.Relat
 import pt.psoft.g1.psoftg1.authormanagement.infrastructure.mappers.impl.AuthorRedisMapper;
 import pt.psoft.g1.psoftg1.authormanagement.infrastructure.mappers.impl.AuthorSQLMapper;
 import pt.psoft.g1.psoftg1.authormanagement.infrastructure.repositories.impl.relational.SpringDataAuthorRepository;
-import pt.psoft.g1.psoftg1.authormanagement.infrastructure.repositories.impl.relational_redis.AuthorRepositoryRedisImpl;
-import pt.psoft.g1.psoftg1.authormanagement.infrastructure.repositories.impl.relational_redis.RedisAuthorSpringRepo;
 import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 
 import java.util.Optional;
