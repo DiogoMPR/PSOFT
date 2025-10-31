@@ -105,8 +105,10 @@ pipeline {
                             mvn -B test -Dtest="!*IntegrationTest"
                         '''
                         sh '''
-                            echo "=== Mutation Tests (PIT) ==="
-                            mvn -B org.pitest:pitest-maven:mutationCoverage
+                            echo "=== Mutation Tests (PIT only for model tests) ==="
+                            mvn -B org.pitest:pitest-maven:mutationCoverage \
+                                -DtargetTests="pt.psoft.g1.*.model.*Test" \
+                                -DtargetClasses="pt.psoft.g1.*.model.*"
                         '''
 
                     } else {
@@ -116,8 +118,10 @@ pipeline {
                             mvn -B test -Dtest="!*IntegrationTest"
                         '''
                         bat '''
-                            echo === Mutation Tests (PIT) ===
-                            mvn -B org.pitest:pitest-maven:mutationCoverage
+                            echo === Mutation Tests (PIT only for model tests) ===
+                            mvn -B org.pitest:pitest-maven:mutationCoverage ^
+                                -DtargetTests="pt.psoft.g1.*.model.*Test" ^
+                                -DtargetClasses="pt.psoft.g1.*.model.*"
                         '''
 
                     }

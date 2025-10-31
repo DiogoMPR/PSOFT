@@ -42,15 +42,15 @@ public interface SpringDataLendingRepository extends LendingRepoCustom, CrudRepo
     List<LendingSQLDataModel> listOutstandingByReaderNumber(@Param("readerNumber") String readerNumber);
 
     @Query(value =
-            "SELECT AVG(DATEDIFF(day, l.start_date, l.returned_date)) " +
-            "FROM Lending l"
+            "SELECT AVG(DATEDIFF(l.start_date, l.returned_date)) " +
+            "FROM lendingsqldata_model l"
             , nativeQuery = true)
     Double getAverageDuration();
 
     @Query(value =
-            "SELECT AVG(DATEDIFF(day, l.start_date, l.returned_date)) " +
-                    "FROM Lending l " +
-                    "JOIN BOOK b ON l.BOOK_PK = b.PK " +
+            "SELECT AVG(DATEDIFF(l.start_date, l.returned_date)) " +
+                    "FROM lendingsqldata_model l " +
+                    "JOIN book b ON l.BOOK_PK = b.PK " +
                     "WHERE b.ISBN = :isbn"
             , nativeQuery = true)
     Double getAvgLendingDurationByIsbn(@Param("isbn") String isbn);

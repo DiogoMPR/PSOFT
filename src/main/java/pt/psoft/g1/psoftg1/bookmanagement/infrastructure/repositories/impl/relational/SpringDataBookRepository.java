@@ -32,13 +32,13 @@ public interface SpringDataBookRepository extends CrudRepository<BookSQLDataMode
     List<BookSQLDataModel> findByTitle(@Param("title") String title);
 
     @Query(value = "SELECT b.* FROM book b " +
-            "JOIN BOOK_AUTHORS ba ON b.PK = ba.BOOK_PK " +
-            "JOIN author a ON ba.AUTHOR_NUMBER = a.AUTHOR_NUMBER " +
+            "JOIN book_authors ba ON b.PK = ba.BOOK_PK " +
+            "JOIN authorsqldata_model a ON ba.AUTHOR_NUMBER = a.AUTHOR_NUMBER " +
             "WHERE a.NAME LIKE :authorName", nativeQuery = true)
     List<BookSQLDataModel> findByAuthorName(@Param("authorName") String authorName);
 
     @Query(value = "SELECT b.* FROM book b " +
-            "JOIN BOOK_AUTHORS ba ON b.PK = ba.BOOK_PK " +
+            "JOIN book_authors ba ON b.PK = ba.BOOK_PK " +
             "WHERE ba.AUTHOR_NUMBER = :authorNumber", nativeQuery = true)
     List<BookSQLDataModel> findBooksByAuthorNumber(@Param("authorNumber") String authorNumber);
 
