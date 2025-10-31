@@ -9,6 +9,7 @@ Adaptado para:
 
 pipeline {
     agent any
+    options { skipDefaultCheckout() }
 
     environment {
         BRANCH = "${env.GIT_BRANCH ?: env.BRANCH_NAME}"
@@ -30,8 +31,67 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                checkout scm
-                echo "🚀 Branch atual: ${BRANCH}"
+                script {
+                    withCredentials([usernamePassword(credentialsId: "${GIT_CRED}",
+                        usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
+
+                        if (env.BRANCH == 'staging') {
+                            echo "🔀 Merge local: dev → staging (sem push)"
+                            if (isUnix()) {
+                                sh """
+                                    if [ ! -d ".git" ]; then
+                                        git init
+                                        git remote add origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    else
+                                        git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    fi
+                                    git fetch origin
+                                    git checkout -B staging origin/staging
+                                    git merge --no-edit origin/dev
+                                """
+                            } else {
+                                bat """
+                                    rmdir /S /Q .
+                                    git init
+                                    git remote add origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git || git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    git fetch origin
+                                    git checkout -B staging origin/staging
+                                    git merge --no-edit origin/dev
+                                """
+                            }
+                        } else if (env.BRANCH == 'prod') {
+                            echo "🔀 Merge local: staging → prod (sem push)"
+                            if (isUnix()) {
+                                sh """
+                                    if [ ! -d ".git" ]; then
+                                        git init
+                                        git remote add origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    else
+                                        git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    fi
+                                    git fetch origin
+                                    git reset --hard
+                                    git clean -fdx
+                                    git checkout -B prod origin/prod
+                                    git merge --no-edit origin/staging
+                                """
+                            } else {
+                                bat """
+                                    rmdir /S /Q .
+                                    git init
+                                    git remote add origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git || git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git
+                                    git fetch origin
+                                    git checkout -B prod origin/prod
+                                    git merge --no-edit origin/staging
+                                """
+                            }
+                        } else {
+                            // Para dev e outras branches, faz checkout normal
+                            checkout scm
+                        }
+                    }
+                    echo "🚀 Branch atual: ${env.BRANCH}"
+                }
             }
         }
 
@@ -39,31 +99,35 @@ pipeline {
             steps {
                 script {
                     if (isUnix()) {
+                        sh 'mvn -B clean'
                         sh '''
                             echo "=== Unit Tests ==="
                             mvn -B test -Dtest="!*IntegrationTest"
-                            # echo "=== Mutation Tests (PIT) ==="
-                            # mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
+                        sh '''
+                            echo "=== Mutation Tests (PIT) ==="
+                            mvn -B org.pitest:pitest-maven:mutationCoverage
+                        '''
+                        sh 'mvn -B jacoco:report'
+
                     } else {
+                        bat 'mvn -B clean'
                         bat '''
                             echo === Unit Tests ===
                             mvn -B test -Dtest="!*IntegrationTest"
-                            REM echo === Mutation Tests (PIT) ===
-                            REM mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
+                        bat '''
+                            echo === Mutation Tests (PIT) ===
+                            mvn -B org.pitest:pitest-maven:mutationCoverage
+                        '''
+                        bat 'mvn -B jacoco:report'
+
                     }
                 }
             }
             post {
                 always {
                     junit '**/target/surefire-reports/*.xml'
-                    // publishHTML([allowMissing: true,
-                    //     keepAll: true,
-                    //     alwaysLinkToLastBuild: true,
-                    //     reportDir: 'target/pit-reports',
-                    //     reportFiles: 'index.html',
-                    //     reportName: 'Mutation Test Report'])
                 }
             }
         }
@@ -73,9 +137,9 @@ pipeline {
                 script {
                     echo "📦 Building JAR"
                     if (isUnix()) {
-                        sh 'mvn -B -DskipTests clean package'
+                        sh 'mvn -B -DskipTests package'
                     } else {
-                        bat 'mvn -B -DskipTests clean package'
+                        bat 'mvn -B -DskipTests package'
                     }
                 }
             }
@@ -125,21 +189,27 @@ pipeline {
             }
         }
 
-        stage('Smoke Tests (Postman)') {
+        stage('E2E Tests') {
             when { anyOf { branch 'prod' } }
             steps {
-                echo "🧪 Running Postman Smoke Tests (Newman)..."
+                echo "🧪 Running Postman E2E Tests (Newman)..."
                 script {
                     if (isUnix()) {
-                        sh '''
-                            mkdir -p newman
-                            for f in "Author Tests" "Book Test" "Lending Tests" "Reader Tests"; do
-                                echo "Running $f..."
-                                newman run "src/main/resources/assets/$f.postman_collection.json" \
-                                    --reporters cli,junitfull \
-                                    --reporter-junitfull-export "newman/${f// /-}-report.xml" || echo "$f completed (some may have failed)."
-                            done
-                        '''
+                         sh '''
+                             mkdir -p newman
+                             newman run "src/main/resources/assets/Author Tests.postman_collection.json" \
+                                 --reporters cli,junitfull \
+                                 --reporter-junitfull-export "newman/author-report.xml" || echo "Author Tests completed."
+                             newman run "src/main/resources/assets/Book Test.postman_collection.json" \
+                                 --reporters cli,junitfull \
+                                 --reporter-junitfull-export "newman/book-report.xml" || echo "Book Test completed."
+                             newman run "src/main/resources/assets/Lending Tests.postman_collection.json" \
+                                 --reporters cli,junitfull \
+                                 --reporter-junitfull-export "newman/lending-report.xml" || echo "Lending Tests completed."
+                             newman run "src/main/resources/assets/Reader Tests.postman_collection.json" \
+                                 --reporters cli,junitfull \
+                                 --reporter-junitfull-export "newman/reader-report.xml" || echo "Reader Tests completed."
+                         '''
                     } else {
                         bat '''
                             if not exist newman mkdir newman
@@ -173,77 +243,13 @@ pipeline {
             }
         }
 
-        stage('Auto Merge') {
-            steps {
-                script {
-                    withCredentials([usernamePassword(credentialsId: "${GIT_CRED}",
-                        usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
-
-                        if (BRANCH == 'dev') {
-                            echo "🔀 Merge automático: dev → staging"
-                            if (isUnix()) {
-                                sh """
-                                    git config user.email "jenkins@ci"
-                                    git config user.name "Jenkins CI"
-                                    git fetch origin
-                                    git checkout staging || git checkout -b staging origin/staging
-                                    git merge --no-edit origin/dev
-                                    git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} staging
-                                """
-                            } else {
-                                bat """
-                                    git config user.email "jenkins@ci"
-                                    git config user.name "Jenkins CI"
-                                    git fetch origin
-                                    git checkout staging || git checkout -b staging origin/staging
-                                    git merge --no-edit origin/dev
-                                    git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} staging
-                                """
-                            }
-                        } else if (BRANCH == 'staging') {
-                            echo "🔀 Merge automático: staging → prod"
-                            if (isUnix()) {
-                                sh """
-                                    git config user.email "jenkins@ci"
-                                    git config user.name "Jenkins CI"
-                                    git fetch origin
-                                    git checkout prod || git checkout -b prod origin/prod
-                                    git pull origin prod
-                                    git merge --no-edit origin/staging
-                                    git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} prod
-                                """
-                            } else {
-                                bat """
-                                    git config user.email "jenkins@ci"
-                                    git config user.name "Jenkins CI"
-                                    git fetch origin
-                                    git checkout prod || git checkout -b prod origin/prod
-                                    git pull origin prod
-                                    git merge --no-edit origin/staging
-                                    git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} prod
-                                """
-                            }
-                        } else {
-                            echo "ℹ️ Branch ${BRANCH}: sem merge automático."
-                        }
-                    }
-                }
-            }
-        }
-
         stage('Deploy') {
             steps {
                 script {
-                    if (BRANCH == 'staging') {
-                        echo "🚀 Deploy LOCALHOST (staging)"
-                        if (isUnix()) {
-                            sh '''
-                                docker stop lms-app || true
-                                docker rm lms-app || true
-                                docker build -t lms-app:latest .
-                                docker run -d --name lms-app -p 8080:8080 lms-app:latest
-                            '''
-                        } else {
+                    if (env.BRANCH == 'staging') {
+                        // Só faz deploy em staging se NÃO estiver em Unix (VM)
+                        if (!isUnix()) {
+                            echo "🚀 Deploy LOCALHOST (staging)"
                             bat '''
                                 echo === STOP ===
                                 docker stop lms-app || exit 0
@@ -254,31 +260,28 @@ pipeline {
                                 echo === RUN ===
                                 docker run -d --name lms-app -p 8080:8080 lms-app:latest
                             '''
+                        } else {
+                            echo "⚠️ Deploy em staging ignorado (ambiente Unix/VM)"
                         }
-                    } else if (BRANCH == 'prod') {
-                        echo "🚀 Deploy remoto (prod)"
-                        script {
+                    } else if (env.BRANCH == 'prod') {
+                        if (isUnix()) {
+                            // Jenkins e prod estão na mesma VM: deploy local
+                            echo "🚀 Deploy LOCAL (prod, na VM)"
+                            sh '''
+                                docker stop lms-app || true
+                                docker rm lms-app || true
+                                docker build -t lms-app:latest .
+                                docker run -d --name lms-app -p 8080:8080 lms-app:latest
+                            '''
+                        } else {
+                            // Jenkins em Windows, deploy remoto via SSH/SCP
+                            echo "🚀 Deploy remoto (prod)"
                             def keyPath = "${env.WORKSPACE}/LMSVM_key.pem"
-                            if (isUnix()) {
-                                sh """
-                                    chmod 600 ${keyPath}
-                                    scp -i ${keyPath} target/${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
-                                    scp -i ${keyPath} Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
-                                    ssh -i ${keyPath} -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} '
-                                        cd ${DEPLOY_PATH} &&
-                                        docker stop lms-app || true &&
-                                        docker rm lms-app || true &&
-                                        docker build -t lms-app:latest . &&
-                                        docker run -d --name lms-app -p 8080:8080 lms-app:latest
-                                    '
-                                """
-                            } else {
-                                bat """
-                                    scp -i ${keyPath} target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
-                                    scp -i ${keyPath} Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
-                                    ssh -i ${keyPath} -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} "cd ${DEPLOY_PATH} && docker stop lms-app || true && docker rm lms-app || true && docker build -t lms-app:latest . && docker run -d --name lms-app -p 8080:8080 lms-app:latest"
-                                """
-                            }
+                            bat """
+                                scp -i ${keyPath} target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
+                                scp -i ${keyPath} Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
+                                ssh -i ${keyPath} -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} "cd ${DEPLOY_PATH} && docker stop lms-app || true && docker rm lms-app || true && docker build -t lms-app:latest . && docker run -d --name lms-app -p 8080:8080 lms-app:latest"
+                            """
                         }
                     } 
                 }
@@ -292,16 +295,70 @@ pipeline {
                     reportDir: 'target/pit-reports', reportFiles: 'index.html', reportName: 'Mutation (PIT)'])
                 publishHTML([allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
                     reportDir: 'newman', reportFiles: '*.xml', reportName: 'Smoke Tests (Newman)'])
+                publishHTML([allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
+                    reportDir: 'target/site/jacoco', reportFiles: 'index.html', reportName: 'Coverage (JaCoCo)'])
             }
         }
     }
 
     post {
         success {
-            echo "✅ Pipeline concluída com sucesso para branch ${BRANCH}"
+            script {
+                // Definir URL do Jenkins conforme o SO
+                def JENKINS_URL = 'http://localhost:8081'
+                withCredentials([
+                    usernamePassword(credentialsId: "${GIT_CRED}", usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN'),
+                    string(credentialsId: 'jenkins-api-user', variable: 'JENKINS_TOKEN')
+                ]) {
+
+                    if (env.BRANCH == 'staging') {
+                        echo "🔀 Push merge: dev → staging (apenas se tudo passou)"
+                        if (isUnix()) {
+                            sh """
+                                git push https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git staging
+                            """
+                            echo "🔔 Trigger automático da pipeline de prod"
+                            sh """
+                                curl -X POST "${JENKINS_URL}/job/library-system-multibranch/job/prod/build" --user "admin:${JENKINS_TOKEN}"
+                            """
+                        } else {
+                            bat """
+                                git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} staging
+                            """
+                            echo "🔔 Trigger automático da pipeline de prod"
+                            bat """
+                                curl -X POST "${JENKINS_URL}/job/library-system-multibranch/job/prod/build" --user "admin:${JENKINS_TOKEN}"
+                            """
+                        }
+                    } else if (env.BRANCH == 'prod') {
+                        echo "🔀 Push merge: staging → prod (apenas se tudo passou)"
+                        if (isUnix()) {
+                            sh """
+                                git push https://${GIT_USER}:${GIT_TOKEN}@github.com/DiogoMPR/1220812_1221033_2526.git prod
+                            """
+                        } else {
+                            bat """
+                                git push https://${GIT_USER}:${GIT_TOKEN}@${REPO_HTTPS.replace('https://','')} prod
+                            """
+                        }
+                    } else if (env.BRANCH == 'dev') {
+                        echo "🔔 Trigger automático da pipeline de staging"
+                        if (isUnix()) {
+                            sh """
+                                curl -X POST "${JENKINS_URL}/job/library-system-multibranch/job/staging/build" --user "admin:${JENKINS_TOKEN}"
+                            """
+                        } else {
+                            bat """
+                                curl -X POST "${JENKINS_URL}/job/library-system-multibranch/job/staging/build" --user "admin:${JENKINS_TOKEN}"
+                            """
+                        }
+                    }
+                }
+            }
+            echo "✅ Pipeline concluída com sucesso para branch ${env.BRANCH}"
         }
         failure {
-            echo "❌ Pipeline falhou para branch ${BRANCH}"
+            echo "❌ Pipeline falhou para branch ${env.BRANCH}"
         }
     }
 }
