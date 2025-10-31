@@ -46,7 +46,6 @@ public class AuthorController {
     private final FileStorageService fileStorageService;
     private final BookViewMapper bookViewMapper;
 
-
     //Create
     @Operation(summary = "Creates a new Author")
     @PostMapping
