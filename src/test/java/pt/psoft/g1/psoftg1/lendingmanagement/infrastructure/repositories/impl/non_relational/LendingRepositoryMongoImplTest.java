@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.springframework.dao.DataAccessException;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
 import org.springframework.data.mongodb.core.aggregation.AggregationResults;
@@ -14,7 +13,6 @@ import pt.psoft.g1.psoftg1.lendingmanagement.infrastructure.datamodels.impl.Lend
 import pt.psoft.g1.psoftg1.lendingmanagement.infrastructure.mappers.impl.LendingMongoMapper;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
