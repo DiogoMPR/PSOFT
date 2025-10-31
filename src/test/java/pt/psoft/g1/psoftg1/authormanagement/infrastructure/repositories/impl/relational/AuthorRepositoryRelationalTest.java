@@ -1,4 +1,4 @@
-package pt.psoft.g1.psoftg1.authormanagement.infrastructure.repositories;
+package pt.psoft.g1.psoftg1.authormanagement.infrastructure.repositories.impl.relational;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,11 +27,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-/**
- * Functional Opaque-Box Tests
- * SUT: AuthorRepositoryRelationalImpl
- * Testa operações de repositório sem conhecer detalhes SQL internos
- */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("AuthorRepositoryRelational - Opaque-Box Tests")
 class AuthorRepositoryRelationalTest {
@@ -59,7 +54,6 @@ class AuthorRepositoryRelationalTest {
         );
     }
 
-    /*
     @Test
     @DisplayName("Should find author by number when exists")
     void testFindByAuthorNumber_Found() {
@@ -251,6 +245,4 @@ class AuthorRepositoryRelationalTest {
         assertTrue(result.stream().anyMatch(a -> a.getName().equals("John Doe")));
         assertTrue(result.stream().anyMatch(a -> a.getName().equals("John Smith")));
     }
-
-     */
 }

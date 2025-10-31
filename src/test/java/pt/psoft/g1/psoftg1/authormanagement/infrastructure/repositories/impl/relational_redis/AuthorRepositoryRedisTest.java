@@ -1,4 +1,4 @@
-package pt.psoft.g1.psoftg1.authormanagement.infrastructure.repositories;
+package pt.psoft.g1.psoftg1.authormanagement.infrastructure.repositories.impl.relational_redis;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,11 +23,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-/**
- * Functional Opaque-Box Tests
- * SUT: AuthorRepositoryRedisImpl (Cache-aside pattern)
- * Testa comportamento de cache sem conhecer detalhes internos
- */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("AuthorRepositoryRedis - Opaque-Box Tests")
 class AuthorRepositoryRedisTest {
@@ -65,8 +60,6 @@ class AuthorRepositoryRedisTest {
                 "FGHJKFSDF", "John Doe", "Biography", "photo.jpg", 1L
         );
     }
-
-    /*
 
     @Test
     @DisplayName("Should return from cache when author exists in Redis")
@@ -240,6 +233,4 @@ class AuthorRepositoryRedisTest {
         verify(sqlRepo, times(1)).findAll();
         verify(redisRepo, never()).findAll();
     }
-
-     */
 }

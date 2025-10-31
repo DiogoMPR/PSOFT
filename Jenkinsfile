@@ -108,7 +108,6 @@ pipeline {
                             echo "=== Mutation Tests (PIT) ==="
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
-                        sh 'mvn -B jacoco:report'
 
                     } else {
                         bat 'mvn -B clean'
@@ -120,7 +119,6 @@ pipeline {
                             echo === Mutation Tests (PIT) ===
                             mvn -B org.pitest:pitest-maven:mutationCoverage
                         '''
-                        bat 'mvn -B jacoco:report'
 
                     }
                 }
@@ -158,11 +156,13 @@ pipeline {
                             echo "=== Integration Tests (IntegrationTest suffix) ==="
                             mvn -B test -Dtest="*IntegrationTest"
                         '''
+                        sh 'mvn -B jacoco:report'
                     } else {
                         bat '''
                             echo "=== Integration Tests (IntegrationTest suffix) ==="
                             mvn -B test -Dtest="*IntegrationTest"
                         '''
+                        bat 'mvn -B jacoco:report'
                     }
                 }
             }

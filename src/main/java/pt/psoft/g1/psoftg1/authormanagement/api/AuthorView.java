@@ -22,8 +22,6 @@ public class AuthorView {
     @Setter
     @Getter
     private Map<String, Object> _links = new HashMap<>();
-
-
 }
 
 

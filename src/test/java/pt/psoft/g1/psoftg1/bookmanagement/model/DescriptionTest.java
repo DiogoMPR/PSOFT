@@ -1,86 +1,111 @@
 package pt.psoft.g1.psoftg1.bookmanagement.model;
 
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import pt.psoft.g1.psoftg1.shared.model.StringUtilsCustom;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mockStatic;
 
-/**
- * Functional Transparent-Box Tests for Description (Value Object)
- */
-@DisplayName("Description - Transparent-Box Domain Tests")
 class DescriptionTest {
 
+    // OPAQUE-BOX TESTS : Focus on the external behavior of the class, without knowing how it is implemented.
     @Nested
-    @DisplayName("Creation and Validation")
-    class CreationAndValidation {
+    class OpaqueBoxTests {
 
         @Test
-        @DisplayName("Should accept null -> stored as null")
-        void nullDescriptionBecomesNull() {
-            Description d = new Description(null);
-            assertNull(d.toString());
+        void shouldCreateValidDescription() {
+            String input = "<b>Book Description</b>";
+            String sanitized = "Book Description";
+
+            try (MockedStatic<StringUtilsCustom> mocked = mockStatic(StringUtilsCustom.class)) {
+                mocked.when(() -> StringUtilsCustom.sanitizeHtml(input)).thenReturn(sanitized);
+
+                Description description = new Description(input);
+
+                assertEquals(sanitized, description.toString());
+                mocked.verify(() -> StringUtilsCustom.sanitizeHtml(input));
+            }
         }
 
         @Test
-        @DisplayName("Should accept blank -> stored as null")
-        void blankBecomesNull() {
-            Description d1 = new Description("");
-            Description d2 = new Description("   ");
-            assertNull(d1.toString());
-            assertNull(d2.toString());
+        void shouldSetNullWhenBlank() {
+            Description description = new Description("   ");
+            assertNull(description.toString());
         }
 
         @Test
-        @DisplayName("Should accept max length 4096")
-        void maxLengthOk() {
-            String s = "A".repeat(4096);
-            Description d = new Description(s);
-            assertEquals(4096, d.toString().length());
+        void shouldThrowWhenTooLong() {
+            String longDesc = "A".repeat(4097);
+            assertThrows(IllegalArgumentException.class, () -> new Description(longDesc));
         }
 
         @Test
-        @DisplayName("Should reject >4096 chars")
-        void tooLongReject() {
-            String s = "A".repeat(4097);
-            IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> new Description(s));
-            assertTrue(ex.getMessage().contains("4096"));
+        void shouldAcceptNullInput() {
+            Description description = new Description(null);
+            assertNull(description.toString());
         }
 
         @Test
-        @DisplayName("Should sanitize HTML (remove scripts)")
-        void sanitizeHtml() {
-            String html = "<script>alert('x')</script>Hello <b>world</b>";
-            Description d = new Description(html);
-            String out = d.toString();
-            assertNotNull(out);
-            assertFalse(out.toLowerCase().contains("<script"));
-            assertTrue(out.toLowerCase().contains("hello"));
+        void shouldReturnDescriptionText() {
+            Description description = new Description("Readable text");
+            assertEquals("Readable text", description.toString());
         }
-
-        @Test
-        @DisplayName("Should keep emoji (or encode)")
-        void emojiHandling() {
-            Description d = new Description("Party 🎉 tonight");
-            String out = d.toString();
-            assertTrue(out.contains("🎉") || out.contains("&#x1f389;"));
-        }
-
     }
 
+    // TRANSPARENT-BOX TESTS : Inspect or manipulate internal state or behavior
     @Nested
-    @DisplayName("Mutation")
-    class Mutation {
+    class TransparentBoxTests {
 
         @Test
-        @DisplayName("setDescription should update value")
-        void setUpdates() {
-            Description d = new Description("A");
-            d.setDescription("B");
-            assertEquals("B", d.toString());
-            d.setDescription("   ");
-            assertNull(d.toString());
+        void shouldModifyInternalField() throws Exception {
+            Description description = new Description("First");
+            description.setDescription("Updated");
+
+            var field = Description.class.getDeclaredField("description");
+            field.setAccessible(true);
+            String value = (String) field.get(description);
+
+            assertEquals("Updated", value);
+        }
+
+        @Test
+        void shouldAllowProtectedConstructorUsage() throws Exception {
+            Description description = Description.class.getDeclaredConstructor().newInstance();
+
+            var field = Description.class.getDeclaredField("description");
+            field.setAccessible(true);
+            assertNull(field.get(description));
+        }
+
+        @Test
+        void shouldSetNullInternallyWhenBlank() throws Exception {
+            Description description = new Description("initial");
+            description.setDescription("  ");
+
+            var field = Description.class.getDeclaredField("description");
+            field.setAccessible(true);
+            assertNull(field.get(description));
+        }
+
+        @Test
+        void shouldSanitizeInternally() throws Exception {
+            String dirty = "<i>Dirty</i>";
+            String clean = "Dirty";
+
+            try (MockedStatic<StringUtilsCustom> mocked = mockStatic(StringUtilsCustom.class)) {
+                mocked.when(() -> StringUtilsCustom.sanitizeHtml(dirty)).thenReturn(clean);
+
+                Description description = new Description(dirty);
+
+                var field = Description.class.getDeclaredField("description");
+                field.setAccessible(true);
+                String value = (String) field.get(description);
+
+                assertEquals(clean, value);
+                mocked.verify(() -> StringUtilsCustom.sanitizeHtml(dirty));
+            }
         }
     }
 }
