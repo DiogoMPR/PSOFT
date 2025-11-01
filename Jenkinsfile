@@ -156,17 +156,65 @@ pipeline {
             steps {
                 script {
                     if (isUnix()) {
-                        sh '''
-                            echo "=== Integration Tests (IntegrationTest suffix) ==="
-                            mvn -B test -Dtest="*IntegrationTest"
-                        '''
+                        sh 'echo "=== Integration Tests (IntegrationTest suffix) ==="'
+                        sh 'mvn -B test -Dtest="*IntegrationTest"'
                         sh 'mvn -B jacoco:report'
-                    } else {
-                        bat '''
-                            echo "=== Integration Tests (IntegrationTest suffix) ==="
-                            mvn -B test -Dtest="*IntegrationTest"
+                        sh '''
+                            CSV=target/site/jacoco/jacoco.csv
+                            if [ ! -f "$CSV" ]; then
+                              echo "❌ Ficheiro JaCoCo CSV não encontrado: $CSV"
+                              exit 1
+                            fi
                         '''
+                        // Soma INSTRUCTION_MISSED e INSTRUCTION_COVERED de todas as linhas (exceto header)
+                        sh '''
+                            MISSED=$(awk -F, 'NR>1 {sum+=$4} END {print sum}' target/site/jacoco/jacoco.csv)
+                            COVERED=$(awk -F, 'NR>1 {sum+=$5} END {print sum}' target/site/jacoco/jacoco.csv)
+                            echo $MISSED > missed.txt
+                            echo $COVERED > covered.txt
+                        '''
+                        sh '''
+                            COVERED=$(cat covered.txt)
+                            MISSED=$(cat missed.txt)
+                            TOTAL=$((COVERED + MISSED))
+                            if [ "$TOTAL" -eq 0 ]; then
+                              echo "❌ Não foi possível calcular a cobertura."
+                              exit 1
+                            fi
+                            COVERAGE=$(awk "BEGIN { printf \\"%.2f\\", ($COVERED/($COVERED+$MISSED))*100 }")
+                            echo "Cobertura global: $COVERAGE%"
+                            if (( $(echo "$COVERAGE <= 40" | bc -l) )); then
+                              echo "❌ Quality Gate falhou: cobertura ($COVERAGE%) ≤ 40%"
+                              exit 1
+                            else
+                              echo "✅ Quality Gate passou: cobertura ($COVERAGE%) > 40%"
+                            fi
+                        '''
+                    } else {
+                        bat 'echo === Integration Tests (IntegrationTest suffix) ==='
+                        bat 'mvn -B test -Dtest="*IntegrationTest"'
                         bat 'mvn -B jacoco:report'
+                        bat '''
+                            set CSV=target\\site\\jacoco\\jacoco.csv
+                            if not exist %CSV% (
+                              echo ❌ Ficheiro JaCoCo CSV não encontrado: %CSV%
+                              exit /b 1
+                            )
+                        '''
+                        // Soma INSTRUCTION_MISSED e INSTRUCTION_COVERED de todas as linhas (exceto header)
+                        bat '''
+                            powershell -Command "$missed=0; $covered=0; Get-Content target\\site\\jacoco\\jacoco.csv | Select-Object -Skip 1 | ForEach-Object { $cols = $_.Split(','); $missed += [int]$cols[3]; $covered += [int]$cols[4] }; Set-Content missed.txt $missed; Set-Content covered.txt $covered"
+                        '''
+                        bat '''
+                            set /p covered=<covered.txt
+                            set /p missed=<missed.txt
+                            set /a total=%covered%+%missed%
+                            if %total%==0 (
+                              echo ❌ Não foi possível calcular a cobertura.
+                              exit /b 1
+                            )
+                            powershell -Command "$cov=([double]%covered%)/([double]%covered%+[double]%missed%)*100; Write-Host ('Cobertura global: {0:N2}%%' -f $cov); if ($cov -le 40) { Write-Host '❌ Quality Gate falhou: cobertura (' $cov '%) ≤ 40%'; exit 1 } else { Write-Host '✅ Quality Gate passou: cobertura (' $cov '%) > 40%' }"
+                        '''
                     }
                 }
             }
