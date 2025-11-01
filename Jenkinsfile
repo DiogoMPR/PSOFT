@@ -160,14 +160,19 @@ pipeline {
                         sh 'mvn -B test -Dtest="*IntegrationTest"'
                         sh 'mvn -B jacoco:report'
                         sh '''
-                            JACOCO=target/site/jacoco/jacoco.xml
-                            if [ ! -f "$JACOCO" ]; then
-                              echo "❌ Ficheiro JaCoCo não encontrado: $JACOCO"
+                            CSV=target/site/jacoco/jacoco.csv
+                            if [ ! -f "$CSV" ]; then
+                              echo "❌ Ficheiro JaCoCo CSV não encontrado: $CSV"
                               exit 1
                             fi
                         '''
-                        sh 'COVERED=$(grep -oP \'<counter type="INSTRUCTION" covered="\\K[0-9]+\' target/site/jacoco/jacoco.xml | head -1); echo $COVERED > covered.txt'
-                        sh 'MISSED=$(grep -oP \'<counter type="INSTRUCTION" [^>]*missed="\\K[0-9]+\' target/site/jacoco/jacoco.xml | head -1); echo $MISSED > missed.txt'
+                        // Soma INSTRUCTION_MISSED e INSTRUCTION_COVERED de todas as linhas (exceto header)
+                        sh '''
+                            MISSED=$(awk -F, 'NR>1 {sum+=$4} END {print sum}' target/site/jacoco/jacoco.csv)
+                            COVERED=$(awk -F, 'NR>1 {sum+=$5} END {print sum}' target/site/jacoco/jacoco.csv)
+                            echo $MISSED > missed.txt
+                            echo $COVERED > covered.txt
+                        '''
                         sh '''
                             COVERED=$(cat covered.txt)
                             MISSED=$(cat missed.txt)
@@ -190,15 +195,16 @@ pipeline {
                         bat 'mvn -B test -Dtest="*IntegrationTest"'
                         bat 'mvn -B jacoco:report'
                         bat '''
-                            set JACOCO=target\\site\\jacoco\\jacoco.xml
-                            if not exist %JACOCO% (
-                              echo ❌ Ficheiro JaCoCo não encontrado: %JACOCO%
+                            set CSV=target\\site\\jacoco\\jacoco.csv
+                            if not exist %CSV% (
+                              echo ❌ Ficheiro JaCoCo CSV não encontrado: %CSV%
                               exit /b 1
                             )
                         '''
-                        bat 'for /f "tokens=2 delims== " %%a in (\'findstr /C:"counter type=\\"INSTRUCTION\\"" target\\site\\jacoco\\jacoco.xml\') do (set line=%%a) & echo !line! > line.txt'
-                        bat 'for /f "tokens=2 delims=\\"" %%a in (line.txt) do set covered=%%a & echo %%a > covered.txt'
-                        bat 'for /f "tokens=4 delims=\\"" %%a in (line.txt) do set missed=%%a & echo %%a > missed.txt'
+                        // Soma INSTRUCTION_MISSED e INSTRUCTION_COVERED de todas as linhas (exceto header)
+                        bat '''
+                            powershell -Command "$missed=0; $covered=0; Get-Content target\\site\\jacoco\\jacoco.csv | Select-Object -Skip 1 | ForEach-Object { $cols = $_.Split(','); $missed += [int]$cols[3]; $covered += [int]$cols[4] }; Set-Content missed.txt $missed; Set-Content covered.txt $covered"
+                        '''
                         bat '''
                             set /p covered=<covered.txt
                             set /p missed=<missed.txt
