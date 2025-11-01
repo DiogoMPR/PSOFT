@@ -8,6 +8,21 @@
 	"item": [
 		{
 			"name": "Autenticaçao Como librarian",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// Guarda o token JWT na variável de ambiente",
+							"var jsonData = pm.response.json();",
+							"if(jsonData.token){",
+							"    pm.environment.set(\"jwt_token\", jsonData.token);",
+							"}"
+						]
+					}
+				}
+			],
 			"request": {
 				"method": "POST",
 				"header": [],
@@ -43,7 +58,13 @@
 					"type": "noauth"
 				},
 				"method": "POST",
-				"header": [],
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{jwt_token}}",
+						"type": "text"
+					}
+				],
 				"body": {
 					"mode": "raw",
 					"raw": "{\n    \"name\": \"Irineu José\",\n    \"bio\": \"Bio do ireneu José \"\n}",
@@ -54,7 +75,7 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:8080/api/author",
+					"raw": "http://localhost:8080/api/authors",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -62,14 +83,14 @@
 					"port": "8080",
 					"path": [
 						"api",
-						"author"
+						"authors"
 					]
 				}
 			},
 			"response": []
 		},
 		{
-			"name": "Know an author’s detail",
+			"name": "Know an author’s detail (Tolkien)",
 			"protocolProfileBehavior": {
 				"disableBodyPruning": true
 			},
@@ -78,18 +99,15 @@
 					"type": "noauth"
 				},
 				"method": "GET",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{jwt_token}}",
+						"type": "text"
 					}
-				},
+				],
 				"url": {
-					"raw": "http://localhost:8080/api/author/3",
+					"raw": "http://localhost:8080/api/authors/.5ckH-",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -97,32 +115,29 @@
 					"port": "8080",
 					"path": [
 						"api",
-						"author",
-						"3"
+						"authors",
+						".5ckH-"
 					]
 				}
 			},
 			"response": []
 		},
 		{
-			"name": "Search Authors By name",
+			"name": "Search Authors By name (Tolkien)",
 			"protocolProfileBehavior": {
 				"disableBodyPruning": true
 			},
 			"request": {
 				"method": "GET",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{jwt_token}}",
+						"type": "text"
 					}
-				},
+				],
 				"url": {
-					"raw": "http://localhost:8080/api/author?name=Author3",
+					"raw": "http://localhost:8080/api/authors?name=J R R Tolkien",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -130,12 +145,12 @@
 					"port": "8080",
 					"path": [
 						"api",
-						"author"
+						"authors"
 					],
 					"query": [
 						{
 							"key": "name",
-							"value": "Author3"
+							"value": "J R R Tolkien"
 						}
 					]
 				}
@@ -143,12 +158,18 @@
 			"response": []
 		},
 		{
-			"name": "Get Author by AuthorNumber",
+			"name": "Get Author by AuthorNumber (Manuel Antonio Pina)",
 			"request": {
 				"method": "GET",
-				"header": [],
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{jwt_token}}",
+						"type": "text"
+					}
+				],
 				"url": {
-					"raw": "http://localhost:8080/api/author/2",
+					"raw": "http://localhost:8080/api/authors/7pwJdB",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -156,27 +177,32 @@
 					"port": "8080",
 					"path": [
 						"api",
-						"author",
-						"2"
+						"authors",
+						"7pwJdB"
 					]
 				}
 			},
 			"response": []
 		},
 		{
-			"name": "Update Author",
+			"name": "Update Author (Tolkien)",
 			"request": {
 				"method": "PATCH",
 				"header": [
 					{
 						"key": "If-Match",
-						"value": "1",
+						"value": "0",
+						"type": "text"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{jwt_token}}",
 						"type": "text"
 					}
 				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n    \"name\":\"author2\",\n    \"bio\":\"bio authorrr v3\"\n}",
+					"raw": "{\n    \"name\":\"J R R Tolkien\",\n    \"bio\":\"Nova bio do Tolkien\"\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -184,7 +210,7 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:8080/api/author/2",
+					"raw": "http://localhost:8080/api/authors/.5ckH-",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -192,8 +218,8 @@
 					"port": "8080",
 					"path": [
 						"api",
-						"author",
-						"2"
+						"authors",
+						".5ckH-"
 					]
 				}
 			},
