@@ -18,7 +18,7 @@ import static org.mockito.Mockito.*;
  * and ensure isolation by mocking external dependencies (no Spring context is used).
  * </p>
  */
-class IsbnApiConfigTest {
+class IsbnApiConfigIntegrationTest {
 
     // OPAQUE-BOX TESTS : Focus on the external behavior of the class, without knowing how it is implemented.
     @Nested

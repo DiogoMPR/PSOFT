@@ -1,4 +1,4 @@
-package pt.psoft.g1.psoftg1.idGeneration;
+package pt.psoft.g1.psoftg1.configuration.integration;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * <p><b>SUT:</b> Entire ID Generation subsystem</p>
  */
 @SpringBootTest(classes = PsoftG1Application.class)
-class IdGenerationEndToEndTest {
+class IdGenerationIntegrationTest {
 
     /**
      * Scenario 1: When YAML config specifies `base65`, system should use Base65IdStrategy.

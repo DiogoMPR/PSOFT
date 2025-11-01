@@ -20,7 +20,7 @@ import static org.mockito.Mockito.*;
  * </ul>
  * </p>
  */
-class IdGenerationConfigTest {
+class IdGenerationConfigIntegrationTest {
 
         private IdGenerationStrategyFactory strategyFactory;
         private IdGenerationServiceFactory serviceFactory;

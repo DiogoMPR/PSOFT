@@ -1,4 +1,4 @@
-package events;
+package pt.psoft.g1.psoftg1.configuration.integration.events;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;

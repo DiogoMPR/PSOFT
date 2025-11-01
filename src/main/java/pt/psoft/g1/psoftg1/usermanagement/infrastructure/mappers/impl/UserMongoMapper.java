@@ -1,5 +1,6 @@
 package pt.psoft.g1.psoftg1.usermanagement.infrastructure.mappers.impl;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import pt.psoft.g1.psoftg1.shared.infrastructure.datamodels.impl.mongo.NameDataModel;
 import pt.psoft.g1.psoftg1.usermanagement.infrastructure.datamodels.impl.Mongo.UserMongoDataModel;
@@ -18,6 +19,7 @@ import java.util.Set;
  * for relational persistence.
  * </p>
  */
+@Profile("mongodb")
 @Component
 public class UserMongoMapper {
 

@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
@@ -58,6 +59,7 @@ import pt.psoft.g1.psoftg1.usermanagement.repositories.UserRepository;
  */
 @EnableWebSecurity
 @Configuration
+@Profile({"jpa", "jpa_redis", "mongodb", "mongodb_redis"})
 @EnableMethodSecurity(securedEnabled = true, jsr250Enabled = true)
 @EnableConfigurationProperties
 @RequiredArgsConstructor
