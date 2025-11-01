@@ -168,6 +168,26 @@ pipeline {
                         '''
                         bat 'mvn -B jacoco:report'
                     }
+
+                    // Quality Gate: cobertura > 40%
+                    def jacocoFile = 'target/site/jacoco/jacoco.xml'
+                    if (!fileExists(jacocoFile)) {
+                        error "❌ Ficheiro JaCoCo não encontrado: ${jacocoFile}"
+                    }
+                    def parser = new XmlSlurper().parse(new File(jacocoFile))
+                    def counter = parser.counter.find { it.@type == 'INSTRUCTION' }
+                    if (!counter) {
+                        error "❌ Não foi possível encontrar métricas de cobertura no jacoco.xml"
+                    }
+                    def covered = counter.@covered.toBigDecimal()
+                    def missed = counter.@missed.toBigDecimal()
+                    def coverage = (covered / (covered + missed)) * 100
+                    echo "Cobertura global: ${String.format('%.2f', coverage)}%"
+                    if (coverage <= 40) {
+                        error "❌ Quality Gate falhou: cobertura (${String.format('%.2f', coverage)}%) ≤ 40%"
+                    } else {
+                        echo "✅ Quality Gate passou: cobertura (${String.format('%.2f', coverage)}%) > 40%"
+                    }
                 }
             }
             post {
