@@ -156,37 +156,59 @@ pipeline {
             steps {
                 script {
                     if (isUnix()) {
-                        sh '''
-                            echo "=== Integration Tests (IntegrationTest suffix) ==="
-                            mvn -B test -Dtest="*IntegrationTest"
-                        '''
+                        sh 'echo "=== Integration Tests (IntegrationTest suffix) ==="'
+                        sh 'mvn -B test -Dtest="*IntegrationTest"'
                         sh 'mvn -B jacoco:report'
-                    } else {
-                        bat '''
-                            echo "=== Integration Tests (IntegrationTest suffix) ==="
-                            mvn -B test -Dtest="*IntegrationTest"
+                        sh '''
+                            JACOCO=target/site/jacoco/jacoco.xml
+                            if [ ! -f "$JACOCO" ]; then
+                              echo "❌ Ficheiro JaCoCo não encontrado: $JACOCO"
+                              exit 1
+                            fi
                         '''
-                        bat 'mvn -B jacoco:report'
-                    }
-
-                    // Quality Gate: cobertura > 40%
-                    def jacocoFile = 'target/site/jacoco/jacoco.xml'
-                    if (!fileExists(jacocoFile)) {
-                        error "❌ Ficheiro JaCoCo não encontrado: ${jacocoFile}"
-                    }
-                    def parser = new XmlSlurper().parse(new File(jacocoFile))
-                    def counter = parser.counter.find { it.@type == 'INSTRUCTION' }
-                    if (!counter) {
-                        error "❌ Não foi possível encontrar métricas de cobertura no jacoco.xml"
-                    }
-                    def covered = counter.@covered.toBigDecimal()
-                    def missed = counter.@missed.toBigDecimal()
-                    def coverage = (covered / (covered + missed)) * 100
-                    echo "Cobertura global: ${String.format('%.2f', coverage)}%"
-                    if (coverage <= 40) {
-                        error "❌ Quality Gate falhou: cobertura (${String.format('%.2f', coverage)}%) ≤ 40%"
+                        sh 'COVERED=$(grep -oP \'<counter type="INSTRUCTION" covered="\\K[0-9]+\' target/site/jacoco/jacoco.xml | head -1); echo $COVERED > covered.txt'
+                        sh 'MISSED=$(grep -oP \'<counter type="INSTRUCTION" [^>]*missed="\\K[0-9]+\' target/site/jacoco/jacoco.xml | head -1); echo $MISSED > missed.txt'
+                        sh '''
+                            COVERED=$(cat covered.txt)
+                            MISSED=$(cat missed.txt)
+                            TOTAL=$((COVERED + MISSED))
+                            if [ "$TOTAL" -eq 0 ]; then
+                              echo "❌ Não foi possível calcular a cobertura."
+                              exit 1
+                            fi
+                            COVERAGE=$(awk "BEGIN { printf \\"%.2f\\", ($COVERED/($COVERED+$MISSED))*100 }")
+                            echo "Cobertura global: $COVERAGE%"
+                            if (( $(echo "$COVERAGE <= 40" | bc -l) )); then
+                              echo "❌ Quality Gate falhou: cobertura ($COVERAGE%) ≤ 40%"
+                              exit 1
+                            else
+                              echo "✅ Quality Gate passou: cobertura ($COVERAGE%) > 40%"
+                            fi
+                        '''
                     } else {
-                        echo "✅ Quality Gate passou: cobertura (${String.format('%.2f', coverage)}%) > 40%"
+                        bat 'echo === Integration Tests (IntegrationTest suffix) ==='
+                        bat 'mvn -B test -Dtest="*IntegrationTest"'
+                        bat 'mvn -B jacoco:report'
+                        bat '''
+                            set JACOCO=target\\site\\jacoco\\jacoco.xml
+                            if not exist %JACOCO% (
+                              echo ❌ Ficheiro JaCoCo não encontrado: %JACOCO%
+                              exit /b 1
+                            )
+                        '''
+                        bat 'for /f "tokens=2 delims== " %%a in (\'findstr /C:"counter type=\\"INSTRUCTION\\"" target\\site\\jacoco\\jacoco.xml\') do (set line=%%a) & echo !line! > line.txt'
+                        bat 'for /f "tokens=2 delims=\\"" %%a in (line.txt) do set covered=%%a & echo %%a > covered.txt'
+                        bat 'for /f "tokens=4 delims=\\"" %%a in (line.txt) do set missed=%%a & echo %%a > missed.txt'
+                        bat '''
+                            set /p covered=<covered.txt
+                            set /p missed=<missed.txt
+                            set /a total=%covered%+%missed%
+                            if %total%==0 (
+                              echo ❌ Não foi possível calcular a cobertura.
+                              exit /b 1
+                            )
+                            powershell -Command "$cov=([double]%covered%)/([double]%covered%+[double]%missed%)*100; Write-Host ('Cobertura global: {0:N2}%%' -f $cov); if ($cov -le 40) { Write-Host '❌ Quality Gate falhou: cobertura (' $cov '%) ≤ 40%'; exit 1 } else { Write-Host '✅ Quality Gate passou: cobertura (' $cov '%) > 40%' }"
+                        '''
                     }
                 }
             }
