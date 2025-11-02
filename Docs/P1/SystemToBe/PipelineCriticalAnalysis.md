@@ -242,7 +242,7 @@ In real-world contexts, this value would be **significantly higher (70–80%)**,
 
 #### System-As-Is
 
-![PhysicalView.png](..%2FSystemAsIs%2FLevel2%2FPhysicalView%2FPhysicalView.png)
+![DeploymentDiagram.jpg](..%2FSystemAsIs%2FLevel2%2FDeploymentView%2FDeploymentDiagram.jpg)
 
 #### Systsem-To-Be
 
