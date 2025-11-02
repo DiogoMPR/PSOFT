@@ -29,8 +29,7 @@ No need to define since there's no difference between the logical and the implem
 ## 🔹 Deployment View
 Describes how the system is **deployed in the runtime environment**, including servers, databases, and other infrastructure elements.
 
-![DeploymentDiagram.jpg](DeploymentView%2FDeploymentDiagram.jpg)
-
+![PhysicalView.png](PhysicalView%2FPhysicalView.png)
 ---
 
 ## 🔹 Process View
