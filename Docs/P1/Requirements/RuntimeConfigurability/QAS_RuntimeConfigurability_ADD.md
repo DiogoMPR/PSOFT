@@ -1,4 +1,4 @@
-# QAS 10 – Runtime Configurability
+# QAS 3 – Runtime Configurability
 
 **Attribute-Driven Design (ADD) Full Documentation**
 
@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-This document presents the **application of the Attribute-Driven Design (ADD) method** for the **Runtime Configurability** quality attribute scenario (QAS 7).
+This document presents the **application of the Attribute-Driven Design (ADD) method** for the **Runtime Configurability** quality attribute scenario (QAS 3).
 
 The goal is to ensure that the system supports **reconfiguration of key components (persistence, Id generation, external APIs)** between executions — without requiring code changes or recompilation — by reading configuration definitions upon startup.
 
@@ -108,19 +108,6 @@ To enhance portability and maintainability, these dependencies must be **injecte
 | **A2 – Startup-time Deferred Binding (Config-driven)** | Use DI + AbstractFactory + configuration files to select implementations during startup. | Enables switching DB/Id/ISBN providers by editing configuration and restarting; maintains single code base. | Adds minor startup complexity; requires configuration validation.                                     | ✅ **Chosen**            |
 | **A3 – Runtime Hot-Swap (Dynamic Rebinding)**          | Detect and apply configuration changes while running, without restart.                   | Maximum flexibility, zero downtime.                                                                         | High complexity; concurrency and state consistency issues; not required by professor.                 | 🔜 Future consideration |
 | **A4 – External Config Service + Controlled Restart**  | Store configuration centrally (e.g., Consul/Etcd) and orchestrate rolling restarts.      | Centralized control, auditability, coordinated reconfiguration; preserves startup-binding semantics.        | Requires extra infrastructure (config store, orchestrator); rollout time depends on restart sequence. | 🟡 Viable future option |
-
-### 5.3.1 Configuration Format Alternatives
-
-The system must support **configuration-driven binding** to determine which implementations of persistence adapters, Id generation strategies, and external ISBN providers are loaded when the system starts.  
-To achieve this, several configuration file formats were evaluated for their suitability in managing **deferred binding** and **reconfigurability** across different environments.
-
-#### Comparison of Configuration Formats
-
-| Format     | Description                                                                                             | Advantages                                                                                                                                                                                                                 | Disadvantages                                                                                                                                                                                | Typical Use                                                                          |
-|------------|---------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
-| **YAML**   | Human-readable hierarchical configuration format often used by frameworks like Spring Boot or Docker.   | - Highly readable and intuitive.<br>- Supports **nested and structured data** (ideal for defining complex settings like strategy classes or multiple persistence options).<br>- Widely supported in **Java ecosystems**.   | - Sensitive to indentation errors.<br>- Slightly slower to parse than flat formats like `.env`.                                                                                              | **Primary application-level configuration** for structured and hierarchical data.    |
-| **JSON**   | Lightweight and structured data-interchange format.                                                     | - **Standardized and widely interoperable**.<br>- Easy to serialize/deserialize.<br>- Suitable for machine-to-machine communication.                                                                                       | - Lacks support for comments.<br>- Less readable for human editing.<br>- Not ideal for deeply nested configuration structures.                                                               | Data exchange between systems or APIs.                                               |
-| **`.env`** | Simple key-value configuration file commonly used to define environment variables.                      | - Easy to create and modify.<br>- **Natively supported** in deployment environments (e.g., Docker, Jenkins, Unix shells).<br>- Excellent for **environment-specific variables**.                                           | - Limited to **flat structures** (no nesting).<br>- Not suitable for complex mappings like multiple strategy definitions.<br>- Requires combination with other formats for full flexibility. | Complementary configuration for **environment-specific values** (ports, URLs, etc).  |
 
 ---
 
