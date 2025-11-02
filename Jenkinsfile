@@ -11,10 +11,6 @@ pipeline {
     agent any
     options { skipDefaultCheckout() }
 
-    triggers {
-        githubPush()
-    }
-
     environment {
         BRANCH = "${env.GIT_BRANCH ?: env.BRANCH_NAME}"
 
