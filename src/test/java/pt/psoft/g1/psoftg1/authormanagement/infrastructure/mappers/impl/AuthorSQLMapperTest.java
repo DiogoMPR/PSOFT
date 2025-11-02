@@ -1,3 +1,37 @@
+/**
+ * Unit tests for {@code AuthorSQLMapper} using an opaque-box (black-box) testing approach.
+ *
+ * <p>These tests verify the external behavior of the mapper that converts between the
+ * domain model {@code Author} and the relational data model {@code AuthorSQLDataModel}.
+ * The focus is on input/output correctness and null-safety rather than implementation details.</p>
+ *
+ * Test cases covered:
+ * <ul>
+ *   <li>{@code testToDataModel_WithValidAuthor_ReturnsCorrectDataModel}:
+ *       ensures that a fully populated {@code Author} is converted into an
+ *       {@code AuthorSQLDataModel} with matching identifier, name, bio, photo URI and version.</li>
+ *   <li>{@code testToDataModel_WithNullAuthor_ReturnsNull}:
+ *       verifies that passing {@code null} to the mapper's toDataModel method yields {@code null}
+ *       (null propagation / null-safety).</li>
+ *   <li>{@code testToDomain_WithValidDataModel_ReturnsCorrectDomainObject}:
+ *       ensures that a fully populated {@code AuthorSQLDataModel} is converted into a domain
+ *       {@code Author} preserving identifier, name, bio, photo URI and version.</li>
+ *   <li>{@code testToDomain_WithNullDataModel_ReturnsNull}:
+ *       verifies that passing {@code null} to the mapper's toDomain method yields {@code null}.</li>
+ *   <li>{@code testToDomain_AndBackToDataModel_PreservesAllValues}:
+ *       validates round-trip consistency: converting an {@code Author} to a data model and back
+ *       preserves all significant fields (identifier, name, bio, photo URI and version).</li>
+ * </ul>
+ *
+ * Implementation notes and assumptions:
+ * <ul>
+ *   <li>Tests use JUnit 5 (Jupiter).</li>
+ *   <li>Assertions assume that {@code Author} and {@code AuthorSQLDataModel} expose standard
+ *       getters/setters for author number (identifier), name, bio, photo URI and version.</li>
+ *   <li>The mapper is expected to be deterministic and side-effect free for the tested inputs.</li>
+ *   <li>The tests intentionally avoid knowledge of internal mapper internals and focus on observable behavior.</li>
+ * </ul>
+ */
 package pt.psoft.g1.psoftg1.authormanagement.infrastructure.mappers.impl;
 
 import org.junit.jupiter.api.Nested;

@@ -1,3 +1,41 @@
+/**
+ * Unit and integration tests for the relational (SQL) implementation of the
+ * Author data model used by the author management subsystem.
+ *
+ * Purpose:
+ * - Verify correct behavior of CRUD operations for Author entities against
+ *   a relational database implementation.
+ * - Ensure proper mapping between the domain Author model and the relational
+ *   schema, including field conversions and identity handling.
+ * - Validate constraint enforcement (e.g. unique keys, non-nullable fields),
+ *   transactional semantics and expected error handling/rollbacks.
+ *
+ * Test coverage expectations:
+ * - create: persisting new authors and asserting returned/persisted state.
+ * - read: retrieving authors by id and by query criteria.
+ * - update: modifying author attributes and asserting persistence and integrity.
+ * - delete: removing authors and ensuring proper cascade/foreign-key behavior.
+ * - edge cases: handling of invalid inputs, duplicates, and concurrency scenarios.
+ *
+ * Test environment & setup:
+ * - Built on JUnit 5 (org.junit.jupiter.api) and standard test conventions.
+ * - Tests may require a controllable relational test database (e.g., in-memory H2,
+ *   a local test container, or a test schema) and should initialize and clean
+ *   up schema/data between test methods to guarantee isolation.
+ * - Where possible, separate fast unit tests (using mocks) from slower
+ *   integration tests that exercise real JDBC/ORM layers.
+ *
+ * Recommendations:
+ * - Use testcontainers or an embedded DB for CI-friendly, reproducible runs.
+ * - Keep tests deterministic: seed predictable data and avoid external network
+ *   dependencies.
+ *
+ * See also:
+ * - Author data model interfaces and other data model implementation tests.
+ *
+ * @since 1.0
+ */
+
 package pt.psoft.g1.psoftg1.authormanagement.infrastructure.datamodels.impl.Relational;
 
 import org.hibernate.StaleObjectStateException;

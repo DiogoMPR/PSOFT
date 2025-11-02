@@ -1,13 +1,49 @@
-/*
- * Teste de integração do AuthorController + AuthorService.
- * 
- * Este teste cobre:
- * - Criação de autor (sucesso e erro de validação)
- * - Consulta de autor por número (sucesso e não encontrado)
- * - Pesquisa de autores por nome (lista de autores)
- * 
- * Utiliza MockMvc para simular pedidos HTTP e Mockito para isolar o AuthorRepository.
- * Garante que o fluxo controller-service-repository funciona corretamente para os principais casos de uso.
+/**
+ * Integration tests for the Author REST controller and service layer behavior.
+ *
+ * <p>This test class boots the full Spring context (@SpringBootTest) while configuring
+ * MockMvc for HTTP request simulation (@AutoConfigureMockMvc). Security for the tests
+ * is provided by importing a test security configuration (@Import(TestSecurityConfig.class)).
+ *
+ * <p>Context collaborators:
+ * - MockMvc (injected) is used to perform HTTP requests against controller endpoints.
+ * - AuthorRepository is mocked (@MockBean) to isolate controller + service behavior from the
+ *   persistence layer. Mockito stubs and verifications are used to control and assert
+ *   repository interactions.
+ * - ObjectMapper (injected) is used to deserialize JSON responses into view/DTO objects.
+ *
+ * <p>Test cases:
+ * - shouldCreateAuthorThroughControllerAndService
+ *   Simulates a multipart/form-data POST to /api/authors with required parameters.
+ *   The repository save operation is stubbed to return a pre-built Author instance.
+ *   Asserts that the response status is 201 Created, the returned payload contains the
+ *   expected author name, and that repository.save(...) is invoked once.
+ *
+ * - shouldReturnBadRequestWhenNameIsMissing
+ *   Sends a multipart POST to /api/authors without the required "name" parameter.
+ *   Asserts that the controller responds with HTTP 400 Bad Request (validation failure).
+ *
+ * - shouldFindAuthorByAuthorNumber
+ *   Stubs repository.findByAuthorNumber(...) to return an Optional containing an Author.
+ *   Performs GET /api/authors/{authorNumber} and asserts HTTP 200 OK and that the
+ *   returned AuthorView contains the expected name and authorNumber. Verifies a single
+ *   repository lookup by author number.
+ *
+ * - shouldReturnNotFoundWhenAuthorDoesNotExist
+ *   Stubs repository.findByAuthorNumber(...) to return Optional.empty().
+ *   Performs GET /api/authors/{authorNumber} and asserts HTTP 404 Not Found.
+ *
+ * - shouldFindAuthorsByName
+ *   Stubs repository.searchByNameNameStartsWith(...) to return a list of Author entities.
+ *   Performs GET /api/authors?name={name} and asserts HTTP 200 OK. The JSON response is
+ *   parsed into a Map to verify the presence of an "items" collection with the expected
+ *   number of entries. Verifies that the search repository method is invoked once.
+ *
+ * <p>Notes:
+ * - Tests focus on controller+service contract and input/output behavior rather than
+ *   persistence details; repository interactions are verified via Mockito.
+ * - Multipart requests are used to emulate form submissions (file upload endpoints).
+ * - The test suite assumes Author -> AuthorView mapping handled by application code.
  */
 package pt.psoft.g1.psoftg1.authormanagement.integration;
 

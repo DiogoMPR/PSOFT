@@ -7,7 +7,21 @@
 	},
 	"item": [
 		{
-			"name": "Login As Librarian Copy",
+			"name": "Login As Librarian",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"var jsonData = pm.response.json();",
+							"if(jsonData.token){",
+							"    pm.environment.set(\"jwt_token\", jsonData.token);",
+							"}"
+						]
+					}
+				}
+			],
 			"request": {
 				"method": "POST",
 				"header": [],
@@ -39,21 +53,17 @@
 		{
 			"name": "Create lending",
 			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": [
-						{
-							"key": "token",
-							"value": "eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiJleGFtcGxlLmlvIiwic3ViIjoiNCxtYXJpYUBnbWFpbC5jb20iLCJleHAiOjE3MTU1ODA2OTUsImlhdCI6MTcxNTU0NDY5NSwicm9sZXMiOiJMSUJSQVJJQU4ifQ.YP5r1bc0MIYXTG78vKyevLRvOCrMOeDTFUaQ2bulqb7w_5JTWtyq_psJ2TuF6QxVlfE8ZdTOuptfwm0qzpSGzKMeOtifbh3Rw5FkGhT3S1OwH82RqjRvGVh0hJapKV98-KHrMr7ayKdcRLuFs23Ri1QQqfxSAat1wNUYvGx1VLppd5P4ljaM5vRImfARXuioYri___fc3P7lmX-OVMS3QF1h1QU2L9r5RAkrNjjAOPazJE2Dfdl-pNVAoFgcW8meA_BkkUW2gszMHpPZ-i6R-uGh7wiewDM1xJWoHQplLTNYAY2kJQXGpZz_NT2WEQrNfuhNzUStNjQmr79K_zT3SdI8q_bWHH_TEflYqvFC6zFdLbbwRIko5VQCGQW8qi2jgGcT_nLjKJh6rZ_YE2bTnPyhSC18CKobV_CoemV1UxHjJPQvw8jCYYkwcSs2ZK9LawyTfn_roMfSb5DTpW0vLtPsvsVz9DJurGf1--6uPaRIpCddXgvG0nk73ae3-w8Jk-IenReu1jQh8UnHDqsoiv6Z3jYx_L1rHJOsnLC4DrZLAVcBmJqzQb8RGLBP_m9mIDadz1pe1IXaA0QTYygwySAxMaiTBBXpwFz6jzfoBOIDrXp17XdvoHpUWBHZ_DQxDLBmrfngi9u5d-c3T3t3RueQoi4_nz-0--9Mo8l0k9c",
-							"type": "string"
-						}
-					]
-				},
 				"method": "POST",
-				"header": [],
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{jwt_token}}",
+						"type": "text"
+					}
+				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n    \"isbn\": \"9782826012092\",\n    \"readerNumber\": \"2024/1\"\n}",
+					"raw": "{\n    \"isbn\": \"9789896379636\",\n    \"readerNumber\": \"2025/3\"\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -61,7 +71,7 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:8080/api/lending",
+					"raw": "http://localhost:8080/api/lendings",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -69,7 +79,35 @@
 					"port": "8080",
 					"path": [
 						"api",
-						"lending"
+						"lendings"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Lending by Number",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{jwt_token}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8080/api/lendings/2025/2",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"lendings",
+						"2025",
+						"2"
 					]
 				}
 			},
@@ -78,21 +116,22 @@
 		{
 			"name": "Set Lending Returned",
 			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": [
-						{
-							"key": "token",
-							"value": "eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiJleGFtcGxlLmlvIiwic3ViIjoiNCxtYXJpYUBnbWFpbC5jb20iLCJleHAiOjE3MTU1ODA2OTUsImlhdCI6MTcxNTU0NDY5NSwicm9sZXMiOiJMSUJSQVJJQU4ifQ.YP5r1bc0MIYXTG78vKyevLRvOCrMOeDTFUaQ2bulqb7w_5JTWtyq_psJ2TuF6QxVlfE8ZdTOuptfwm0qzpSGzKMeOtifbh3Rw5FkGhT3S1OwH82RqjRvGVh0hJapKV98-KHrMr7ayKdcRLuFs23Ri1QQqfxSAat1wNUYvGx1VLppd5P4ljaM5vRImfARXuioYri___fc3P7lmX-OVMS3QF1h1QU2L9r5RAkrNjjAOPazJE2Dfdl-pNVAoFgcW8meA_BkkUW2gszMHpPZ-i6R-uGh7wiewDM1xJWoHQplLTNYAY2kJQXGpZz_NT2WEQrNfuhNzUStNjQmr79K_zT3SdI8q_bWHH_TEflYqvFC6zFdLbbwRIko5VQCGQW8qi2jgGcT_nLjKJh6rZ_YE2bTnPyhSC18CKobV_CoemV1UxHjJPQvw8jCYYkwcSs2ZK9LawyTfn_roMfSb5DTpW0vLtPsvsVz9DJurGf1--6uPaRIpCddXgvG0nk73ae3-w8Jk-IenReu1jQh8UnHDqsoiv6Z3jYx_L1rHJOsnLC4DrZLAVcBmJqzQb8RGLBP_m9mIDadz1pe1IXaA0QTYygwySAxMaiTBBXpwFz6jzfoBOIDrXp17XdvoHpUWBHZ_DQxDLBmrfngi9u5d-c3T3t3RueQoi4_nz-0--9Mo8l0k9c",
-							"type": "string"
-						}
-					]
-				},
 				"method": "PATCH",
-				"header": [],
+				"header": [
+					{
+						"key": "If-Match",
+						"value": "0",
+						"type": "text"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{jwt_token}}",
+						"type": "text"
+					}
+				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n    \"readerNumber\": \"READER_NUMBER\",\n    \"lendingNumber\": \"LENDING_NUMBER\",\n    \"isbn\": \"ISBN_DO_LIVRO\",\n    \"commentary\": \"COMMENTARY_HERE\"\n}",
+					"raw": "{\n    \"commentary\": \"Livro devolvido em bom estado.\"\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -100,7 +139,7 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:8080/api/lending/2024/1",
+					"raw": "http://localhost:8080/api/lendings/2025/2",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -108,31 +147,27 @@
 					"port": "8080",
 					"path": [
 						"api",
-						"lending",
-						"2024",
-						"1"
+						"lendings",
+						"2025",
+						"2"
 					]
 				}
 			},
 			"response": []
 		},
 		{
-			"name": "Get Data of lending",
+			"name": "Get Overdue Lendings",
 			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": [
-						{
-							"key": "token",
-							"value": "eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiJleGFtcGxlLmlvIiwic3ViIjoiNCxtYXJpYUBnbWFpbC5jb20iLCJleHAiOjE3MTU1ODA2OTUsImlhdCI6MTcxNTU0NDY5NSwicm9sZXMiOiJMSUJSQVJJQU4ifQ.YP5r1bc0MIYXTG78vKyevLRvOCrMOeDTFUaQ2bulqb7w_5JTWtyq_psJ2TuF6QxVlfE8ZdTOuptfwm0qzpSGzKMeOtifbh3Rw5FkGhT3S1OwH82RqjRvGVh0hJapKV98-KHrMr7ayKdcRLuFs23Ri1QQqfxSAat1wNUYvGx1VLppd5P4ljaM5vRImfARXuioYri___fc3P7lmX-OVMS3QF1h1QU2L9r5RAkrNjjAOPazJE2Dfdl-pNVAoFgcW8meA_BkkUW2gszMHpPZ-i6R-uGh7wiewDM1xJWoHQplLTNYAY2kJQXGpZz_NT2WEQrNfuhNzUStNjQmr79K_zT3SdI8q_bWHH_TEflYqvFC6zFdLbbwRIko5VQCGQW8qi2jgGcT_nLjKJh6rZ_YE2bTnPyhSC18CKobV_CoemV1UxHjJPQvw8jCYYkwcSs2ZK9LawyTfn_roMfSb5DTpW0vLtPsvsVz9DJurGf1--6uPaRIpCddXgvG0nk73ae3-w8Jk-IenReu1jQh8UnHDqsoiv6Z3jYx_L1rHJOsnLC4DrZLAVcBmJqzQb8RGLBP_m9mIDadz1pe1IXaA0QTYygwySAxMaiTBBXpwFz6jzfoBOIDrXp17XdvoHpUWBHZ_DQxDLBmrfngi9u5d-c3T3t3RueQoi4_nz-0--9Mo8l0k9c",
-							"type": "string"
-						}
-					]
-				},
 				"method": "GET",
-				"header": [],
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{jwt_token}}",
+						"type": "text"
+					}
+				],
 				"url": {
-					"raw": "http://localhost:8080/api/lending/2024/1",
+					"raw": "http://localhost:8080/api/lendings/overdue?number=1&limit=10",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -140,9 +175,45 @@
 					"port": "8080",
 					"path": [
 						"api",
-						"lending",
-						"2024",
-						"1"
+						"lendings",
+						"overdue"
+					],
+					"query": [
+						{
+							"key": "number",
+							"value": "1"
+						},
+						{
+							"key": "limit",
+							"value": "10"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Average Lending Duration",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{jwt_token}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8080/api/lendings/avgDuration",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"lendings",
+						"avgDuration"
 					]
 				}
 			},

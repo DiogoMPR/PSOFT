@@ -1,3 +1,35 @@
+/**
+ * Unit tests for the Bio model class.
+ *
+ * Purpose:
+ * - Verify Bio construction, validation rules, sanitization behavior and toString output.
+ *
+ * Test organization:
+ * - OpaqueBoxTests (black-box): Focus on external behavior without knowledge of implementation details.
+ *   - constructor_shouldStoreValidBio: Confirms the constructor stores a valid bio string.
+ *   - setBio_shouldThrowExceptionWhenNull: Ensures setting null throws IllegalArgumentException with message
+ *     "Bio cannot be null".
+ *   - setBio_shouldThrowExceptionWhenBlank: Ensures setting a blank string throws IllegalArgumentException with
+ *     message "Bio cannot be blank".
+ *   - setBio_shouldThrowExceptionWhenExceedsMaxLength: Ensures strings longer than 4096 characters are rejected
+ *     with message "Bio has a maximum of 4096 characters".
+ *   - setBio_shouldSanitizeHtmlTags: Verifies HTML content is sanitized using StringUtilsCustom.sanitizeHtml.
+ *   - toString_shouldReturnStoredBioText: Validates toString returns the stored bio text.
+ *
+ * - TransparentBoxTests (white-box/transparent): Inspect or manipulate behavior and internal state where useful.
+ *   - setBio_shouldSanitizeHtmlTags: Confirms setBio sanitizes malicious HTML/script content.
+ *   - setBio_shouldUpdateValueCorrectly: Verifies setBio updates the stored value as expected.
+ *   - setBio_shouldThrowExceptionForNull/Blank/ExceedingMaxLength: Reiterate validation behavior and messages.
+ *
+ * Important details & assumptions:
+ * - Validation messages are asserted verbatim in tests; changing messages will require test updates.
+ * - Maximum allowed bio length is 4096 characters.
+ * - Sanitization relies on StringUtilsCustom.sanitizeHtml; tests compare Bio output against that utility.
+ *
+ * See also:
+ * - pt.psoft.g1.psoftg1.authormanagement.model.Bio
+ * - pt.psoft.g1.psoftg1.shared.model.StringUtilsCustom
+ */
 package pt.psoft.g1.psoftg1.authormanagement.model;
 
 

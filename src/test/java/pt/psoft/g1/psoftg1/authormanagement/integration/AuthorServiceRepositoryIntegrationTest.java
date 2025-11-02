@@ -1,13 +1,47 @@
-/*
- * Teste de integração do AuthorService + AuthorRepository (mockado).
+/**
+ * Integration tests for AuthorService with a mocked AuthorRepository.
  *
- * Este teste cobre:
- * - Criação de autor com dados válidos
- * - Erro ao tentar criar autor sem nome
- * - Consulta de autor existente e inexistente
- * - Pesquisa por nome (lista)
+ * <p>Runs with Spring's test support (@SpringBootTest) while replacing the real
+ * repository with a Mockito mock (@MockBean). The service under test is injected
+ * (@Autowired). These tests validate the interaction and business logic handled
+ * by AuthorService when delegating persistence and retrieval operations to the
+ * repository.</p>
  *
- * Verifica o fluxo de lógica de negócio entre Service e Repository.
+ * Test cases:
+ * - shouldCreateAuthorSuccessfully
+ *   - Scenario: Given a valid CreateAuthorRequest.
+ *   - Setup: The repository mock returns a pre-populated Author when save(...) is called.
+ *   - Expectations: Service returns an Author with the expected name and generated
+ *     author number; repository.save(...) is invoked exactly once.
+ *
+ * - shouldThrowExceptionWhenNameIsNull
+ *   - Scenario: Given a CreateAuthorRequest with a null name (invalid input).
+ *   - Expectations: Service creation throws an exception and the repository's save(...)
+ *     method is never invoked.
+ *
+ * - shouldFindAuthorByNumber
+ *   - Scenario: Given an existing author identified by author number.
+ *   - Setup: The repository mock returns an Optional containing the Author for the
+ *     requested author number.
+ *   - Expectations: Service returns a non-empty Optional with the correct author;
+ *     repository.findByAuthorNumber(...) is invoked exactly once.
+ *
+ * - shouldReturnEmptyWhenAuthorNotFound
+ *   - Scenario: Lookup of a non-existent author number.
+ *   - Setup: The repository mock returns Optional.empty().
+ *   - Expectations: Service returns an empty Optional.
+ *
+ * - shouldSearchAuthorsByName
+ *   - Scenario: Search authors by a name prefix.
+ *   - Setup: The repository mock returns a list of matching authors for the given
+ *     prefix.
+ *   - Expectations: Service returns the list of results and invokes the repository's
+ *     search method exactly once.
+ *
+ * Notes:
+ * - These tests focus on verifying the service's validation, delegation to the
+ *   repository, and handling of Optional and collection results. They do not
+ *   exercise the actual persistence layer since the repository is mocked.
  */
 package pt.psoft.g1.psoftg1.authormanagement.integration;
 

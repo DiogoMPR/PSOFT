@@ -1,3 +1,89 @@
+/**
+ * Unit tests for AuthorRepositoryRelationalImpl using Mockito to isolate repository behavior
+ * (Opaque-Box tests).
+ *
+ * Purpose:
+ * - Verify that AuthorRepositoryRelationalImpl correctly delegates to the underlying
+ *   SpringDataAuthorRepository and uses AuthorSQLMapper to convert between domain and
+ *   data-model representations.
+ * - Validate both return values and interactions (method calls) with mocks.
+ *
+ * Test fixture and setup:
+ * - Mocks:
+ *     - SpringDataAuthorRepository sqlRepo : simulates relational DB operations.
+ *     - AuthorSQLMapper sqlMapper          : maps between Author (domain) and
+ *                                            AuthorSQLDataModel (persistence).
+ * - System under test (SUT):
+ *     - AuthorRepositoryRelationalImpl repository (with mocks injected).
+ * - Shared sample objects created in @BeforeEach:
+ *     - sampleAuthor    : a domain Author instance ("John Doe") with authorNumber and version.
+ *     - sampleDataModel : corresponding AuthorSQLDataModel with the same fields.
+ *
+ * Tests included (high-level descriptions):
+ *
+ * - testFindByAuthorNumber_Found
+ *   Verifies that when the underlying repository returns an Optional of the data-model,
+ *   the repository maps it to a domain Author and returns a present Optional.
+ *   Also checks that sqlRepo.findByAuthorNumber and sqlMapper.toDomain are each invoked once.
+ *
+ * - testFindByAuthorNumber_NotFound
+ *   Verifies that when the underlying repository returns Optional.empty(), the repository
+ *   returns an empty Optional and does not call the mapper.
+ *
+ * - testSearchByNameStartsWith
+ *   Verifies that searchByNameNameStartsWith delegates to sqlRepo, maps each returned
+ *   data-model to a domain Author and returns the expected list of Authors.
+ *
+ * - testSearchByNameStartsWith_NoMatches
+ *   Verifies that an empty list from the underlying repository results in an empty list
+ *   returned by the repository.
+ *
+ * - testSearchByNameExact
+ *   Verifies exact-name search delegation, mapping and return of results.
+ *
+ * - testSave
+ *   Verifies that saving a domain Author:
+ *     - maps the domain object to a data-model using sqlMapper.toDataModel,
+ *     - calls sqlRepo.save with the mapped data-model,
+ *     - maps the returned data-model back to a domain object before returning.
+ *   Also checks that sqlRepo.save is invoked.
+ *
+ * - testDelete
+ *   Verifies that deleting a domain Author maps it to a data-model and calls
+ *   sqlRepo.delete with that data-model.
+ *
+ * - testFindAll
+ *   Verifies that repository.findAll delegates to sqlRepo.findAll, maps returned
+ *   data-models to domain Authors and returns an iterable containing the results.
+ *
+ * - testFindCoAuthors
+ *   Verifies retrieval of co-authors by author number: the repository delegates to
+ *   sqlRepo.findCoAuthorsByAuthorNumber, maps each data-model to a domain Author and
+ *   returns the expected list.
+ *
+ * - testFindTopAuthorsByLendings
+ *   Verifies that repository.findTopAuthorByLendings delegates to a paginated query on
+ *   the underlying repository (sqlRepo.findTopAuthorByLendings) and returns the Page
+ *   of AuthorLendingView as-is. Confirms pagination parameters are passed through.
+ *
+ * - testSearchMultipleAuthors
+ *   Verifies handling of multiple results: when sqlRepo returns several data-models,
+ *   each is mapped and all domain Authors are returned. Confirms presence of both
+ *   expected author names in the results.
+ *
+ * Verification emphases:
+ * - Correct delegation to sqlRepo for CRUD and query operations.
+ * - Proper use of sqlMapper for conversions in both directions (toDataModel / toDomain).
+ * - Correct handling of Optional, empty collections, and pagination (Pageable / Page).
+ * - Interaction assertions (verify) for critical operations (find, save, delete, queries).
+ *
+ * Notes and testing strategy:
+ * - Tests are isolated unit tests: no integration with a real database or Spring context.
+ * - Mockito stubs are used to simulate repository responses and mapping behavior,
+ *   enabling verification of interactions and returned values.
+ * - The tests focus on behavioral correctness of the repository implementation rather
+ *   than internal data-model structure or mapper implementation (those are mocked).
+ */
 package pt.psoft.g1.psoftg1.authormanagement.infrastructure.repositories.impl.relational;
 
 import org.junit.jupiter.api.BeforeEach;
