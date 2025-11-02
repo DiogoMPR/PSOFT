@@ -1,6 +1,6 @@
 /*
 ================================================================================
-Jenkinsfile — CI/CD (dev → staging → prod)
+Jenkinsfile — CI/CD (dev → staging → prod) 
 Adaptado para:
  - Artefacto: psoft-g1-0.0.1-SNAPSHOT.jar
  - Repo: https://github.com/DiogoMPR/1220812_1221033_2526 
