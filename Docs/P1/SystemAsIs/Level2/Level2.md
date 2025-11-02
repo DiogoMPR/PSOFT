@@ -15,11 +15,14 @@ Shows the **detailed logical breakdown** of the system’s components.
 ## 🔹 Implementation View
 Represents how the system is **implemented in terms of modules/packages** and their relationships.
 
+No need to define since it's similiar to the logical view diagram.
+
 ---
 
 ## 🔹 Logical × Implementation Mapping
 Shows the **correspondence between the logical components and their concrete implementation**.
 
+No need to define since there's no difference between the logical and the implementation views.
 
 ---
 

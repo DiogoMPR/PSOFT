@@ -76,7 +76,7 @@ public class UserMongoRepositoryImpl implements UserRepository {
      * @param objectId the numeric user ID
      * @return an {@link Optional} containing the found user, or empty if none was found
      */
-    //@Override
+    @Override
     public Optional<User> findById(String objectId) {
         return mongoRepository.findById(objectId)
                 .map(userMongoMapper::toModel);

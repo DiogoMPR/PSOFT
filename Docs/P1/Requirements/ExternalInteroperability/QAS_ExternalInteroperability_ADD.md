@@ -1,4 +1,4 @@
-# QAS 12 – External API Interoperability
+# QAS 8 – External API Interoperability
 
 **Attribute-Driven Design (ADD) Full Documentation**
 

@@ -25,7 +25,7 @@ Consequências:
 
 ### 🔹 Versão Atual (Multibranch CI/CD: dev → staging → prod)
 
-A pipeline atual foi desenhada de forma a suportar **integração e entrega contínua** em três ambientes distintos:
+A pipeline atual foi desenhada de forma a suportar **integração e entrega contínua** (CI/CD) em três ambientes distintos:
 `dev`, `staging` e `prod`.
 
 📜 Estrutura resumida:
@@ -34,7 +34,7 @@ A pipeline atual foi desenhada de forma a suportar **integração e entrega cont
 1️⃣ Checkout (com merge local automático)
 2️⃣ Tests (Unit + Mutation)
 3️⃣ Build & Packaging
-4️⃣ Integration Tests + JaCoCo
+4️⃣ Integration Tests + Quality Gate (JaCoCo ≥ 40%)
 5️⃣ Deploy (Localhost / Docker)
 6️⃣ E2E Tests (após produção)
 7️⃣ Reportes de qualidade (JaCoCo + PIT)
@@ -46,7 +46,7 @@ A pipeline atual foi desenhada de forma a suportar **integração e entrega cont
 
 ### 🧩 **Stage 1 — Checkout**
 
-* Realiza **checkout do repositório GitHub** com autenticação via `usernamePassword`.
+* Realiza **checkout do repositório GitHub** com autenticação via credenciais Jenkins.
 * Em branches específicas:
 
   * `staging`: faz merge **local** de `dev → staging`.
@@ -58,8 +58,8 @@ Este merge é **apenas local**, ou seja, **não é feito push para o repositóri
 🔍 **Justificação:**
 
 * Evita que merges incompletos ou builds falhados contaminem as branches partilhadas.
-* Garante que **apenas código validado por todos os testes e Quality Gates** é efetivamente promovido.
-* Implementa o conceito de *gated integration*, onde apenas código testado e aprovado passa de uma branch para a seguinte.
+* Garante que **apenas código validado por todos os testes e Quality Gates** é promovido.
+* Implementa o conceito de *gated integration*, onde só código confiável avança.
 
 ---
 
@@ -76,17 +76,15 @@ mvn -B org.pitest:pitest-maven:mutationCoverage \
 
 **Características principais:**
 
-* **Separação clara** entre testes unitários e de integração.
-* Execução de **testes de mutação (PIT)** apenas sobre as classes `model`, para otimizar o tempo de execução e avaliar a força real dos testes de domínio.
-* Publicação dos resultados **JaCoCo (coverage)** e **PIT (mutation)** no Jenkins.
+* Separação clara entre testes unitários e de integração.
+* Execução de **testes de mutação (PIT)** apenas sobre classes `model`, reduzindo o tempo de execução.
+* Publicação de relatórios de **cobertura (JaCoCo)** e **mutação (PIT)** no Jenkins.
 
 **Justificação:**
-Esta abordagem fornece uma medição dupla:
+A combinação de **JaCoCo** e **PIT** fornece uma visão completa:
 
-1. **Cobertura de código (JaCoCo)** → mede quantidade.
-2. **Mutation coverage (PIT)** → mede qualidade.
-
-Assim, a pipeline avalia não só se o código é testado, mas **se os testes são efetivamente bons**.
+1. **JaCoCo → cobertura** (quantidade de código testado).
+2. **PIT → eficácia** (força real dos testes).
 
 ---
 
@@ -97,34 +95,55 @@ mvn -B -DskipTests package
 ```
 
 * Compila o projeto e gera o artefacto `.jar`.
-* O artefacto é arquivado com `archiveArtifacts`, permitindo o seu reuso nas fases seguintes.
+* O ficheiro é arquivado para reutilização nas fases seguintes.
 
 **Justificação:**
-Garante a rastreabilidade do build — o mesmo binário testado é o que será implantado, sem rebuilds intermédios.
+Garante **reprodutibilidade**: o mesmo artefacto testado é o que será implantado.
 
 ---
 
-### 🔬 **Stage 4 — Integration Tests**
+### 🔬 **Stage 4 — Integration Tests + Quality Gate (JaCoCo ≥ 40%)**
+
+Este estágio executa os **testes de integração** e, em seguida, aplica um **Quality Gate automático** com base na cobertura global dos testes.
 
 ```bash
 mvn -B test -Dtest="*IntegrationTest"
 mvn -B jacoco:report
 ```
 
-* Executa testes de integração (com o sufixo `IntegrationTest`).
-* Gera o relatório **JaCoCo** final combinando dados de unit e integration tests.
+Após gerar o relatório JaCoCo (`jacoco.csv`), a pipeline calcula automaticamente:
 
-**Objetivo:**
-Validar a interação entre componentes reais e medir cobertura end-to-end dentro do sistema.
+```bash
+MISSED=$(awk -F, 'NR>1 {sum+=$4} END {print sum}' target/site/jacoco/jacoco.csv)
+COVERED=$(awk -F, 'NR>1 {sum+=$5} END {print sum}' target/site/jacoco/jacoco.csv)
+COVERAGE=$(awk "BEGIN { printf \"%.2f\", ($COVERED/($COVERED+$MISSED))*100 }")
+```
+
+E compara com o limiar definido:
+
+```bash
+if (( $(echo "$COVERAGE <= 40" | bc -l) )); then
+  echo "❌ Quality Gate falhou"
+  exit 1
+else
+  echo "✅ Quality Gate passou"
+fi
+```
+
+✅ **Justificação e Observações:**
+
+* Este *Quality Gate* foi introduzido no **final do estágio de Integration Tests**.
+* O valor mínimo de **40%** foi definido **intencionalmente baixo**, apenas para **fins ilustrativos** — em projetos reais, o limiar seria geralmente **≥ 70–80%**.
+* O objetivo é demonstrar **como métricas automáticas de qualidade podem ser integradas diretamente** na pipeline Jenkins, bloqueando a promoção de builds com cobertura insuficiente.
 
 ---
 
 ### 🚀 **Stage 5 — Deploy**
 
-A pipeline faz deploy automatizado de acordo com o ambiente:
+O deploy é feito via **Docker**, adaptando-se ao ambiente:
 
-* **`staging`** → deploy local (usando Docker).
-* **`prod`** → deploy remoto (via SSH e Docker na VM).
+* `staging` → deploy local em container isolado.
+* `prod` → deploy remoto na VM via SSH + Docker.
 
 ```bash
 docker stop lms-app || true
@@ -134,54 +153,54 @@ docker run -d --name lms-app -p 8080:8080 lms-app:latest
 ```
 
 **Justificação:**
-O uso de Docker assegura **isolamento**, **reprodutibilidade** e **simplicidade na gestão dos ambientes**, permitindo fácil rollback em caso de falha.
+Docker garante **ambientes consistentes**, com rollback simples e integração direta com CI/CD.
 
 ---
 
 ### 🌐 **Stage 6 — E2E Tests**
 
-Executa apenas em `prod`, através de coleções **Postman (Newman)**, simulando interações reais com o sistema após o deploy.
-
-**Objetivo:**
-Verificar o comportamento global do sistema como um utilizador final, validando fluxos reais de API e integração entre módulos.
+Executa apenas em `prod`, com coleções **Postman (Newman)**.
+Simula interações reais com a API, validando fluxos completos entre serviços.
 
 ---
 
 ### 📊 **Stage 7 — Report**
 
-Publica automaticamente:
+Publica relatórios de:
 
-* **JaCoCo** — Cobertura de código.
-* **PIT** — Testes de mutação.
+* **JaCoCo** → cobertura de código.
+* **PIT Mutation Testing** → eficácia dos testes.
 
-Estes relatórios tornam-se acessíveis diretamente no Jenkins, garantindo **transparência e rastreabilidade da qualidade** do código entregue.
+Ambos disponíveis visualmente na interface do Jenkins.
 
 ---
 
 ## 🧠 4. Pipeline Trigger Logic
 
-A execução da pipeline segue a seguinte sequência:
+A execução da pipeline segue a sequência:
 
-1. **Trigger automático apenas na branch `dev`.**
-   Sempre que ocorre um commit ou merge em `dev`, a pipeline é iniciada automaticamente.
-2. **Se todos os testes e Quality Gates passarem em `dev`,** a pipeline **dispara automaticamente** a execução da pipeline de `staging`.
-3. **Se a pipeline de `staging` também for bem-sucedida,** é então **acionada automaticamente a pipeline de `prod`**, promovendo a entrega final.
+1. **Trigger automático apenas em `dev`.**
+   Sempre que há commit/merge em `dev`, a pipeline inicia automaticamente.
+2. Se a pipeline de `dev` for bem-sucedida, **dispara automaticamente a pipeline de `staging`**.
+3. Se a pipeline de `staging` também passar, **a pipeline de `prod` é iniciada automaticamente**.
 
-⚙️ **Justificação:**
-Este encadeamento automático assegura que **apenas código estável e validado** progride entre ambientes, concretizando o ciclo *Continuous Delivery*.
+**Justificação:**
+Garante **entregas contínuas e controladas**, onde apenas código validado por todos os testes e gates é promovido.
 
 ---
 
 ## 🚧 5. Quality Gates
 
-A pipeline define **Quality Gates** implícitos, isto é, condições mínimas que devem ser satisfeitas antes de uma promoção de branch:
+| Gate                 | Métrica                | Limiar                | Objetivo                              |
+| -------------------- | ---------------------- | --------------------- | ------------------------------------- |
+| ✅ Unit Tests         | Todos os testes passam | 100%                  | Garante estabilidade funcional        |
+| ✅ Integration Tests  | Todos os testes passam | 100%                  | Verifica integração entre módulos     |
+| ✅ Coverage (JaCoCo)  | **> 40%**              | Meramente ilustrativo | Demonstra validação automática mínima |
+| ✅ Build success      | Sem erros              | —                     | Garante artefacto funcional           |
+| ✅ Docker Deploy      | Sem falhas             | —                     | Garante ambiente consistente          |
 
-| Gate                 | Métrica                  | Objetivo                                      |
-| -------------------- | ------------------------ | --------------------------------------------- |
-| ✅ Unit Tests         | Sucesso total (JUnit)    | Garante estabilidade funcional básica         |
-| ✅ Integration Tests  | Sucesso parcial            | Garante comunicação entre módulos             |
-| ✅ Build success      | Sem falhas de compilação | Garante artefacto funcional                   |
-
+🟡 Como já referido, o valor de **cobertura mínima (40%)** representa um **exemplo pedagógico**.
+Em contextos reais, este valor seria **significativamente superior (70–80%)**, dependendo da política de qualidade da equipa.
 
 ---
 
@@ -197,15 +216,12 @@ A pipeline define **Quality Gates** implícitos, isto é, condições mínimas q
 
 ### 🔹 Quantitative Comparison
 
-| Métrica                     | Projeto Base | Atual   | Diferença         |
-| --------------------------- | ------------ | ------- | ----------------- |
-| Linhas cobertas             | 20.8%        | **46%** | +25.2 p.p.        |
-| Branch coverage             | 18% (est.)   | **31%** | +13 p.p.          |
-| Mutation coverage (domínio) | **47%**      | **64%** | +17 p.p.          |
-| Test strength (domínio)     | **73%**      | **81%** | +8 p.p.           |
-| Classes de domínio testadas | 23           | **25**  | +2                |
-
-
+| Métrica                     | Projeto Base | Atual    | Diferença               |
+| --------------------------- | ------------ | -------- | ----------------------- |
+| Cobertura de Código         | 20.8%        | **46%**  | +25.2 p.p.              |
+| Mutation Coverage (domínio) | 47%          | **64%**  | +17 p.p.                |
+| Test Strength (domínio)     | 73%          | **81%**  | +8 p.p.                 |
+| Classes de Domínio Testadas | 23           | **25**   | +2                      |
 ---
 
 ### 🔹 Detailed Mutation Comparison
@@ -222,43 +238,35 @@ A pipeline define **Quality Gates** implícitos, isto é, condições mínimas q
 
 🧮 **Interpretação:**
 
-* Cobertura de mutação global subiu **de 47% para 64%**, um aumento de **17 pontos percentuais**.
-* O *Test Strength* (capacidade de matar mutantes) passou de **73% para 81%**, mostrando **assertions mais fortes** e **testes mais específicos**.
-* O número de classes de domínio cobertas também aumentou (23 → 25).
-
----
-
-### 🔹 Qualitative Improvements
-
-* Introdução de **testes de mutação (PIT)** focados em camadas críticas.
-* Reforço dos **testes de domínio** (model), garantindo robustez das entidades base.
-* Separação explícita entre **unit**, **integration** e **E2E tests**.
-* Maior uso de **mocking** e **isolamento de dependências**.
-* **Refatoração** dos testes para maior legibilidade e coerência (`given-when-then`).
-* Inclusão de **Quality Gates automáticos** que bloqueiam builds com métricas abaixo do esperado.
+* Cobertura de mutação global: **+17 p.p. (47% → 64%)**.
+* Test Strength: **+8 p.p. (73% → 81%)**.
+* Classes de domínio testadas: **+2**.
+* Indicador de maturidade de testes significativamente melhorado.
 
 ---
 
 ## 🧮 8. Critical Analysis on Pipeline Performance
 
-| Fase          | Características                                                          | Limitações                       | Evolução                                   |
-| ------------- | ------------------------------------------------------------------------ | -------------------------------- | ------------------------------------------ |
-| 🪶 Inicial    | Execução manual, sem relatórios                                          | Falta de automação e feedback    | Introdução do Jenkins                      |
-| 🧱 Intermédia | Build + Unit tests automáticos                                           | Falta de promoção entre branches | Adição de merges automáticos               |
-| 🚀 Final      | CI/CD completo com Quality Gates, mutation testing e deploy automatizado | Performance tests pendentes      | Entrega contínua com validação multi-nível |
+| Fase          | Características                                                          | Limitações                  | Evolução                    |
+| ------------- | ------------------------------------------------------------------------ | --------------------------- | --------------------------- |
+| 🪶 Inicial    | Execução manual                                                          | Sem automação               | + Jenkins                   |
+| 🧱 Intermédia | Unit tests + build                                                       | Sem promoção entre branches | + merges automáticos        |
+| 🚀 Final      | CI/CD completo com Quality Gates, mutation testing e deploy automatizado | Sem perf tests ainda        | Entrega contínua controlada |
 
 📊 **Resultado:**
-A pipeline evoluiu para um processo **completo, modular e confiável**, assegurando *builds de qualidade comprovada*, visibilidade contínua da saúde do projeto e integração automática entre ambientes.
+O pipeline evoluiu de uma execução manual e desorganizada para uma **entrega contínua automatizada com métricas de qualidade objetivas**, integrando testes, cobertura e validações automáticas.
 
 ---
 
 ## 🧾 9. Conclusion
 
-O sistema atinge hoje um nível de **maturidade CI/CD elevado**, caracterizado por:
+O sistema atinge hoje um nível de **maturidade CI/CD avançado**, caracterizado por:
 
-* **Automação total do ciclo dev → staging → prod.**
-* **Validação contínua da qualidade** via Quality Gates.
-* **Melhoria comprovada** dos testes (Mutation Coverage: 47% → 64%).
-* **Testes robustos e eficazes**, refletidos num *test strength* de 81%.
-* **Pipeline resiliente e reprodutível**, suportando multiplataformas (Windows/Linux).
+* Automação total `dev → staging → prod`.
+* Quality Gates (incluindo cobertura mínima automática).
+* Melhorias comprovadas nos testes (Mutation Coverage: **47% → 64%**).
+* Deploys automatizados e consistentes via Docker.
+* Testes robustos e eficazes, refletidos num *Test Strength* de **81%**.
 
+💡 **Em suma:**
+A pipeline transformou um processo manual e instável numa **infraestrutura de integração contínua completa e confiável**, com métricas de qualidade objetivas e controladas.

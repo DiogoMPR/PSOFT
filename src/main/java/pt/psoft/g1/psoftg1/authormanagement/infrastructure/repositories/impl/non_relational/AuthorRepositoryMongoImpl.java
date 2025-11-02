@@ -53,7 +53,6 @@ public class AuthorRepositoryMongoImpl implements AuthorRepository {
      * @param authorNumber unique numeric identifier of the author
      * @return an {@link Optional} containing the {@link Author} if found, otherwise empty
      */
-    // String authorNumber
     @Override
     public Optional<Author> findByAuthorNumber(String authorNumber) {
         return mongoRepo.findByAuthorNumber(authorNumber)

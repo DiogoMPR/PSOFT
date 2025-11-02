@@ -1,4 +1,4 @@
-# QAS 11 – Persistence Interoperability
+# QAS 7 – Persistence Interoperability
 
 **Attribute-Driven Design (ADD) Full Documentation**
 
@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-This document presents the **application of the Attribute-Driven Design (ADD) method** for the **Persistence Interoperability** quality attribute scenario (QAS 16).
+This document presents the **application of the Attribute-Driven Design (ADD) method** for the **Persistence Interoperability** quality attribute scenario (QAS 7).
 
 The goal is to design an architecture that supports **multiple persistence technologies** (Redis + SQL and Redis + MongoDB), allowing smooth switching or coexistence between them without impacting domain logic or requiring code changes in upper layers.
 
