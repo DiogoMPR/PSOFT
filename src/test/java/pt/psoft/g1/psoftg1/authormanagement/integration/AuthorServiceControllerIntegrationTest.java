@@ -72,7 +72,7 @@ import java.util.Optional;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestSecurityConfig.class)
-class AuthorServiceControllerIT {
+class AuthorServiceControllerIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
