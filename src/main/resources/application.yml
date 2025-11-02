@@ -11,7 +11,6 @@ app:
   isbn-provider:
     active: google_books #open_library
     providers:
-      #open library Search:
       google_books:
         base-url: https://www.googleapis.com/books/v1/volumes
         api-key: AIzaSyAYUOH7ZqOmT_m0iBYo-JOY2b3u5kaw71k
@@ -23,8 +22,8 @@ app:
   # Choose one of: base65 | timestamp_hex
   # -----------------------------------------------------
   id-generation:
-    format: base65
-    #format: timestamp_hex
+    #format: base65
+    format: timestamp_hex
 
   # -----------------------------------------------------
   # 🗓️ External Events API
