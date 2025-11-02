@@ -7,7 +7,7 @@ It shows the internal structure of classes, modules, and the technologies used t
 
 ## 🔹 Logical View
 Detailed **class diagrams** and component breakdown at the code level.
-
+![LogicalView.jpg](LogicalView%2FLogicalView.jpg)
 
 ---
 
@@ -16,12 +16,12 @@ Shows the **actual implementation details**, including:
 - Source code modules and their relationships
 - Frameworks and external libraries
 - Project structure (e.g., Maven modules, Angular packages, etc.)
-
+![ImplementationView.jpg](ImplementationView%2FImplementationView.jpg)
 ---
 
 ## 🔹 Logical × Implementation Mapping
 Illustrates the **mapping between logical models and their concrete implementation** in code.
-
+![ImplementationXLogicalView.jpg](ImplementationXLogicalView%2FImplementationXLogicalView.jpg)
 
 ---
 

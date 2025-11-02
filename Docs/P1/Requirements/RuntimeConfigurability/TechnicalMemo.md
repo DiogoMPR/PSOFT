@@ -1,4 +1,4 @@
-# Technical Memo : QAS 10 – Runtime Configurability
+# Technical Memo : QAS 3 – Runtime Configurability
 
 ---
 
@@ -20,7 +20,6 @@ As a result, deployment and maintenance processes are inefficient, and the syste
 ## **Summary of Solution**
 
 Implement **startup-time deferred binding** through a **YAML-based configuration system**.  
-The `application.yml` file defines which concrete implementations should be used at startup.  
 When the system restarts, the **StartupBinder** reads this configuration and dynamically binds the appropriate implementations to their respective interfaces.
 
 This ensures:
@@ -67,12 +66,12 @@ This reduces operational risk while maintaining strong adherence to **DDD** and 
 
 ## **Alternatives**
 
-| Alternative                                         | Description                                                   | Decision     | Rationale                                                 |
-|-----------------------------------------------------|---------------------------------------------------------------|--------------|-----------------------------------------------------------|
-| **A1 – Hard-coded Binding**                         | Implementations referenced directly in code.                  | ❌ Rejected   | Inflexible; violates modifiability requirements.          |
-| **A2 – YAML-based Startup Deferred Binding**        | Resolve implementations via YAML configuration on startup.    | ✅ **Chosen** | Balances flexibility, safety, and maintainability.        |
-| **A3 – Runtime Rebinding**                          | Change bindings dynamically while running.                    | 🔜 Future    | Adds complexity; unnecessary for current project scope.   |
-| **A4 – Centralized Config Service**                 | Manage configuration centrally (e.g., Consul, Etcd).          | 🟡 Future    | Improves scalability; requires additional infrastructure. |
+| Alternative                         | Description                                                | Decision     | Rationale                                                 |
+|-------------------------------------|------------------------------------------------------------|--------------|-----------------------------------------------------------|
+| **A1 – Hard-coded Binding**         | Implementations referenced directly in code.               | ❌ Rejected   | Inflexible; violates modifiability requirements.          |
+| **A2 –  Startup Deferred Binding**  | Resolve implementations via file configuration on startup. | ✅ **Chosen** | Balances flexibility, safety, and maintainability.        |
+| **A3 – Runtime Rebinding**          | Change bindings dynamically while running.                 | 🔜 Future    | Adds complexity; unnecessary for current project scope.   |
+| **A4 – Centralized Config Service** | Manage configuration centrally (e.g., Consul, Etcd).       | 🟡 Future    | Improves scalability; requires additional infrastructure. |
 
 ---
 

@@ -1,4 +1,4 @@
-# QAS 3 – Id Generation
+# QAS 4 – Id Generation
 
 **Attribute-Driven Design (ADD) Full Documentation**
 
@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-This document presents the full application of the **Attribute-Driven Design (ADD)** method to the **Quality Attribute Scenario (QAS) 3 - "Id Generation"**.
+This document presents the full application of the **Attribute-Driven Design (ADD)** method to the **Quality Attribute Scenario (QAS) 4 - "Id Generation"**.
 
 The goal is to architect a **flexible, reliable, and high-performance Id generation mechanism** that can produce **multiple Id formats** — including **Base65 random codes** and **Timestamp + 6 hexadecimal digits** — for different entity types, while maintaining consistency and interoperability across deployment environments.
 

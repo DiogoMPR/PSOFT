@@ -3,6 +3,7 @@ package pt.psoft.g1.psoftg1.genremanagement.infrastructure.datamodels.impl;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
+import org.springframework.context.annotation.Profile;
 
 @Entity
 @Table

@@ -1,4 +1,4 @@
-# Technical Memo : QAS 11 – Persistence Interoperability
+# Technical Memo : QAS 7 – Persistence Interoperability
 
 ---
 
