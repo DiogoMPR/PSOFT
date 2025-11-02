@@ -208,7 +208,14 @@ Em contextos reais, este valor seria **significativamente superior (70–80%)**,
 
 ### 📦 Diagrama de Implantação da Solução
 
-> *(Inserir aqui o diagrama do fluxo Jenkins → Docker → Ambientes dev/staging/prod)*
+#### System-as-Is
+
+![DiagramaDeImplantação](..\SystemAsIs\Level2\PhysicalView\PhysicalView.png)
+
+
+#### Systsem-to-Be
+![DiagramaDeImplantação](\Level2\PhysicalView\PhysicalView.jpg)
+
 
 ---
 
