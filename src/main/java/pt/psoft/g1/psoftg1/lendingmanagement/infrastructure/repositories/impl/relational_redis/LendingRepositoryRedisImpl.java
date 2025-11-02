@@ -38,7 +38,8 @@ public class LendingRepositoryRedisImpl implements LendingRepository {
         // 1) Try cache: iterate Redis entries to find matching lendingNumber (Redis keyed by pk)
         try {
             for (LendingRedisDataModel rdm : redisRepo.findAll()) {
-                if (rdm != null && lendingNumber != null && lendingNumber.equals(rdm.getLendingNumber())) {
+                if (rdm != null && lendingNumber != null && lendingNumber.equals(
+                        rdm.getLendingNumber() != null ? rdm.getLendingNumber().toString() : null)) {
                     // we have the pk in cache -> fetch authoritative SQL record and map to domain
                     try {
                         Optional<LendingSQLDataModel> byId = sqlRepo.findById(rdm.getPk());

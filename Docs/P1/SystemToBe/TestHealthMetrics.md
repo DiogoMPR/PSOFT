@@ -1,4 +1,4 @@
-# # 🧪 Test Health Metrics Report
+# 🧪 Test Health Metrics Report
 
 ## 📈 1. Evidence of Test Quality Improvement
 
@@ -54,7 +54,7 @@ The **tests on domain classes** now follow two well-defined approaches in:
     - Controlled use of reflection for testing encapsulated behavior
 
 * The tests on other layer classes just follow the **Opaque-Box** approach
-* 
+
 📌 This separation improves readability, maintainability, and coverage quality.
 
 ---
