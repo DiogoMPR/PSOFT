@@ -22,8 +22,8 @@ app:
   # Choose one of: base65 | timestamp_hex
   # -----------------------------------------------------
   id-generation:
-    #format: base65
-    format: timestamp_hex
+    format: base65
+    #format: timestamp_hex
 
   # -----------------------------------------------------
   # 🗓️ External Events API
