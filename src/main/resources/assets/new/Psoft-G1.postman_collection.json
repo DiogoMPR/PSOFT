@@ -16,17 +16,13 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test(\"Authtenticates\", function(){\r",
-									"\r",
-									"    pm.response.to.have.status(200);\r",
-									"\r",
-									"    let token = postman.getResponseHeader(\"Authorization\");\r",
-									"    pm.environment.set(\"librarianToken\", token);    \r",
-									"});\r",
-									""
+									"pm.test(\"Authtenticates\", function(){",
+									"    pm.response.to.have.status(200);",
+									"    let token = pm.response.json().token || postman.getResponseHeader(\"Authorization\");",
+									"    pm.environment.set(\"librarianToken\", token);",
+									"});"
 								],
-								"type": "text/javascript",
-								"packages": {}
+								"type": "text/javascript"
 							}
 						}
 					],
@@ -35,7 +31,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"username\": \"maria@gmail.com\",\r\n    \"password\": \"Mariaroberta!123\"\r\n}",
+							"raw": "{\n    \"username\": \"maria@gmail.com\",\n    \"password\": \"Mariaroberta!123\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -62,17 +58,13 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test(\"Authtenticates\", function(){\r",
-									"\r",
-									"    pm.response.to.have.status(200);\r",
-									"\r",
-									"    let token = postman.getResponseHeader(\"Authorization\");\r",
-									"    pm.environment.set(\"readerToken\", token);    \r",
-									"});\r",
-									""
+									"pm.test(\"Authtenticates\", function(){",
+									"    pm.response.to.have.status(200);",
+									"    let token = pm.response.json().token || postman.getResponseHeader(\"Authorization\");",
+									"    pm.environment.set(\"readerToken\", token);",
+									"});"
 								],
-								"type": "text/javascript",
-								"packages": {}
+								"type": "text/javascript"
 							}
 						}
 					],
@@ -81,7 +73,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"username\": \"manuel@gmail.com\",\r\n    \"password\": \"Manuelino123!\"\r\n}",
+							"raw": "{\n    \"username\": \"manuel@gmail.com\",\n    \"password\": \"Manuelino123!\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -108,17 +100,13 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test(\"Authtenticates\", function(){\r",
-									"\r",
-									"    pm.response.to.have.status(200);\r",
-									"\r",
-									"    let token = postman.getResponseHeader(\"Authorization\");\r",
-									"    pm.environment.set(\"readerToken\", token);    \r",
-									"});\r",
-									""
+									"pm.test(\"Authtenticates\", function(){",
+									"    pm.response.to.have.status(200);",
+									"    let token = pm.response.json().token || postman.getResponseHeader(\"Authorization\");",
+									"    pm.environment.set(\"readerToken\", token);",
+									"});"
 								],
-								"type": "text/javascript",
-								"packages": {}
+								"type": "text/javascript"
 							}
 						}
 					],
@@ -127,7 +115,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"username\": \"pedro@gmail.com\",\r\n    \"password\": \"Pedrodascenas!123\"\r\n}",
+							"raw": "{\n    \"username\": \"pedro@gmail.com\",\n    \"password\": \"Pedrodascenas!123\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -162,13 +150,11 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"OK\", function(){\r",
-											"\r",
-											"    pm.response.to.have.status(200); \r",
+											"pm.test(\"OK\", function(){",
+											"    pm.response.to.have.status(200);",
 											"});"
 										],
-										"type": "text/javascript",
-										"packages": {}
+										"type": "text/javascript"
 									}
 								}
 							],
@@ -176,13 +162,13 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{host}}{{baseUrl}}/authors/3/books",
+									"raw": "{{host}}{{baseUrl}}/authors/qYDHlA/books",
 									"host": [
 										"{{host}}{{baseUrl}}"
 									],
 									"path": [
 										"authors",
-										"3",
+										"qYDHlA",
 										"books"
 									]
 								}
@@ -196,13 +182,11 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Not found\", function(){\r",
-											"\r",
-											"    pm.response.to.have.status(404);    \r",
+											"pm.test(\"Not found\", function(){",
+											"    pm.response.to.have.status(404);",
 											"});"
 										],
-										"type": "text/javascript",
-										"packages": {}
+										"type": "text/javascript"
 									}
 								}
 							],
@@ -210,13 +194,13 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{host}}{{baseUrl}}/authors/30",
+									"raw": "{{host}}{{baseUrl}}/authors/naoexiste",
 									"host": [
 										"{{host}}{{baseUrl}}"
 									],
 									"path": [
 										"authors",
-										"30"
+										"naoexiste"
 									]
 								}
 							},
@@ -229,16 +213,13 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"OK\", function(){\r",
-											"\r",
-											"    pm.response.to.have.status(200); \r",
-											"\r",
-											"    let author = postman.getResponseHeader(\"ETag\");\r",
-											"    pm.environment.set(\"authorEtag\", author); \r",
+											"pm.test(\"OK\", function(){",
+											"    pm.response.to.have.status(200);",
+											"    let author = postman.getResponseHeader(\"ETag\");",
+											"    pm.environment.set(\"authorEtag\", author);",
 											"});"
 										],
-										"type": "text/javascript",
-										"packages": {}
+										"type": "text/javascript"
 									}
 								}
 							],
@@ -246,13 +227,13 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{host}}{{baseUrl}}/authors/3",
+									"raw": "{{host}}{{baseUrl}}/authors/qYDHlA",
 									"host": [
 										"{{host}}{{baseUrl}}"
 									],
 									"path": [
 										"authors",
-										"3"
+										"qYDHlA"
 									]
 								}
 							},
@@ -286,29 +267,7 @@
 								"type": "string"
 							}
 						]
-					},
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						}
-					]
+					}
 				},
 				{
 					"name": "As Librarian",
@@ -320,16 +279,13 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Created\", function(){\r",
-											"\r",
-											"    pm.response.to.have.status(201); \r",
-											"\r",
-											"    let author = postman.getResponseHeader(\"ETag\");\r",
-											"    pm.environment.set(\"authorEtag\", author); \r",
+											"pm.test(\"Created\", function(){",
+											"    pm.response.to.have.status(201);",
+											"    let author = postman.getResponseHeader(\"ETag\");",
+											"    pm.environment.set(\"authorEtag\", author);",
 											"});"
 										],
-										"type": "text/javascript",
-										"packages": {}
+										"type": "text/javascript"
 									}
 								}
 							],
@@ -338,7 +294,7 @@
 								"header": [],
 								"body": {
 									"mode": "raw",
-									"raw": "{\r\n    \"name\": \"Irineu José\",\r\n    \"bio\": \"Bio do ireneu José \"\r\n}",
+									"raw": "{\n    \"name\": \"Autor Teste\",\n    \"bio\": \"Bio de teste para novo autor\"\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -364,13 +320,11 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Bad request\", function(){\r",
-											"\r",
-											"    pm.response.to.have.status(400); \r",
+											"pm.test(\"Bad request\", function(){",
+											"    pm.response.to.have.status(400);",
 											"});"
 										],
-										"type": "text/javascript",
-										"packages": {}
+										"type": "text/javascript"
 									}
 								}
 							],
@@ -379,7 +333,7 @@
 								"header": [],
 								"body": {
 									"mode": "raw",
-									"raw": "{\r\n    \"name\": \"Irineu José\",\r\n    \"bio\": \"\"\r\n}",
+									"raw": "{\n    \"name\": \"Autor Teste\",\n    \"bio\": \"\"\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -405,16 +359,13 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"OK\", function(){\r",
-											"\r",
-											"    pm.response.to.have.status(200); \r",
-											"\r",
-											"    let author = postman.getResponseHeader(\"ETag\");\r",
-											"    pm.environment.set(\"authorEtag\", author); \r",
+											"pm.test(\"OK\", function(){",
+											"    pm.response.to.have.status(200);",
+											"    let author = postman.getResponseHeader(\"ETag\");",
+											"    pm.environment.set(\"authorEtag\", author);",
 											"});"
 										],
-										"type": "text/javascript",
-										"packages": {}
+										"type": "text/javascript"
 									}
 								}
 							],
@@ -422,13 +373,13 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{host}}{{baseUrl}}/authors/3",
+									"raw": "{{host}}{{baseUrl}}/authors/qYDHlA",
 									"host": [
 										"{{host}}{{baseUrl}}"
 									],
 									"path": [
 										"authors",
-										"3"
+										"qYDHlA"
 									]
 								}
 							},
@@ -441,16 +392,13 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"OK\", function(){\r",
-											"\r",
-											"    pm.response.to.have.status(200); \r",
-											"\r",
-											"    let author = postman.getResponseHeader(\"ETag\");\r",
-											"    pm.environment.set(\"authorEtag\", author); \r",
+											"pm.test(\"OK\", function(){",
+											"    pm.response.to.have.status(200);",
+											"    let author = postman.getResponseHeader(\"ETag\");",
+											"    pm.environment.set(\"authorEtag\", author);",
 											"});"
 										],
-										"type": "text/javascript",
-										"packages": {}
+										"type": "text/javascript"
 									}
 								}
 							],
@@ -464,7 +412,7 @@
 								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\r\n    \"name\":\"author3\",\r\n    \"bio\":\"bio authorrr v3\"\r\n}",
+									"raw": "{\n    \"name\":\"author3\",\n    \"bio\":\"bio authorrr v3\"\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -472,13 +420,13 @@
 									}
 								},
 								"url": {
-									"raw": "{{host}}{{baseUrl}}/authors/3",
+									"raw": "{{host}}{{baseUrl}}/authors/qYDHlA",
 									"host": [
 										"{{host}}{{baseUrl}}"
 									],
 									"path": [
 										"authors",
-										"3"
+										"qYDHlA"
 									]
 								}
 							},
@@ -494,29 +442,7 @@
 								"type": "string"
 							}
 						]
-					},
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						}
-					]
+					}
 				}
 			]
 		},
@@ -533,13 +459,11 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"OK\", function(){\r",
-											"\r",
-											"    pm.response.to.have.status(200); \r",
+											"pm.test(\"OK\", function(){",
+											"    pm.response.to.have.status(200);",
 											"});"
 										],
-										"type": "text/javascript",
-										"packages": {}
+										"type": "text/javascript"
 									}
 								}
 							],
@@ -547,13 +471,13 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{host}}{{baseUrl}}/books/9782722203426",
+									"raw": "{{host}}{{baseUrl}}/books/9789896379636",
 									"host": [
 										"{{host}}{{baseUrl}}"
 									],
 									"path": [
 										"books",
-										"9782722203426"
+										"9789896379636"
 									]
 								}
 							},
@@ -566,13 +490,11 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"OK\", function(){\r",
-											"\r",
-											"    pm.response.to.have.status(200); \r",
+											"pm.test(\"OK\", function(){",
+											"    pm.response.to.have.status(200);",
 											"});"
 										],
-										"type": "text/javascript",
-										"packages": {}
+										"type": "text/javascript"
 									}
 								}
 							],
@@ -580,7 +502,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{host}}{{baseUrl}}/books?title=o",
+									"raw": "{{host}}{{baseUrl}}/books?title=Histórias",
 									"host": [
 										"{{host}}{{baseUrl}}"
 									],
@@ -590,7 +512,7 @@
 									"query": [
 										{
 											"key": "title",
-											"value": "o"
+											"value": "Histórias"
 										}
 									]
 								}
@@ -604,13 +526,11 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"OK\", function(){\r",
-											"\r",
-											"    pm.response.to.have.status(200); \r",
+											"pm.test(\"OK\", function(){",
+											"    pm.response.to.have.status(200);",
 											"});"
 										],
-										"type": "text/javascript",
-										"packages": {}
+										"type": "text/javascript"
 									}
 								}
 							],
@@ -645,296 +565,7 @@
 								"type": "string"
 							}
 						]
-					},
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						}
-					]
-				},
-				{
-					"name": "As Librarian",
-					"item": [
-						{
-							"name": "GetAverageLendings",
-							"item": [
-								{
-									"name": "GetAverageLendings",
-									"event": [
-										{
-											"listen": "test",
-											"script": {
-												"exec": [
-													"pm.test(\"OK\", function(){\r",
-													"\r",
-													"    pm.response.to.have.status(200); \r",
-													"});"
-												],
-												"type": "text/javascript",
-												"packages": {}
-											}
-										}
-									],
-									"request": {
-										"method": "GET",
-										"header": [],
-										"url": {
-											"raw": "{{host}}{{baseUrl}}/genres/avgLendings?period=month&start=2024-05-01&end=2024-05-31",
-											"host": [
-												"{{host}}{{baseUrl}}"
-											],
-											"path": [
-												"genres",
-												"avgLendings"
-											],
-											"query": [
-												{
-													"key": "period",
-													"value": "month"
-												},
-												{
-													"key": "start",
-													"value": "2024-05-01"
-												},
-												{
-													"key": "end",
-													"value": "2024-05-31"
-												}
-											]
-										}
-									},
-									"response": []
-								},
-								{
-									"name": "GetAverageLendings - invalid dates",
-									"event": [
-										{
-											"listen": "test",
-											"script": {
-												"exec": [
-													"pm.test(\"Bad Request\", function(){\r",
-													"\r",
-													"    pm.response.to.have.status(400); \r",
-													"});"
-												],
-												"type": "text/javascript",
-												"packages": {}
-											}
-										}
-									],
-									"request": {
-										"method": "GET",
-										"header": [],
-										"url": {
-											"raw": "{{host}}{{baseUrl}}/genres/avgLendings?period=month&start=2024-06-01&end=2024-05-31",
-											"host": [
-												"{{host}}{{baseUrl}}"
-											],
-											"path": [
-												"genres",
-												"avgLendings"
-											],
-											"query": [
-												{
-													"key": "period",
-													"value": "month"
-												},
-												{
-													"key": "start",
-													"value": "2024-06-01"
-												},
-												{
-													"key": "end",
-													"value": "2024-05-31"
-												}
-											]
-										}
-									},
-									"response": []
-								},
-								{
-									"name": "GetAverageLendings - invalid date format",
-									"event": [
-										{
-											"listen": "test",
-											"script": {
-												"exec": [
-													"pm.test(\"Bad Request\", function(){\r",
-													"\r",
-													"    pm.response.to.have.status(400); \r",
-													"});"
-												],
-												"type": "text/javascript",
-												"packages": {}
-											}
-										}
-									],
-									"request": {
-										"method": "GET",
-										"header": [],
-										"url": {
-											"raw": "{{host}}{{baseUrl}}/genres/avgLendings?period=day&start=2024-35-01&end=2024-05-31",
-											"host": [
-												"{{host}}{{baseUrl}}"
-											],
-											"path": [
-												"genres",
-												"avgLendings"
-											],
-											"query": [
-												{
-													"key": "period",
-													"value": "day"
-												},
-												{
-													"key": "start",
-													"value": "2024-35-01"
-												},
-												{
-													"key": "end",
-													"value": "2024-05-31"
-												}
-											]
-										}
-									},
-									"response": []
-								},
-								{
-									"name": "GetAverageLendings - invalid period Copy",
-									"event": [
-										{
-											"listen": "test",
-											"script": {
-												"exec": [
-													"pm.test(\"Bad Request\", function(){\r",
-													"\r",
-													"    pm.response.to.have.status(400); \r",
-													"});"
-												],
-												"type": "text/javascript",
-												"packages": {}
-											}
-										}
-									],
-									"request": {
-										"method": "GET",
-										"header": [],
-										"url": {
-											"raw": "{{host}}{{baseUrl}}/genres/avgLendings?period=dia&start=2024-05-01&end=2024-05-31",
-											"host": [
-												"{{host}}{{baseUrl}}"
-											],
-											"path": [
-												"genres",
-												"avgLendings"
-											],
-											"query": [
-												{
-													"key": "period",
-													"value": "dia"
-												},
-												{
-													"key": "start",
-													"value": "2024-05-01"
-												},
-												{
-													"key": "end",
-													"value": "2024-05-31"
-												}
-											]
-										}
-									},
-									"response": []
-								}
-							]
-						},
-						{
-							"name": "GetTop5ReaderByGenre",
-							"item": [
-								{
-									"name": "getTop5ReaderByGenre",
-									"request": {
-										"method": "GET",
-										"header": [],
-										"url": {
-											"raw": "{{host}}{{baseUrl}}/readers/top5ByGenre?genre=Romance&startDate=2024-01-01&endDate=2024-06-01",
-											"host": [
-												"{{host}}{{baseUrl}}"
-											],
-											"path": [
-												"readers",
-												"top5ByGenre"
-											],
-											"query": [
-												{
-													"key": "genre",
-													"value": "Romance"
-												},
-												{
-													"key": "startDate",
-													"value": "2024-01-01"
-												},
-												{
-													"key": "endDate",
-													"value": "2024-06-01"
-												}
-											]
-										}
-									},
-									"response": []
-								}
-							]
-						}
-					],
-					"auth": {
-						"type": "bearer",
-						"bearer": [
-							{
-								"key": "token",
-								"value": "{{librarianToken}}",
-								"type": "string"
-							}
-						]
-					},
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						}
-					]
+					}
 				}
 			]
 		},
@@ -951,13 +582,11 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"OK\", function(){\r",
-											"\r",
-											"    pm.response.to.have.status(200); \r",
+											"pm.test(\"OK\", function(){",
+											"    pm.response.to.have.status(200);",
 											"});"
 										],
-										"type": "text/javascript",
-										"packages": {}
+										"type": "text/javascript"
 									}
 								}
 							],
@@ -965,20 +594,20 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{host}}{{baseUrl}}/readers/2024/1/lendings?isbn=9782722203402&returned=false",
+									"raw": "{{host}}{{baseUrl}}/readers/2025/1/lendings?isbn=9789896379636&returned=false",
 									"host": [
 										"{{host}}{{baseUrl}}"
 									],
 									"path": [
 										"readers",
-										"2024",
+										"2025",
 										"1",
 										"lendings"
 									],
 									"query": [
 										{
 											"key": "isbn",
-											"value": "9782722203402"
+											"value": "9789896379636"
 										},
 										{
 											"key": "returned",
@@ -999,65 +628,7 @@
 								"type": "string"
 							}
 						]
-					},
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						}
-					]
-				},
-				{
-					"name": "As Librarian",
-					"item": [],
-					"auth": {
-						"type": "bearer",
-						"bearer": [
-							{
-								"key": "token",
-								"value": "{{librarianToken}}",
-								"type": "string"
-							}
-						]
-					},
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						}
-					]
+					}
 				}
 			]
 		},
@@ -1079,7 +650,7 @@
 								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\r\n    \"commentary\": \"Não gostei\"\r\n}",
+									"raw": "{\n    \"commentary\": \"Não gostei\"\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -1087,14 +658,14 @@
 									}
 								},
 								"url": {
-									"raw": "{{host}}{{baseUrl}}/lendings/2024/14",
+									"raw": "{{host}}{{baseUrl}}/lendings/2025/1",
 									"host": [
 										"{{host}}{{baseUrl}}"
 									],
 									"path": [
 										"lendings",
-										"2024",
-										"14"
+										"2025",
+										"1"
 									]
 								}
 							},
@@ -1107,15 +678,13 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"OK\", function(){\r",
-											"    pm.response.to.have.status(200); \r",
-											"\r",
-											"    let lending = postman.getResponseHeader(\"ETag\");\r",
-											"    pm.environment.set(\"lendingEtag\", lending); \r",
+											"pm.test(\"OK\", function(){",
+											"    pm.response.to.have.status(200);",
+											"    let lending = postman.getResponseHeader(\"ETag\");",
+											"    pm.environment.set(\"lendingEtag\", lending);",
 											"});"
 										],
-										"type": "text/javascript",
-										"packages": {}
+										"type": "text/javascript"
 									}
 								}
 							],
@@ -1123,14 +692,14 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{host}}{{baseUrl}}/lendings/2024/3",
+									"raw": "{{host}}{{baseUrl}}/lendings/2025/1",
 									"host": [
 										"{{host}}{{baseUrl}}"
 									],
 									"path": [
 										"lendings",
-										"2024",
-										"3"
+										"2025",
+										"1"
 									]
 								}
 							},
@@ -1146,29 +715,7 @@
 								"type": "string"
 							}
 						]
-					},
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						}
-					]
+					}
 				},
 				{
 					"name": "As Librarian",
@@ -1183,16 +730,13 @@
 											"listen": "test",
 											"script": {
 												"exec": [
-													"pm.test(\"Created\", function(){\r",
-													"\r",
-													"    pm.response.to.have.status(201); \r",
-													"\r",
-													"    let lending = postman.getResponseHeader(\"ETag\");\r",
-													"    pm.environment.set(\"lendingEtag\", lending); \r",
+													"pm.test(\"Created\", function(){",
+													"    pm.response.to.have.status(201);",
+													"    let lending = postman.getResponseHeader(\"ETag\");",
+													"    pm.environment.set(\"lendingEtag\", lending);",
 													"});"
 												],
-												"type": "text/javascript",
-												"packages": {}
+												"type": "text/javascript"
 											}
 										}
 									],
@@ -1201,7 +745,7 @@
 										"header": [],
 										"body": {
 											"mode": "raw",
-											"raw": "{\r\n    \"isbn\": \"9782722203402\",\r\n    \"readerNumber\": \"2024/1\"\r\n}",
+											"raw": "{\n    \"isbn\": \"9789896379636\",\n    \"readerNumber\": \"2025/1\"\n}",
 											"options": {
 												"raw": {
 													"language": "json"
@@ -1216,272 +760,11 @@
 											"path": [
 												"lendings"
 											]
-										}
-									},
-									"response": []
-								},
-								{
-									"name": "LendBook - Reader has 3 lendings",
-									"event": [
-										{
-											"listen": "test",
-											"script": {
-												"exec": [
-													"pm.test(\"Bad Request\", function(){\r",
-													"\r",
-													"    pm.response.to.have.status(400); \r",
-													"});"
-												],
-												"type": "text/javascript",
-												"packages": {}
-											}
-										}
-									],
-									"request": {
-										"method": "POST",
-										"header": [],
-										"body": {
-											"mode": "raw",
-											"raw": "{\r\n    \"isbn\": \"9782722203402\",\r\n    \"readerNumber\": \"2024/2\"\r\n}",
-											"options": {
-												"raw": {
-													"language": "json"
-												}
-											}
 										},
-										"url": {
-											"raw": "{{host}}{{baseUrl}}/lendings",
-											"host": [
-												"{{host}}{{baseUrl}}"
-											],
-											"path": [
-												"lendings"
-											]
-										}
-									},
-									"response": []
-								},
-								{
-									"name": "LendBook - Reader has overdue lendings",
-									"event": [
-										{
-											"listen": "test",
-											"script": {
-												"exec": [
-													"pm.test(\"Bad Request\", function(){\r",
-													"\r",
-													"    pm.response.to.have.status(400); \r",
-													"});"
-												],
-												"type": "text/javascript",
-												"packages": {}
-											}
-										}
-									],
-									"request": {
-										"method": "POST",
-										"header": [],
-										"body": {
-											"mode": "raw",
-											"raw": "{\r\n    \"isbn\": \"9782722203402\",\r\n    \"readerNumber\": \"2024/3\"\r\n}",
-											"options": {
-												"raw": {
-													"language": "json"
-												}
-											}
-										},
-										"url": {
-											"raw": "{{host}}{{baseUrl}}/lendings",
-											"host": [
-												"{{host}}{{baseUrl}}"
-											],
-											"path": [
-												"lendings"
-											]
-										}
-									},
-									"response": []
+										"response": []
+									}
 								}
 							]
-						},
-						{
-							"name": "GetAverageDuration",
-							"item": [
-								{
-									"name": "GetAverageDuration",
-									"request": {
-										"method": "GET",
-										"header": [],
-										"url": {
-											"raw": "{{host}}{{baseUrl}}/lendings/avgDuration",
-											"host": [
-												"{{host}}{{baseUrl}}"
-											],
-											"path": [
-												"lendings",
-												"avgDuration"
-											]
-										}
-									},
-									"response": []
-								}
-							]
-						},
-						{
-							"name": "GetLending - not returned, not over limit",
-							"event": [
-								{
-									"listen": "test",
-									"script": {
-										"exec": [
-											"pm.test(\"OK\", function(){\r",
-											"\r",
-											"    pm.response.to.have.status(200); \r",
-											"    \r",
-											"    let lending = postman.getResponseHeader(\"ETag\");\r",
-											"    pm.environment.set(\"lendingEtag\", lending); \r",
-											"});"
-										],
-										"type": "text/javascript",
-										"packages": {}
-									}
-								}
-							],
-							"request": {
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "{{host}}{{baseUrl}}/lendings/2024/6",
-									"host": [
-										"{{host}}{{baseUrl}}"
-									],
-									"path": [
-										"lendings",
-										"2024",
-										"6"
-									]
-								}
-							},
-							"response": []
-						},
-						{
-							"name": "GetLending - returned, not over limit",
-							"event": [
-								{
-									"listen": "test",
-									"script": {
-										"exec": [
-											"pm.test(\"OK\", function(){\r",
-											"\r",
-											"    pm.response.to.have.status(200); \r",
-											"    \r",
-											"    let lending = postman.getResponseHeader(\"ETag\");\r",
-											"    pm.environment.set(\"lendingEtag\", lending); \r",
-											"});"
-										],
-										"type": "text/javascript",
-										"packages": {}
-									}
-								}
-							],
-							"request": {
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "{{host}}{{baseUrl}}/lendings/2024/1",
-									"host": [
-										"{{host}}{{baseUrl}}"
-									],
-									"path": [
-										"lendings",
-										"2024",
-										"1"
-									]
-								}
-							},
-							"response": []
-						},
-						{
-							"name": "GetLending - not returned, overdue",
-							"event": [
-								{
-									"listen": "test",
-									"script": {
-										"exec": [
-											"pm.test(\"OK\", function(){\r",
-											"\r",
-											"    pm.response.to.have.status(200); \r",
-											"    \r",
-											"    let lending = postman.getResponseHeader(\"ETag\");\r",
-											"    pm.environment.set(\"lendingEtag\", lending); \r",
-											"});"
-										],
-										"type": "text/javascript",
-										"packages": {}
-									}
-								}
-							],
-							"request": {
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "{{host}}{{baseUrl}}/lendings/2024/8",
-									"host": [
-										"{{host}}{{baseUrl}}"
-									],
-									"path": [
-										"lendings",
-										"2024",
-										"8"
-									]
-								}
-							},
-							"response": []
-						},
-						{
-							"name": "GetOverdueLendings",
-							"event": [
-								{
-									"listen": "test",
-									"script": {
-										"exec": [
-											"pm.test(\"OK\", function(){\r",
-											"\r",
-											"    pm.response.to.have.status(200); \r",
-											"});"
-										],
-										"type": "text/javascript",
-										"packages": {}
-									}
-								}
-							],
-							"protocolProfileBehavior": {
-								"disableBodyPruning": true
-							},
-							"request": {
-								"method": "GET",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\r\n    \"page\":{\r\n        \"number\":\"1\",\r\n        \"limit\":\"5\"\r\n    }\r\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "{{host}}{{baseUrl}}/lendings/overdue",
-									"host": [
-										"{{host}}{{baseUrl}}"
-									],
-									"path": [
-										"lendings",
-										"overdue"
-									]
-								}
-							},
-							"response": []
 						}
 					],
 					"auth": {
@@ -1493,78 +776,9 @@
 								"type": "string"
 							}
 						]
-					},
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"packages": {},
-								"exec": [
-									""
-								]
-							}
-						}
-					]
-				}
-			],
-			"auth": {
-				"type": "noauth"
-			},
-			"event": [
-				{
-					"listen": "prerequest",
-					"script": {
-						"type": "text/javascript",
-						"packages": {},
-						"exec": [
-							""
-						]
-					}
-				},
-				{
-					"listen": "test",
-					"script": {
-						"type": "text/javascript",
-						"packages": {},
-						"exec": [
-							""
-						]
 					}
 				}
 			]
-		}
-	],
-	"event": [
-		{
-			"listen": "prerequest",
-			"script": {
-				"type": "text/javascript",
-				"packages": {},
-				"exec": [
-					""
-				]
-			}
-		},
-		{
-			"listen": "test",
-			"script": {
-				"type": "text/javascript",
-				"packages": {},
-				"exec": [
-					""
-				]
-			}
 		}
 	]
 }

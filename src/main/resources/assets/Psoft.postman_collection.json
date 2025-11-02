@@ -1,0 +1,588 @@
+{
+    "info": {
+        "_postman_id": "32bf8340-b0a1-48d5-addc-3322dc75523d",
+        "name": "Psoft-G1",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "_exporter_id": "34875941"
+    },
+    "item": [
+        {
+            "name": "Auth",
+            "item": [
+                {
+                    "name": "Login as Librarian",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Authtenticates\", function(){",
+                                    "    pm.response.to.have.status(200);",
+                                    "    let token = pm.response.json().token || postman.getResponseHeader(\"Authorization\");",
+                                    "    pm.environment.set(\"librarianToken\", token);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"maria@gmail.com\",\n    \"password\": \"Mariaroberta!123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{host}}{{baseUrl}}/public/login",
+                            "host": [
+                                "{{host}}{{baseUrl}}"
+                            ],
+                            "path": [
+                                "public",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Login as Manuel",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Authtenticates\", function(){",
+                                    "    pm.response.to.have.status(200);",
+                                    "    let token = pm.response.json().token || postman.getResponseHeader(\"Authorization\");",
+                                    "    pm.environment.set(\"readerToken\", token);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"manuel@gmail.com\",\n    \"password\": \"Manuelino123!\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{host}}{{baseUrl}}/public/login",
+                            "host": [
+                                "{{host}}{{baseUrl}}"
+                            ],
+                            "path": [
+                                "public",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Login as Pedro",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Authtenticates\", function(){",
+                                    "    pm.response.to.have.status(200);",
+                                    "    let token = pm.response.json().token || postman.getResponseHeader(\"Authorization\");",
+                                    "    pm.environment.set(\"readerToken\", token);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"pedro@gmail.com\",\n    \"password\": \"Pedrodascenas!123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{host}}{{baseUrl}}/public/login",
+                            "host": [
+                                "{{host}}{{baseUrl}}"
+                            ],
+                            "path": [
+                                "public",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Author",
+            "item": [
+                {
+                    "name": "As Reader",
+                    "item": [
+                        {
+                            "name": "Get Author By Id - Author doesnt exist",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "pm.test(\"Not found\", function(){",
+                                            "    pm.response.to.have.status(404);",
+                                            "});"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{host}}{{baseUrl}}/authors/naoexiste",
+                                    "host": [
+                                        "{{host}}{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "authors",
+                                        "naoexiste"
+                                    ]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Get Author By Id",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "pm.test(\"OK\", function(){",
+                                            "    pm.response.to.have.status(200);",
+                                            "    let author = postman.getResponseHeader(\"ETag\");",
+                                            "    pm.environment.set(\"authorEtag\", author);",
+                                            "});"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{host}}{{baseUrl}}/authors/qYDHlA",
+                                    "host": [
+                                        "{{host}}{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "authors",
+                                        "qYDHlA"
+                                    ]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Top5Authors",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{host}}{{baseUrl}}/authors/top5",
+                                    "host": [
+                                        "{{host}}{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "authors",
+                                        "top5"
+                                    ]
+                                }
+                            },
+                            "response": []
+                        }
+                    ],
+                    "auth": {
+                        "type": "bearer",
+                        "bearer": [
+                            {
+                                "key": "token",
+                                "value": "{{readerToken}}",
+                                "type": "string"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "As Librarian",
+                    "item": [
+                        {
+                            "name": "CreateAuthor - blank bio",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "pm.test(\"Bad request\", function(){",
+                                            "    pm.response.to.have.status(400);",
+                                            "});"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "POST",
+                                "header": [],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"name\": \"Autor Teste\",\n    \"bio\": \"\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{host}}{{baseUrl}}/authors",
+                                    "host": [
+                                        "{{host}}{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "authors"
+                                    ]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Get Author By Id",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "pm.test(\"OK\", function(){",
+                                            "    pm.response.to.have.status(200);",
+                                            "    let author = postman.getResponseHeader(\"ETag\");",
+                                            "    pm.environment.set(\"authorEtag\", author);",
+                                            "});"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{host}}{{baseUrl}}/authors/qYDHlA",
+                                    "host": [
+                                        "{{host}}{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "authors",
+                                        "qYDHlA"
+                                    ]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Update Author",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "pm.test(\"OK\", function(){",
+                                            "    pm.response.to.have.status(200);",
+                                            "    let author = postman.getResponseHeader(\"ETag\");",
+                                            "    pm.environment.set(\"authorEtag\", author);",
+                                            "});"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "If-Match",
+                                        "value": "{{authorEtag}}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"name\":\"author3\",\n    \"bio\":\"bio authorrr v3\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{host}}{{baseUrl}}/authors/qYDHlA",
+                                    "host": [
+                                        "{{host}}{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "authors",
+                                        "qYDHlA"
+                                    ]
+                                }
+                            },
+                            "response": []
+                        }
+                    ],
+                    "auth": {
+                        "type": "bearer",
+                        "bearer": [
+                            {
+                                "key": "token",
+                                "value": "{{librarianToken}}",
+                                "type": "string"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Book",
+            "item": [
+                {
+                    "name": "As Reader",
+                    "item": [
+                        {
+                            "name": "GetBookByIsbn",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "pm.test(\"OK\", function(){",
+                                            "    pm.response.to.have.status(200);",
+                                            "});"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{host}}{{baseUrl}}/books/9789896379636",
+                                    "host": [
+                                        "{{host}}{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "books",
+                                        "9789896379636"
+                                    ]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "FindBooksByTitle",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "pm.test(\"OK\", function(){",
+                                            "    pm.response.to.have.status(200);",
+                                            "});"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{host}}{{baseUrl}}/books?title=Histórias",
+                                    "host": [
+                                        "{{host}}{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "books"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "title",
+                                            "value": "Histórias"
+                                        }
+                                    ]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "FindBooksByGenre",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "pm.test(\"OK\", function(){",
+                                            "    pm.response.to.have.status(200);",
+                                            "});"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{host}}{{baseUrl}}/books?genre=infantil",
+                                    "host": [
+                                        "{{host}}{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "books"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "genre",
+                                            "value": "infantil"
+                                        }
+                                    ]
+                                }
+                            },
+                            "response": []
+                        }
+                    ],
+                    "auth": {
+                        "type": "bearer",
+                        "bearer": [
+                            {
+                                "key": "token",
+                                "value": "{{readerToken}}",
+                                "type": "string"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Reader",
+            "item": [
+                {
+                    "name": "As Reader",
+                    "item": [
+                    ],
+                    "auth": {
+                        "type": "bearer",
+                        "bearer": [
+                            {
+                                "key": "token",
+                                "value": "{{readerToken}}",
+                                "type": "string"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Lendings",
+            "item": [
+                {
+                    "name": "As Reader",
+                    "item": [
+                        {
+                            "name": "SetReturned",
+                            "request": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "If-Match",
+                                        "value": "{{lendingEtag}}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"commentary\": \"Não gostei\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{host}}{{baseUrl}}/lendings/2025/1",
+                                    "host": [
+                                        "{{host}}{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "lendings",
+                                        "2025",
+                                        "1"
+                                    ]
+                                }
+                            },
+                            "response": []
+                        }
+                    ],
+                    "auth": {
+                        "type": "bearer",
+                        "bearer": [
+                            {
+                                "key": "token",
+                                "value": "{{readerToken}}",
+                                "type": "string"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "As Librarian",
+                    "item": [
+                    ],
+                    "auth": {
+                        "type": "bearer",
+                        "bearer": [
+                            {
+                                "key": "token",
+                                "value": "{{librarianToken}}",
+                                "type": "string"
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}
