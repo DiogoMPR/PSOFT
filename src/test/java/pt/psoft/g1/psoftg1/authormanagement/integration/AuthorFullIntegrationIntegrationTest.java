@@ -1,9 +1,50 @@
-/*
- * Testes de integração completos (Controller + Service + Repository).
+/**
+ * Integration test suite for the Author management API that exercises end-to-end flows
+ * using MockMvc and the real persistence layer.
  *
- * Estes testes utilizam uma BD H2 em memória, verificando que todas as camadas
- * (Controller, Service, Repository) funcionam em conjunto, sem mocks.
- * O objetivo é garantir que as operações CRUD e de pesquisa funcionam de ponta a ponta.
+ * <p>Purpose:
+ * <ul>
+ *   <li>Validate HTTP endpoints for creating, listing, updating and retrieving authors.</li>
+ *   <li>Assert correct HTTP status codes and response payloads returned by the controller layer.</li>
+ *   <li>Verify actual persistence by reading directly from the AuthorRepository after controller operations.</li>
+ *   <li>Exercise optimistic concurrency behavior using ETag / If-Match semantics on PATCH updates.</li>
+ * </ul>
+ *
+ * <p>Test characteristics:
+ * <ul>
+ *   <li>Annotated with @SpringBootTest and @AutoConfigureMockMvc to run with a full application context and MockMvc.</li>
+ *   <li>Transactional: each test runs inside a transaction that is rolled back at the end to keep tests isolated.</li>
+ *   <li>Imports a test security configuration to provide predictable authentication/authorization for requests.</li>
+ *   <li>Uses ObjectMapper for JSON (de)serialization and AuthorRepository to assert persisted state.</li>
+ * </ul>
+ *
+ * <p>Included test scenarios (method-level intent):
+ * <ul>
+ *   <li>{@code shouldCreateAndRetrieveAuthorFromDatabase()} — 
+ *       Sends a multipart POST to create an author, expects HTTP 201 Created, deserializes the returned AuthorView,
+ *       and verifies the author is persisted in the repository with the expected name.</li>
+ *
+ *   <li>{@code shouldListAuthorsFromDatabase()} — 
+ *       Creates two authors via multipart POST, then issues a GET /api/authors with a name filter
+ *       and asserts the JSON response contains the expected author name.</li>
+ *
+ *   <li>{@code shouldUpdateAuthorBioWithPatch()} — 
+ *       Creates an author, captures the ETag from the creation response, sends a PATCH request with
+ *       Content-Type application/x-www-form-urlencoded and an If-Match header to update the bio,
+ *       and finally verifies the repository reflects the updated bio (tests conditional update behavior).</li>
+ *
+ *   <li>{@code shouldGetAuthorDetailsByNumber()} — 
+ *       Creates an author and retrieves it by its author number via GET /api/authors/{number},
+ *       asserting the returned AuthorView contains the expected name and bio.</li>
+ * </ul>
+ *
+ * <p>Best practices & notes:
+ * <ul>
+ *   <li>Using repository assertions in addition to controller response checks strengthens confidence that the
+ *       full stack (controller → service → repository) is functioning as expected.</li>
+ *   <li>Preserving transactional isolation ensures repeatable tests without external cleanup.</li>
+ *   <li>ETag handling demonstrates how to test concurrency-safe update endpoints.</li>
+ * </ul>
  */
 package pt.psoft.g1.psoftg1.authormanagement.integration;
 

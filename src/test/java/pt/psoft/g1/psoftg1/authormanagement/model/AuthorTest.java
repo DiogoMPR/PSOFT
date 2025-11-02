@@ -1,3 +1,46 @@
+/**
+ * Unit tests for the Author domain model.
+ *
+ * <p>Purpose:
+ * Verifies both external behavior and internal state changes of the Author class,
+ * with emphasis on versioned update semantics, photo handling and basic setters/getters.
+ *
+ * <p>Structure:
+ * - A common test fixture is created in {@code @BeforeEach setUp()}, which initializes
+ *   an {@code Author} instance with default values and a sequence number/version.
+ * - Tests are organized into nested classes to separate testing strategies:
+ *   - OpaqueBoxTests: black-box style tests that assert external behavior without
+ *     relying on internal implementation details.
+ *   - TransparentBoxTests: white-box style tests that validate or manipulate the
+ *     internal state of the Author instance created in the fixture.
+ *
+ * <p>Behavioral contracts and scenarios covered:
+ * - Constructor: verifies proper initialization of name, bio and photo URI.
+ * - Basic setters: verifies changes to name and bio are persisted.
+ * - Versioned patching (applyPatch):
+ *   - When provided version matches the Author's version, the provided fields are applied.
+ *   - When versions do not match, a {@code StaleObjectStateException} is thrown to
+ *     signal optimistic locking failure.
+ *   - Partial updates are supported: only non-null fields in the UpdateAuthorRequest
+ *     will be applied, leaving other fields unchanged.
+ * - Photo removal (removePhoto):
+ *   - When provided version matches, the photo URI is set to {@code null}.
+ *   - When versions do not match, a {@code ConflictException} is thrown.
+ * - Photo retrieval: verifies {@code getPhotoURI()} returns {@code null} when no photo is set.
+ * - Identity and version persistence: verifies that setting the author number and version
+ *   updates the corresponding persisted fields (ID and version).
+ *
+ * <p>Testing practices:
+ * - Uses {@code @BeforeEach} for common setup to keep tests isolated and deterministic.
+ * - Uses {@code @Nested} to group related tests and clarify intent.
+ * - Asserts both positive behavior and expected exceptions for invalid/unstable states.
+ * - No external dependencies or I/O; tests are fast and deterministic.
+ *
+ * <p>Notes:
+ * - Tests reference {@code UpdateAuthorRequest} as the DTO used to carry patch updates.
+ * - Exception types asserted: {@code StaleObjectStateException} for optimistic-lock mismatch
+ *   during patch operations, and {@code ConflictException} for version mismatches on photo removal.
+ */
 package pt.psoft.g1.psoftg1.authormanagement.model;
 
 import org.hibernate.StaleObjectStateException;
