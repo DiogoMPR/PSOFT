@@ -187,7 +187,7 @@ pipeline {
                             if (( $(echo "$COVERAGE <= 40" | bc -l) )); then
                               echo "❌ Quality Gate falhou: cobertura ($COVERAGE%) ≤ 40%"
                               exit 1
-                            else
+                            } else {
                               echo "✅ Quality Gate passou: cobertura ($COVERAGE%) > 40%"
                             fi
                         '''
@@ -265,7 +265,7 @@ pipeline {
                             echo "🚀 Deploy remoto (prod)"
                             def keyPath = "${env.WORKSPACE}/LMSVM_key.pem"
                             bat """
-                                scp -i ${DEPLOY_KEY} -P ${DEPLOY_PORT} target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/
+                                scp -i ${DEPLOY_KEY} -P ${DEPLOY_PORT} target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/
                                 scp -i ${DEPLOY_KEY} -P ${DEPLOY_PORT} Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/
                                 ssh -i ${DEPLOY_KEY} -p ${DEPLOY_PORT} ${DEPLOY_USER}@${DEPLOY_HOST} "cd ${DEPLOY_PATH} && docker stop lms-app || true && docker rm lms-app || true && docker build -t lms-app:latest . && docker run -d --name lms-app -p 2229:2229 lms-app:latest"
                             """
