@@ -20,9 +20,10 @@ pipeline {
         GIT_CRED = "git-creds"
         //DEPLOY_KEY = "ssh-vm-key"
 
-        DEPLOY_HOST = "51.107.5.1"
-        DEPLOY_USER = "azureuser"
-        DEPLOY_PATH = "/home/azureuser/LMS"
+        DEPLOY_HOST = "vs289.dei.isep.ipp.pt"
+        DEPLOY_USER = "root"
+        DEPLOY_PATH = "/root/app"
+        DEPLOY_PORT = "2222"
 
         REPO_HTTPS = "https://github.com/DiogoMPR/1220812_1221033_2526.git"
     }
@@ -264,9 +265,9 @@ pipeline {
                             echo "🚀 Deploy remoto (prod)"
                             def keyPath = "${env.WORKSPACE}/LMSVM_key.pem"
                             bat """
-                                scp -i ${keyPath} target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/target/${ARTIFACT_NAME}
-                                scp -i ${keyPath} Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/Dockerfile
-                                ssh -i ${keyPath} -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} "cd ${DEPLOY_PATH} && docker stop lms-app || true && docker rm lms-app || true && docker build -t lms-app:latest . && docker run -d --name lms-app -p 8080:8080 lms-app:latest"
+                                scp -P ${DEPLOY_PORT} target\\${ARTIFACT_NAME} ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/
+                                scp -P ${DEPLOY_PORT} Dockerfile ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/
+                                ssh -p ${DEPLOY_PORT} ${DEPLOY_USER}@${DEPLOY_HOST} "cd ${DEPLOY_PATH} && docker stop lms-app || true && docker rm lms-app || true && docker build -t lms-app:latest . && docker run -d --name lms-app -p 2229:2229 lms-app:latest"
                             """
                         }
                     } 
