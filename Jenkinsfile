@@ -6,7 +6,6 @@ Adaptado para:
  - Repo: https://github.com/DiogoMPR/1220812_1221033_2526 
 ================================================================================
 */
-
 pipeline {
     agent any
     options { skipDefaultCheckout() }
