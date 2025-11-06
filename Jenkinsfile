@@ -19,11 +19,10 @@ pipeline {
         GIT_CRED = "git-creds"
         //DEPLOY_KEY = "ssh-vm-key"
 
-        DEPLOY_HOST = "vsgate-ssh.dei.isep.ipp.pt"
+        DEPLOY_HOST = "vs289.dei.isep.ipp.pt"
         DEPLOY_USER = "root"
         DEPLOY_PATH = "/root/app"
-        DEPLOY_PORT = "10289"
-        DEPLOY_KEY = "${env.WORKSPACE}/LMSVM.key"
+        DEPLOY_PORT = "2222"
 
         REPO_HTTPS = "https://github.com/DiogoMPR/1220812_1221033_2526.git"
     }
